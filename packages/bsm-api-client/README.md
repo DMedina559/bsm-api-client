@@ -213,3 +213,71 @@ Subsystem reads return a filtered `DiagnosticSnapshot`, preserving collection an
 Sphinx guides and Python references live in [docs/source](../../docs/source/index.rst).
 See [setup and validation](../../docs/source/contributing.md) to build them locally.
 The root Read the Docs configuration is ready for project connection and hosting.
+
+### Portable server backups
+
+`client.backups` creates and restores unified `.bsmbackup` archives. These methods return accepted tasks; `async_wait` returns their structured result. Creation returns a compact backup receipt with included components, file count, size, encryption status, and warnings. Inspect the backup to retrieve its full manifest.
+
+```python
+created = await client.backups.async_wait(
+    await client.backups.async_create("MyServer", encrypted=True)
+)
+backup_id = created["backup"]["backup_id"]
+inspection = await client.backups.async_wait(
+    await client.backups.async_inspect("MyServer", backup_id)
+)
+selected = ["world", "server.properties"]
+review = await client.backups.async_wait(
+    await client.backups.async_plan("MyServer", backup_id, selected)
+)
+result = await client.backups.async_wait(
+    await client.backups.async_restore(
+        "MyServer", backup_id, selected, review["plan"]["token"]
+    )
+)
+```
+
+Configure the host recovery key before requesting encrypted automatic backups. Imported encrypted archives can receive a recovery key through the optional `recovery_key` argument. Do not log or persist that argument. New typed low-level operations are available through `client.rest`; `client.content.async_trigger_server_backup` accepts `SnapshotCreatePayload` and calls the same snapshot endpoint. The removed `create_backup` operation and `BackupActionPayload` are no longer exported. Legacy listing and restore operations remain available.
+
+Backup recovery management is available through `client.backups.async_health`,
+`async_manage` (`verify`, `pin`, `unpin`, `copy`, `test_key`), and
+`async_prepare_copy`. Preparation installs a stopped destination with chosen ports;
+review and apply its returned archive separately. Restore plans include bounded
+file comparisons and redacted setting changes. Completed restores return a
+`safety_backup_id` for the protected pre-restore recovery point.
+
+### Explicit contract sources and response metadata
+
+Runtime discovery can use a locally supplied OpenAPI document without changing the
+configured backend. The SDK validates and copies the document before replacing
+its active catalog; a rejected document leaves the previous contract intact.
+
+```python
+await client.async_discover_api(schema=saved_schema)
+response = await client.async_call_operation("get_settings", detailed=True)
+print(response["status_code"], response["headers"], response["data"])
+```
+
+`detailed=False` remains the default and returns only the original response body.
+HTTP failures continue to raise the existing API exceptions. Imported `servers`
+entries are ignored; authentication, URL prefixes and cancellation retain the
+client's existing transport behavior.
+
+
+### Remembered MFA devices
+
+Use `remember_device=True` with a fresh `otp` to request a 30-day remembered
+second factor. The authentication response exposes `trusted_device_token` and
+`trusted_device_expires_at`; store them as secrets for that backend and account.
+A later client can pass `trusted_device_token=...` together with username/password.
+The SDK also supplies this proof to authenticated account-security requests;
+it is not attached to unrelated API calls or integration-token requests.
+Passwords remain required, including security reauthentication. Trust cannot
+renew itself: renewal requires a fresh OTP. Device metadata and revocation are
+available through `client.rest.account_security` and the operation explorer.
+
+The optional `client_name` constructor argument labels login/device metadata
+(default `BSM Python SDK`; the CLI uses `BSM CLI`). Labels describe the caller and
+are not hardware identity checks. Typed credential listings expose `limit`,
+`offset` and `status` filters. Access previews are advisory and writes still check
+live policy; never treat a saved preview as an authorization grant.

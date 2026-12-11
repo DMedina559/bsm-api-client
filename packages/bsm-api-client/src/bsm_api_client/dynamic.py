@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 import re
 from contextlib import asynccontextmanager
@@ -51,6 +52,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
     if TYPE_CHECKING:
         _default_headers: Mapping[str, str]
         _jwt_token: Optional[str]
+        _trusted_device_token: Optional[str]
         _base_url: str
         _server_root_url: str
         _api_base_segment: str
@@ -62,7 +64,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
 
         _auth_lock: asyncio.Lock
 
-        async def authenticate(self) -> Any: ...
+        async def authenticate(self, *, otp: Optional[str] = None) -> Any: ...
         async def _handle_api_error(self, response: Any, path: str) -> Any: ...
 
     if TYPE_CHECKING:
@@ -170,21 +172,31 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
         return cast("Client | AuthenticatedClient", clients[authenticated])
 
     async def async_discover_api(
-        self, *, force: bool = False
+        self, *, force: bool = False, schema: Optional[Mapping[str, Any]] = None
     ) -> Mapping[str, DiscoveredOperation]:
-        """Fetch /openapi.json and index every HTTP operation exposed by BSM."""
-        if self._openapi_schema is not None and not force:
+        """Index the live API or an explicitly supplied OpenAPI document.
+
+        :param schema: Optional local contract. Server URLs in it are ignored;
+            requests continue to use this client's configured backend.
+        """
+        if self._openapi_schema is not None and not force and schema is None:
             return self.operations
         if not hasattr(self, "_discovery_lock"):
             self._discovery_lock = asyncio.Lock()
         previous = self._openapi_schema
         async with self._discovery_lock:
             # Coalesce refreshes that were waiting for the same snapshot.
-            if self._openapi_schema is not None and (
-                not force or self._openapi_schema is not previous
+            if (
+                schema is None
+                and self._openapi_schema is not None
+                and (not force or self._openapi_schema is not previous)
             ):
                 return self.operations
-            schema = await self._fetch_openapi_schema()
+            schema = (
+                copy.deepcopy(schema)
+                if schema is not None
+                else await self._fetch_openapi_schema()
+            )
             try:
                 generated_ids = set(
                     index_operations(await asyncio.to_thread(generated_schema))
@@ -194,7 +206,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
             operations = index_operations(schema, generated_ids)
             fingerprint = schema_fingerprint(schema)
             # Publish only after the entire document has been validated.
-            self._openapi_schema = schema
+            self._openapi_schema = dict(schema)
             self._openapi_fingerprint = fingerprint
             self._discovered_operations = operations
             _LOGGER.debug(
@@ -223,8 +235,14 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
         headers: Optional[Mapping[str, str]] = None,
         files: Optional[Mapping[str, Any]] = None,
         authenticated: bool = True,
+        detailed: bool = False,
     ) -> Any:
-        """Invoke an operation discovered from the live OpenAPI schema."""
+        """Invoke an operation discovered from the live OpenAPI schema.
+
+        :param detailed: Include status_code, headers and data in a response envelope.
+            The default returns only the response body for compatibility.
+        """
+        details: Dict[str, Any] = {"detailed": True} if detailed else {}
         if not self.operations:
             await self.async_discover_api()
         try:
@@ -266,6 +284,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                 headers=headers,
                 authenticated=authenticated,
                 multipart=True,
+                **details,
             )
         if files:
             return await self._dynamic_request(
@@ -276,6 +295,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                 headers=headers,
                 authenticated=authenticated,
                 files=files,
+                **details,
             )
         return await self._dynamic_request(
             operation.method,
@@ -285,6 +305,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
             form_data=form_data,
             headers=headers,
             authenticated=authenticated,
+            **details,
         )
 
     def _validate_operation_inputs(
@@ -412,6 +433,10 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                     or getattr(self, "_auth_generation", 0) == stale_generation
                 )
             ):
+                if (self._jwt_token or stale_token or "").startswith("bsm_it_"):
+                    raise AuthError(
+                        "Integration credential expired or revoked; replace it explicitly."
+                    )
                 self._jwt_token = None
                 await self.authenticate()
                 if not self._jwt_token:
@@ -439,6 +464,36 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
         if authenticated and self._jwt_token:
             result["Authorization"] = f"Bearer {self._jwt_token}"
         return result
+
+    async def _reject_invalid_session(self, response):
+        if (
+            response.status_code == 401
+            and response.headers.get("X-BSM-Session-Invalid") == "1"
+        ):
+            await response.aclose()
+            raise AuthError(
+                "Login session expired or revoked; sign in explicitly.",
+                status_code=401,
+                response_headers=dict(response.headers),
+            )
+
+    def _add_trusted_device_header(self, headers, path, authenticated):
+        """Never disclose the remembered factor to unrelated or plugin operations."""
+        security_path = f"{self._api_base_segment}/account/security"
+        operation = httpx.URL(path)
+        if (
+            authenticated
+            and operation.is_relative_url
+            and (
+                operation.path == security_path
+                or operation.path.startswith(security_path + "/")
+            )
+            and not any(part in {".", ".."} for part in operation.path.split("/"))
+            and not (self._jwt_token or "").startswith("bsm_it_")
+            and getattr(self, "_trusted_device_token", None)
+            and not any(key.lower() == "x-bsm-trusted-device-token" for key in headers)
+        ):
+            headers["X-BSM-Trusted-Device-Token"] = self._trusted_device_token
 
     @asynccontextmanager
     async def _open_response(
@@ -473,6 +528,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
             token_used = self._jwt_token
             generation_used = getattr(self, "_auth_generation", 0)
             request_headers = self._request_headers(headers, raw_request, authenticated)
+            self._add_trusted_device_header(request_headers, path, authenticated)
             try:
                 upload: list[Any] = [
                     (
@@ -498,6 +554,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                             value if isinstance(value, (list, tuple)) else [value]
                         )
                     ]
+                raw_content = _request_content(raw_request)
                 request = self._http_client.build_request(
                     method.upper(),
                     url,
@@ -507,7 +564,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                         else _query_values(query or {})
                     ),
                     json=json_data,
-                    content=raw_request.content if raw_request is not None else None,
+                    content=raw_content,
                     data=(
                         _query_values(form_data)
                         if form_data and not multipart and not files
@@ -534,6 +591,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                     "auth_retry": bool(attempt),
                 },
             )
+            await self._reject_invalid_session(response)
             refresh = (
                 response.status_code == 401
                 and authenticated
@@ -575,6 +633,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
         raw_request: Optional[httpx.Request] = None,
         files: Optional[Mapping[str, Any]] = None,
         multipart: bool = False,
+        detailed: bool = False,
     ) -> Any:
         async with self._open_response(
             method,
@@ -604,8 +663,16 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                 response.status_code == 204
                 or response.headers.get("content-length") == "0"
             ):
-                return None
-            return await _read_response(response)
+                data = None
+            else:
+                data = await _read_response(response)
+            if detailed:
+                return {
+                    "status_code": response.status_code,
+                    "headers": dict(response.headers),
+                    "data": data,
+                }
+            return data
 
     @asynccontextmanager
     async def async_stream_operation(
@@ -673,6 +740,25 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                 "{" + name + "}", quote(str(values[name]), safe="")
             )
         return rendered
+
+
+def _request_content(
+    request: httpx.Request | None,
+) -> bytes | AsyncIterator[bytes] | None:
+    if request is None:
+        return None
+    try:
+        return cast(bytes, request.content)
+    except httpx.RequestNotRead:
+        stream = request.stream
+        if not isinstance(stream, httpx.AsyncByteStream):
+            raise InvalidInputError("Generated upload requires an asynchronous stream.")
+
+        async def chunks() -> AsyncIterator[bytes]:
+            async for chunk in stream:
+                yield chunk
+
+        return chunks()
 
 
 class UploadStream:

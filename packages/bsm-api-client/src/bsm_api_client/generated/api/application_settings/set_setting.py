@@ -9,15 +9,15 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.setting_item_response import SettingItemResponse
-from ...models.settings_response import SettingsResponse
+from ...models.set_global_setting_response import SetGlobalSettingResponse
+from ...models.setting_item_payload import SettingItemPayload
 from typing import cast
 
 
 
 def _get_kwargs(
     *,
-    body: SettingItemResponse,
+    body: SettingItemPayload,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -41,9 +41,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | SettingsResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | SetGlobalSettingResponse | None:
     if response.status_code == 200:
-        response_200 = SettingsResponse.from_dict(response.json())
+        response_200 = SetGlobalSettingResponse.from_dict(response.json())
 
 
 
@@ -91,6 +91,13 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
         return response_422
 
+    if response.status_code == 429:
+        response_429 = ErrorEnvelope.from_dict(response.json())
+
+
+
+        return response_429
+
     if response.status_code == 500:
         response_500 = ErrorEnvelope.from_dict(response.json())
 
@@ -111,7 +118,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | SettingsResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | SetGlobalSettingResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -123,9 +130,9 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: SettingItemResponse,
+    body: SettingItemPayload,
 
-) -> Response[ErrorEnvelope | SettingsResponse]:
+) -> Response[ErrorEnvelope | SetGlobalSettingResponse]:
     """Post Set Setting
     
      Set a specific global application setting.
@@ -152,9 +159,9 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: SettingItemResponse,
+    body: SettingItemPayload,
 
-) -> ErrorEnvelope | SettingsResponse | None:
+) -> ErrorEnvelope | SetGlobalSettingResponse | None:
     """Post Set Setting
     
      Set a specific global application setting.
@@ -164,7 +171,7 @@ def sync(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | SettingsResponse"""
+    :returns: ErrorEnvelope | SetGlobalSettingResponse"""
 
 
     return sync_detailed(
@@ -176,9 +183,9 @@ body=body,
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: SettingItemResponse,
+    body: SettingItemPayload,
 
-) -> Response[ErrorEnvelope | SettingsResponse]:
+) -> Response[ErrorEnvelope | SetGlobalSettingResponse]:
     """Post Set Setting
     
      Set a specific global application setting.
@@ -205,9 +212,9 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: SettingItemResponse,
+    body: SettingItemPayload,
 
-) -> ErrorEnvelope | SettingsResponse | None:
+) -> ErrorEnvelope | SetGlobalSettingResponse | None:
     """Post Set Setting
     
      Set a specific global application setting.
@@ -217,7 +224,7 @@ async def asyncio(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | SettingsResponse"""
+    :returns: ErrorEnvelope | SetGlobalSettingResponse"""
 
 
     return (await asyncio_detailed(

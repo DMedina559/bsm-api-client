@@ -1,21 +1,56 @@
 # Generated from bundled OpenAPI by scripts/generate_models.py.
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from datetime import datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
 
-from pydantic import AwareDatetime, ConfigDict, Field, JsonValue, SecretStr
+from pydantic import ConfigDict, Field, JsonValue, SecretStr
 
 from bsm_api_client.contract_base import ContractModel
 
 
-class ActionResponse(ContractModel):
-    """Validate and serialize the ActionResponse contract."""
+class AccessPolicyInfo(ContractModel):
+    """Validate and serialize the AccessPolicyInfo contract."""
 
     model_config = ConfigDict(extra="forbid")
-    message: str = Field(..., title="Message")
-    status: Literal["success", "skipped", "partial"] | None = Field(
-        "success", title="Status"
-    )
+    permissions: dict[str, str] = Field(..., title="Permissions")
+    revision: str = Field(..., title="Revision")
+    role_permissions: dict[str, list[str]] = Field(..., title="Role Permissions")
+    server_permissions: list[str] = Field(..., title="Server Permissions")
+    token_permissions: list[str] = Field(..., title="Token Permissions")
+
+
+class AccessPreview(ContractModel):
+    """Validate and serialize the AccessPreview contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    effective_permissions: list[str] = Field(..., title="Effective Permissions")
+    policy_revision: str = Field(..., title="Policy Revision")
+    requested_permissions: list[str] = Field(..., title="Requested Permissions")
+    server_permissions: dict[str, list[str]] = Field(..., title="Server Permissions")
+    unavailable_permissions: list[str] = Field(..., title="Unavailable Permissions")
+
+
+class AccessServerInfo(ContractModel):
+    """Validate and serialize the AccessServerInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Id")
+    name: str = Field(..., title="Name")
+    permissions: list[str] = Field(..., title="Permissions")
+
+
+class AddPlayersManuallyResponse(ContractModel):
+    """Validate and serialize the AddPlayersManuallyResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    count: int = Field(..., ge=0, title="Count")
+    message: str | None = Field(None, title="Message")
+    parsed_count: int = Field(..., ge=0, title="Parsed Count")
+    status: Literal["success"] = Field("success", title="Status")
+    submitted_count: int = Field(..., ge=0, title="Submitted Count")
+    unique_count: int = Field(..., ge=0, title="Unique Count")
 
 
 Player = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
@@ -33,11 +68,6 @@ class AddPlayersPayload(ContractModel):
         min_length=1,
         title="Players",
     )
-
-
-ParsedCount = Annotated[int, Field(ge=0, title="Parsed Count")]
-SubmittedCount = Annotated[int, Field(ge=0, title="Submitted Count")]
-UniqueCount = Annotated[int, Field(ge=0, title="Unique Count")]
 
 
 class AddServerBanResponse(ContractModel):
@@ -168,38 +198,158 @@ class AllowlistRemovePayload(ContractModel):
     )
 
 
-class BackupActionPayload(ContractModel):
-    """Request model for triggering a backup action."""
+class BackupCopy(ContractModel):
+    """Validate and serialize the BackupCopy contract."""
 
     model_config = ConfigDict(extra="forbid")
-    backup_type: str = Field(
-        ...,
-        description="Type of backup: 'world', 'config', or 'all'.",
-        title="Backup Type",
-    )
-    file_to_backup: str | None = Field(
-        None,
-        description="Name of config file if backup_type is 'config' (e.g., 'server.properties').",
-        title="File To Backup",
+    attempts: int | None = Field(0, title="Attempts")
+    completed_at: str | None = Field(None, title="Completed At")
+    error: str | None = Field(None, title="Error")
+    next_retry_at: str | None = Field(None, title="Next Retry At")
+    status: Literal["pending", "completed", "failed", "pruned"] = Field(
+        ..., title="Status"
     )
 
 
-class BackupFilesResponse(ContractModel):
-    """Validate and serialize the BackupFilesResponse contract."""
+class BackupFile(ContractModel):
+    """Validate and serialize the BackupFile contract."""
 
     model_config = ConfigDict(extra="forbid")
-    backups: list[str] | dict[str, list[str]] = Field(..., title="Backups")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success"] = Field("success", title="Status")
+    component: Literal[
+        "server_directory",
+        "world",
+        "server.properties",
+        "allowlist.json",
+        "permissions.json",
+        "script_config",
+        "bsm_settings",
+        "behavior_packs",
+        "resource_packs",
+        "development_behavior_packs",
+        "development_resource_packs",
+    ] = Field(..., title="Component")
+    executable: bool | None = Field(False, title="Executable")
+    path: str = Field(..., title="Path")
+    sha256: str = Field(..., pattern="^[a-f0-9]{64}$", title="Sha256")
+    size: int = Field(..., ge=0, title="Size")
+
+
+class BackupKeyInfo(ContractModel):
+    """Validate and serialize the BackupKeyInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    created_at: str = Field(..., title="Created At")
+    key_id: str = Field(..., title="Key Id")
+
+
+class BackupKeysInfo(ContractModel):
+    """Validate and serialize the BackupKeysInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    active: str | None = Field(..., title="Active")
+    keys: list[BackupKeyInfo] = Field(..., title="Keys")
+
+
+class BackupManifest(ContractModel):
+    """Validate and serialize the BackupManifest contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    backup_id: UUID = Field(..., title="Backup Id")
+    bedrock_version: str = Field(..., title="Bedrock Version")
+    bsm_version: str = Field(..., title="Bsm Version")
+    capture_finished_at: datetime = Field(..., title="Capture Finished At")
+    capture_method: Literal["offline", "live"] = Field(..., title="Capture Method")
+    capture_started_at: datetime = Field(..., title="Capture Started At")
+    components: dict[
+        Literal[
+            "server_directory",
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ],
+        Literal["included", "absent"],
+    ] = Field(..., title="Components")
+    created_at: datetime = Field(..., title="Created At")
+    directories: list[str] | None = Field(None, title="Directories")
+    files: list[BackupFile] = Field(..., title="Files")
+    format: Literal["bsmbackup"] = Field("bsmbackup", title="Format")
+    format_version: Literal[1] = Field(1, title="Format Version")
+    mode: Literal["world", "selected", "full"] | None = Field(None, title="Mode")
+    reason: (
+        Literal["manual", "pre_start", "pre_update", "pre_restore", "scheduled"] | None
+    ) = Field("manual", title="Reason")
+    selected_components: (
+        list[
+            Literal[
+                "server_directory",
+                "world",
+                "server.properties",
+                "allowlist.json",
+                "permissions.json",
+                "script_config",
+                "bsm_settings",
+                "behavior_packs",
+                "resource_packs",
+                "development_behavior_packs",
+                "development_resource_packs",
+            ]
+        ]
+        | None
+    ) = Field(None, title="Selected Components")
+    source_architecture: str | None = Field(None, title="Source Architecture")
+    source_platform: str | None = Field(None, title="Source Platform")
+    source_server: str = Field(..., title="Source Server")
+    source_world: str = Field(..., title="Source World")
+    warnings: list[str] | None = Field(None, title="Warnings")
+
+
+class BackupVerification(ContractModel):
+    """Validate and serialize the BackupVerification contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    error: str | None = Field(None, title="Error")
+    status: Literal["unverified", "verified", "failed"] | None = Field(
+        "unverified", title="Status"
+    )
+    verified_at: str | None = Field(None, title="Verified At")
+
+
+class BackupsDiagnostics(ContractModel):
+    """Validate and serialize the BackupsDiagnostics contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    archives: int = Field(..., title="Archives")
+    destination_failures: int = Field(..., title="Destination Failures")
+    failed: int = Field(..., title="Failed")
+    kind: Literal["backups"] = Field("backups", title="Kind")
+    missing_keys: int = Field(..., title="Missing Keys")
+    servers: int = Field(..., title="Servers")
+    total_bytes: int = Field(..., title="Total Bytes")
+    without_backup: int = Field(..., title="Without Backup")
 
 
 class BanAddRequest(ContractModel):
     """Validate and serialize the BanAddRequest contract."""
 
     model_config = ConfigDict(extra="forbid")
-    player_name: str = Field(..., title="Player Name")
+    player_name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Player Name")
     reason: str | None = Field(None, title="Reason")
-    xuid: str = Field(..., title="Xuid")
+    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
+
+
+class BanEnforcementStatus(ContractModel):
+    """Validate and serialize the BanEnforcementStatus contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    available: bool = Field(..., title="Available")
+    error: str | None = Field(None, title="Error")
 
 
 class BanInfo(ContractModel):
@@ -216,7 +366,7 @@ class BanRemoveRequest(ContractModel):
     """Validate and serialize the BanRemoveRequest contract."""
 
     model_config = ConfigDict(extra="forbid")
-    xuid: str = Field(..., title="Xuid")
+    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
 
 
 class BaseApiResponse(ContractModel):
@@ -227,6 +377,15 @@ class BaseApiResponse(ContractModel):
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
 
+class BodyImportServerSnapshot(ContractModel):
+    file: bytes = Field(
+        ...,
+        json_schema_extra={"contentMediaType": "application/octet-stream"},
+        title="File",
+    )
+    recovery_key: str | None = Field(None, title="Recovery Key")
+
+
 GrantType = Annotated[str, Field(pattern="^password$", title="Grant Type")]
 
 
@@ -234,10 +393,21 @@ class BodyLogin(ContractModel):
     client_id: str | None = Field(None, title="Client Id")
     client_secret: SecretStr | None = Field(None, title="Client Secret")
     grant_type: GrantType | None = Field(None, title="Grant Type")
+    otp: str | None = Field("", max_length=128, title="Otp")
     password: SecretStr = Field(..., title="Password")
+    remember_device: bool | None = Field(False, title="Remember Device")
     remember_me: bool | None = Field(False, title="Remember Me")
     scope: str | None = Field("", title="Scope")
+    trusted_device_token: SecretStr | None = Field(None, title="Trusted Device Token")
     username: str = Field(..., title="Username")
+
+
+class BodyUploadContentFile(ContractModel):
+    file: bytes = Field(
+        ...,
+        json_schema_extra={"contentMediaType": "application/octet-stream"},
+        title="File",
+    )
 
 
 class ChangePasswordPayload(ContractModel):
@@ -249,7 +419,9 @@ class ChangePasswordPayload(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     current_password: SecretStr = Field(..., min_length=1, title="Current Password")
-    new_password: SecretStr = Field(..., min_length=1, title="New Password")
+    new_password: SecretStr = Field(
+        ..., max_length=1024, min_length=8, title="New Password"
+    )
 
 
 class CollectionDiagnostics(ContractModel):
@@ -288,8 +460,21 @@ class CommandPayload(ContractModel):
         ...,
         description="The command to send to the server.",
         min_length=1,
+        pattern=".*\\S.*",
         title="Command",
     )
+
+
+Name = Annotated[str, Field(max_length=100, min_length=1, title="Name")]
+
+
+class CompletePasskeyRegistration(ContractModel):
+    """Validate and serialize the CompletePasskeyRegistration contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    challenge_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Challenge Id")
+    credential: dict[str, Any] = Field(..., title="Credential")
+    name: Name | None = Field(None, title="Name")
 
 
 class CompletedItem(ContractModel):
@@ -302,15 +487,69 @@ class CompletedItem(ContractModel):
     reason: None = Field(None, title="Reason")
 
 
-class ContentListResponse(ContractModel):
-    """Response model for content listing endpoints.
-
-    :ivar files: A list of filenames found."""
+class ContentUploadResponse(ContractModel):
+    """Response model for uploading a world or addon archive to the content library."""
 
     model_config = ConfigDict(extra="forbid")
-    files: list[str] | None = Field(None, title="Files")
+    category: Literal["worlds", "addons"] = Field(..., title="Category")
+    destination: str = Field(..., title="Destination")
+    filename: str = Field(..., title="Filename")
     message: str | None = Field(None, title="Message")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ControlSchedulePayload(ContractModel):
+    """Validate and serialize the ControlSchedulePayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["run_now", "pause", "resume", "retry"] = Field(..., title="Action")
+    revision: str | None = Field(None, title="Revision")
+
+
+ExpiresInDays = Annotated[int, Field(ge=1, le=365, title="Expires In Days")]
+ServerId = Annotated[str, Field(pattern="^[a-f0-9]{32}$")]
+ServerIds = Annotated[list[ServerId], Field(max_length=1000, title="Server Ids")]
+
+
+class CreateIntegrationToken(ContractModel):
+    """Validate and serialize the CreateIntegrationToken contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    expires_in_days: ExpiresInDays | None = Field(
+        30, title="Expires In Days", validate_default=True
+    )
+    name: str = Field(
+        ..., max_length=100, min_length=1, pattern=".*\\S.*", title="Name"
+    )
+    permissions: list[str] = Field(
+        ..., max_length=256, min_length=1, title="Permissions"
+    )
+    server_ids: ServerIds | None = Field(None, title="Server Ids")
+
+
+class CurrentAccountResponse(ContractModel):
+    """Current account with sorted role-derived HTTP capabilities."""
+
+    model_config = ConfigDict(extra="forbid")
+    credential_expires_at: int | None = Field(None, title="Credential Expires At")
+    credential_id: str | None = Field(None, title="Credential Id")
+    credential_name: str | None = Field(None, title="Credential Name")
+    id: int = Field(..., title="Id")
+    identity_type: str | None = Field(None, title="Identity Type")
+    is_active: bool = Field(..., title="Is Active")
+    mfa_enrollment_required: bool | None = Field(False, title="Mfa Enrollment Required")
+    permissions: list[str] | None = Field(None, title="Permissions")
+    policy_revision: str | None = Field(None, title="Policy Revision")
+    role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
+    server_access: Literal["all", "assigned"] | None = Field(
+        "all", title="Server Access"
+    )
+    server_permissions: dict[str, list[str]] | None = Field(
+        None, title="Server Permissions"
+    )
+    session_id: str | None = Field(None, title="Session Id")
+    theme: str | None = Field("default", title="Theme")
+    username: str = Field(..., title="Username")
 
 
 class CustomZipsResponse(ContractModel):
@@ -320,6 +559,13 @@ class CustomZipsResponse(ContractModel):
     custom_zips: list[str] = Field(..., title="Custom Zips")
     message: str | None = Field(None, title="Message")
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+
+
+class DestinationCleanupPayload(ContractModel):
+    """Validate and serialize the DestinationCleanupPayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    token: str | None = Field(None, title="Token")
 
 
 class DiagnosticChange(ContractModel):
@@ -332,20 +578,6 @@ class DiagnosticChange(ContractModel):
     delta: float | None = Field(None, title="Delta")
     field: str = Field(..., title="Field")
     subsystem: str = Field(..., title="Subsystem")
-
-
-class DiagnosticComparison(ContractModel):
-    """Validate and serialize the DiagnosticComparison contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    after_snapshot_id: str = Field(..., title="After Snapshot Id")
-    before_snapshot_id: str = Field(..., title="Before Snapshot Id")
-    changes: list[DiagnosticChange] | None = Field(
-        None, max_length=200, title="Changes"
-    )
-    elapsed_seconds: float | None = Field(..., title="Elapsed Seconds")
-    same_instance: bool = Field(..., title="Same Instance")
-    truncated: bool | None = Field(False, title="Truncated")
 
 
 class DiagnosticEnvironment(ContractModel):
@@ -457,6 +689,18 @@ class EventDelivery(ContractModel):
     unavailable: int | None = Field(0, ge=0, title="Unavailable")
 
 
+class EventFilter(ContractModel):
+    """Validate and serialize the EventFilter contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    correlation_id: str | None = Field(None, title="Correlation Id")
+    operation_name: str | None = Field(None, title="Operation Name")
+    plugin_name: str | None = Field(None, title="Plugin Name")
+    sequence_id: str | None = Field(None, title="Sequence Id")
+    server_name: str | None = Field(None, title="Server Name")
+    source: str | None = Field(None, title="Source")
+
+
 MaxWorkers = Annotated[int, Field(ge=1, le=10000, title="Max Workers")]
 MaxWorkersPerOwner = Annotated[
     int, Field(ge=1, le=10000, title="Max Workers Per Owner")
@@ -482,6 +726,55 @@ class EventOptions(ContractModel):
     )
 
 
+class EventSubscriptionInfo(ContractModel):
+    """Validate and serialize the EventSubscriptionInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    active: bool = Field(..., title="Active")
+    after: list[str] | None = Field([], title="After")
+    before: list[str] | None = Field([], title="Before")
+    calls: int | None = Field(0, title="Calls")
+    failures: int | None = Field(0, title="Failures")
+    filters: EventFilter | None = None
+    kind: Literal["legacy", "hook", "observer"] = Field(..., title="Kind")
+    last_duration_ms: float | None = Field(0, title="Last Duration Ms")
+    last_status: str | None = Field(None, title="Last Status")
+    listener_id: str = Field(..., title="Listener Id")
+    name: str = Field(..., title="Name")
+    once: bool = Field(..., title="Once")
+    owner: str = Field(..., title="Owner")
+    priority: int = Field(..., title="Priority")
+    subscription_id: str = Field(..., title="Subscription Id")
+    timeouts: int | None = Field(0, title="Timeouts")
+    unresolved_after: list[str] | None = Field([], title="Unresolved After")
+    unresolved_before: list[str] | None = Field([], title="Unresolved Before")
+
+
+class EventSubscriptions(ContractModel):
+    """Validate and serialize the EventSubscriptions contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    items: list[EventSubscriptionInfo] | None = Field(None, title="Items")
+    total: int | None = Field(0, title="Total")
+    truncated: bool | None = Field(False, title="Truncated")
+
+
+class FactorCode(ContractModel):
+    """Validate and serialize the FactorCode contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(..., max_length=128, min_length=6, title="Code")
+
+
+class FactorEnrollment(ContractModel):
+    """Validate and serialize the FactorEnrollment contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    provisioning_uri: str = Field(..., title="Provisioning Uri")
+    qr_svg: str = Field(..., title="Qr Svg")
+    secret: str = Field(..., title="Secret")
+
+
 class FileNamePayload(ContractModel):
     """Payload for file-based operations.
 
@@ -500,6 +793,9 @@ class GenerateTokenPayload(ContractModel):
     role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
 
 
+Revision = Annotated[int, Field(ge=1, le=9007199254740991, title="Revision")]
+
+
 class GetAllowlistResponse(ContractModel):
     """Validate and serialize the GetAllowlistResponse contract."""
 
@@ -509,7 +805,23 @@ class GetAllowlistResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
-Revision = Annotated[int, Field(ge=1, le=9007199254740991, title="Revision")]
+class GetDiagnosticHistoryResponse(ContractModel):
+    """Validate and serialize the GetDiagnosticHistoryResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    available: bool = Field(..., title="Available")
+    next_cursor: str | None = Field(None, title="Next Cursor")
+    records: list[DiagnosticRecord] = Field(..., title="Records")
+    truncated: bool = Field(..., title="Truncated")
+
+
+class GetDiagnosticRunsResponse(ContractModel):
+    """Validate and serialize the GetDiagnosticRunsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    available: bool = Field(..., title="Available")
+    runs: list[DiagnosticRun] = Field(..., title="Runs")
+    truncated: bool = Field(..., title="Truncated")
 
 
 class GetPropertiesResponse(ContractModel):
@@ -538,6 +850,29 @@ class GetServerBansResponse(ContractModel):
     bans: list[BanInfo] = Field(..., title="Bans")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
+
+
+class GetServerRunningStatusResponse(ContractModel):
+    """Validate and serialize the GetServerRunningStatusResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    epoch: str | None = Field(None, title="Epoch")
+    is_running: bool = Field(..., title="Is Running")
+    message: str | None = Field(None, title="Message")
+    revision: Revision | None = Field(None, title="Revision")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetSystemAndAppInfoResponse(ContractModel):
+    """Validate and serialize the GetSystemAndAppInfoResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    app_version: str = Field(..., title="App Version")
+    message: str | None = Field(None, title="Message")
+    os_type: str = Field(..., title="Os Type")
+    splash_text: str = Field(..., title="Splash Text")
+    status: Literal["success"] = Field("success", title="Status")
+    timezone: str | None = Field("UTC", title="Timezone")
 
 
 class HealthCheck(ContractModel):
@@ -598,11 +933,43 @@ class InstallationAcceptedResponse(ContractModel):
     task_id: str = Field(..., title="Task Id")
 
 
+class IntegrationTokenInfo(ContractModel):
+    """Validate and serialize the IntegrationTokenInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    created_at: int = Field(..., title="Created At")
+    expires_at: int | None = Field(..., title="Expires At")
+    id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Id")
+    last_used_at: int | None = Field(None, title="Last Used At")
+    name: str = Field(..., title="Name")
+    permissions: list[str] = Field(..., title="Permissions")
+    revoked_at: int | None = Field(None, title="Revoked At")
+    server_ids: list[ServerId] | None = Field(None, title="Server Ids")
+
+
 class ListAvailableAddonsResponse(ContractModel):
     """Validate and serialize the ListAvailableAddonsResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
     files: list[str] = Field(..., title="Files")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ListAvailableWorldsResponse(ContractModel):
+    """Validate and serialize the ListAvailableWorldsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    files: list[str] = Field(..., title="Files")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ListBackupFilesResponse(ContractModel):
+    """Validate and serialize the ListBackupFilesResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    backups: list[str] | dict[str, list[str]] = Field(..., title="Backups")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
 
@@ -646,11 +1013,44 @@ class LogHistoryPage(ContractModel):
     start: int = Field(..., title="Start")
 
 
+class LoginSessionInfo(ContractModel):
+    """Validate and serialize the LoginSessionInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    active: bool = Field(..., title="Active")
+    connected: bool = Field(..., title="Connected")
+    created_at: int = Field(..., title="Created At")
+    current: bool = Field(..., title="Current")
+    expired_reason: Literal["absolute", "idle"] | None = Field(
+        None, title="Expired Reason"
+    )
+    expires_at: int = Field(..., title="Expires At")
+    id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Id")
+    ip_address: str = Field(..., title="Ip Address")
+    last_seen_at: int = Field(..., title="Last Seen At")
+    name: str = Field(..., title="Name")
+    revoked_at: int | None = Field(None, title="Revoked At")
+    user_agent: str = Field(..., title="User Agent")
+
+
+class ManageSnapshotResponse(ContractModel):
+    """Validate and serialize the ManageSnapshotResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class MetricsDiagnostics(ContractModel):
     """Validate and serialize the MetricsDiagnostics contract."""
 
     model_config = ConfigDict(extra="forbid")
     attempts: int | None = Field(0, title="Attempts")
+    event_loop_lag_breaches: int | None = Field(0, title="Event Loop Lag Breaches")
+    event_loop_lag_ms: float | None = Field(0, title="Event Loop Lag Ms")
+    event_loop_lag_threshold_ms: float | None = Field(
+        100, title="Event Loop Lag Threshold Ms"
+    )
     failures: int | None = Field(0, title="Failures")
     interval_seconds: float | None = Field(None, title="Interval Seconds")
     kind: Literal["metrics"] = Field("metrics", title="Kind")
@@ -658,6 +1058,9 @@ class MetricsDiagnostics(ContractModel):
     last_error_type: str | None = Field(None, title="Last Error Type")
     last_sample_at: float | None = Field(None, title="Last Sample At")
     missed_intervals: int | None = Field(0, title="Missed Intervals")
+    recent_max_event_loop_lag_ms: float | None = Field(
+        0, title="Recent Max Event Loop Lag Ms"
+    )
     sample_age_seconds: float | None = Field(None, title="Sample Age Seconds")
     successes: int | None = Field(0, title="Successes")
     unavailable_measurements: list[str] | None = Field(
@@ -678,6 +1081,74 @@ SysRamPercent = Annotated[float, Field(ge=0.0, title="Sys Ram Percent")]
 SysRamTotalMb = Annotated[float, Field(ge=0.0, title="Sys Ram Total Mb")]
 ThreadCount = Annotated[int, Field(ge=0, title="Thread Count")]
 UptimeSeconds = Annotated[float, Field(ge=0.0, title="Uptime Seconds")]
+
+
+class OperationSnapshot(ContractModel):
+    """Immutable coordination metadata; response bodies and secrets are excluded."""
+
+    model_config = ConfigDict(extra="forbid")
+    correlation_id: str = Field(..., title="Correlation Id")
+    finished_at: float | None = Field(None, title="Finished At")
+    name: str = Field(..., title="Name")
+    operation_id: str = Field(..., title="Operation Id")
+    outcome: str | None = Field(None, title="Outcome")
+    owner: str | None = Field("application", title="Owner")
+    parent_operation_id: str | None = Field(None, title="Parent Operation Id")
+    purpose: str | None = Field(None, title="Purpose")
+    root_operation_id: str = Field(..., title="Root Operation Id")
+    scope: list[str] | None = Field([], title="Scope")
+    sequence_id: str = Field(..., title="Sequence Id")
+    server_name: str | None = Field(None, title="Server Name")
+    source: str | None = Field("application", title="Source")
+    stage: str | None = Field(None, title="Stage")
+    started_at: float = Field(..., title="Started At")
+    status: Literal["running", "finished", "failed", "cancelled"] | None = Field(
+        "running", title="Status"
+    )
+
+
+class PasskeyInfo(ContractModel):
+    """Validate and serialize the PasskeyInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    aaguid: str | None = Field(None, title="Aaguid")
+    active: bool = Field(..., title="Active")
+    backup_eligible: bool | None = Field(False, title="Backup Eligible")
+    backup_state: bool | None = Field(False, title="Backup State")
+    created_at: int = Field(..., title="Created At")
+    id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Id")
+    last_used_at: int | None = Field(None, title="Last Used At")
+    name: str = Field(..., title="Name")
+    revoked_at: int | None = Field(None, title="Revoked At")
+    transports: list[str] | None = Field(None, title="Transports")
+    user_verified: bool | None = Field(False, title="User Verified")
+
+
+Username = Annotated[str, Field(max_length=80, title="Username")]
+
+
+class PasskeyLoginOptionsRequest(ContractModel):
+    """Optional username hint when requesting WebAuthn authentication options."""
+
+    model_config = ConfigDict(extra="forbid")
+    username: Username | None = Field(None, title="Username")
+
+
+class PasskeyLoginVerifyRequest(ContractModel):
+    """WebAuthn assertion payload for passwordless passkey login."""
+
+    model_config = ConfigDict(extra="forbid")
+    challenge_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Challenge Id")
+    credential: dict[str, Any] = Field(..., title="Credential")
+    remember_me: bool | None = Field(False, title="Remember Me")
+
+
+class PasskeyOptionsResponse(ContractModel):
+    """Validate and serialize the PasskeyOptionsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    challenge_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Challenge Id")
+    public_key: dict[str, Any] = Field(..., title="Public Key")
 
 
 class PersistenceDiagnostics(ContractModel):
@@ -707,15 +1178,6 @@ class PlayerInfo(ContractModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(..., title="Name")
     xuid: str = Field(..., title="Xuid")
-
-
-class PlayerListResponse(ContractModel):
-    """Response model for player lists."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    players: list[PlayerInfo] | None = Field(None, title="Players")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
 
 class PlayerPermission(ContractModel):
@@ -765,7 +1227,10 @@ class PluginInfo(ContractModel):
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool = Field(..., title="Enabled")
+    has_global_settings: bool | None = Field(False, title="Has Global Settings")
+    has_server_settings: bool | None = Field(False, title="Has Server Settings")
     has_settings: bool | None = Field(False, title="Has Settings")
+    permissions: list[str] | None = Field(None, title="Permissions")
     status: str | None = Field("UNKNOWN", title="Status")
     version: str | None = Field("N/A", title="Version")
 
@@ -779,10 +1244,23 @@ class PluginPagesResponse(ContractModel):
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
 
+ServerName = Annotated[
+    str,
+    Field(
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    ),
+]
+
+
 class PluginSettingsPayload(ContractModel):
     """Validate and serialize the PluginSettingsPayload contract."""
 
     model_config = ConfigDict(extra="forbid")
+    scope: Literal["plugin", "global", "server"] | None = Field("plugin", title="Scope")
+    server_name: ServerName | None = Field(None, title="Server Name")
     settings: dict[str, JsonValue] = Field(..., title="Settings")
 
 
@@ -795,15 +1273,6 @@ class PluginStatusSetPayload(ContractModel):
         description="Set to true to enable the plugin, false to disable.",
         title="Enabled",
     )
-
-
-class PluginStatusesResponse(ContractModel):
-    """Response model for plugin statuses."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    plugins: dict[str, PluginInfo] | None = Field(None, title="Plugins")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
 
 class PluginValues(ContractModel):
@@ -835,12 +1304,45 @@ class ProcessDiagnostic(ContractModel):
     """Validate and serialize the ProcessDiagnostic contract."""
 
     model_config = ConfigDict(extra="forbid")
+    ban_enforcement_available: bool | None = Field(
+        False, title="Ban Enforcement Available"
+    )
+    ban_error: str | None = Field(None, title="Ban Error")
+    command_available: bool | None = Field(False, title="Command Available")
+    cpu_percent: float | None = Field(None, title="Cpu Percent")
+    exit_code: int | None = Field(None, title="Exit Code")
+    exit_reason: str | None = Field(None, title="Exit Reason")
     expected_status: str = Field(..., title="Expected Status")
+    generation: str | None = Field(None, title="Generation")
+    healthy: bool | None = Field(None, title="Healthy")
+    in_restart_backoff: bool | None = Field(False, title="In Restart Backoff")
     last_error_type: str | None = Field(None, title="Last Error Type")
+    memory_mb: float | None = Field(None, title="Memory Mb")
     observed_at: float | None = Field(None, title="Observed At")
     observed_running: bool | None = Field(None, title="Observed Running")
+    output_available: bool | None = Field(False, title="Output Available")
+    output_dropped_bytes: int | None = Field(0, title="Output Dropped Bytes")
+    output_error: str | None = Field(None, title="Output Error")
+    output_queued_bytes: int | None = Field(0, title="Output Queued Bytes")
+    output_source: Literal["file", "pipe", "unknown"] | None = Field(
+        "unknown", title="Output Source"
+    )
+    phase: str | None = Field(None, title="Phase")
     pid: int | None = Field(None, title="Pid")
+    process_owned: bool | None = Field(False, title="Process Owned")
+    ready: bool | None = Field(False, title="Ready")
+    recovered_untracked: bool | None = Field(False, title="Recovered Untracked")
+    recovery_exhausted: bool | None = Field(False, title="Recovery Exhausted")
+    restart_attempts: int | None = Field(0, title="Restart Attempts")
     server_name: str = Field(..., title="Server Name")
+
+
+class ProcessExitStatus(ContractModel):
+    """Validate and serialize the ProcessExitStatus contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    code: int | None = Field(None, title="Code")
+    reason: str | None = Field(None, title="Reason")
 
 
 class ProcessInfo(ContractModel):
@@ -853,18 +1355,38 @@ class ProcessInfo(ContractModel):
     uptime: str = Field(..., title="Uptime")
 
 
+class ProcessOutputStatus(ContractModel):
+    """Validate and serialize the ProcessOutputStatus contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    available: bool = Field(..., title="Available")
+    dropped_bytes: int = Field(..., ge=0, title="Dropped Bytes")
+    error: str | None = Field(None, title="Error")
+    queued_bytes: int = Field(..., ge=0, title="Queued Bytes")
+    source: Literal["file", "pipe", "unknown"] = Field(..., title="Source")
+
+
 class ProcessesDiagnostics(ContractModel):
     """Validate and serialize the ProcessesDiagnostics contract."""
 
     model_config = ConfigDict(extra="forbid")
+    command_unavailable_count: int | None = Field(0, title="Command Unavailable Count")
+    identity_error: str | None = Field(None, title="Identity Error")
     kind: Literal["processes"] = Field("processes", title="Kind")
     last_monitor_at: float | None = Field(None, title="Last Monitor At")
     monitor_failures: int | None = Field(None, title="Monitor Failures")
     observation_available: bool = Field(..., title="Observation Available")
     observed_running: int = Field(..., title="Observed Running")
+    pending_identities: int | None = Field(0, title="Pending Identities")
     processes: list[ProcessDiagnostic] | None = Field(None, title="Processes")
     registered: int = Field(..., title="Registered")
+    total_cpu_percent: float | None = Field(0.0, title="Total Cpu Percent")
+    total_memory_mb: float | None = Field(0.0, title="Total Memory Mb")
     truncated: bool | None = Field(False, title="Truncated")
+    unhealthy_count: int | None = Field(0, title="Unhealthy Count")
+    untracked_recoveries_count: int | None = Field(
+        0, title="Untracked Recoveries Count"
+    )
 
 
 class ProfileUpdatePayload(ContractModel):
@@ -906,6 +1428,7 @@ class PruneDownloadsPayload(ContractModel):
         ...,
         description="The subdirectory within the main download cache to prune (e.g., 'stable' or 'preview').",
         min_length=1,
+        pattern=".*\\S.*",
         title="Directory",
     )
     keep: Keep | None = Field(
@@ -939,6 +1462,66 @@ class RecentDiagnosticWindow(ContractModel):
     window_seconds: Literal[300] = Field(300, title="Window Seconds")
 
 
+class RecoveryCodes(ContractModel):
+    """Validate and serialize the RecoveryCodes contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    recovery_codes: list[str] = Field(..., title="Recovery Codes")
+
+
+class RecoveryReportArchive(ContractModel):
+    """Validate and serialize the RecoveryReportArchive contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    archive_reference: str = Field(..., title="Archive Reference")
+    copies_completed: int = Field(..., title="Copies Completed")
+    copies_failed: int = Field(..., title="Copies Failed")
+    encrypted: bool = Field(..., title="Encrypted")
+    key_available: bool = Field(..., title="Key Available")
+    verification_status: Literal["unverified", "verified", "failed"] = Field(
+        ..., title="Verification Status"
+    )
+    verified_at: str | None = Field(None, title="Verified At")
+
+
+class RecoveryReportDrill(ContractModel):
+    """Validate and serialize the RecoveryReportDrill contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    archive_reference: str = Field(..., title="Archive Reference")
+    checked_at: str | None = Field(None, title="Checked At")
+    checked_files: int | None = Field(0, title="Checked Files")
+    status: Literal["passed", "failed", "running"] = Field(..., title="Status")
+
+
+class RecoveryReportOutcome(ContractModel):
+    """Validate and serialize the RecoveryReportOutcome contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    archive_reference: str = Field(..., title="Archive Reference")
+    cleanup_needed: bool | None = Field(False, title="Cleanup Needed")
+    committed: bool | None = Field(None, title="Committed")
+    components: list[
+        Literal[
+            "server_directory",
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ]
+    ] = Field(..., title="Components")
+    recorded_at: str = Field(..., title="Recorded At")
+    restart_failed: bool | None = Field(False, title="Restart Failed")
+    restarted: bool | None = Field(False, title="Restarted")
+    status: Literal["completed", "failed", "cancelled"] = Field(..., title="Status")
+
+
 class RegistrationResponse(ContractModel):
     """Validate and serialize the RegistrationResponse contract."""
 
@@ -968,6 +1551,36 @@ class RegistryDiagnostics(ContractModel):
     timeouts: int | None = Field(0, title="Timeouts")
 
 
+class ReloadGlobalSettingsResponse(ContractModel):
+    """Validate and serialize the ReloadGlobalSettingsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class ReloadPluginsResponse(ContractModel):
+    """Validate and serialize the ReloadPluginsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class ReloadSinglePluginResponse(ContractModel):
+    """Validate and serialize the ReloadSinglePluginResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class RemoveFromAllowlistResponse(ContractModel):
     """Validate and serialize the RemoveFromAllowlistResponse contract."""
 
@@ -991,6 +1604,24 @@ class RemoveServerBanResponse(ContractModel):
     )
     status: Literal["success", "skipped", "partial"] | None = Field(
         "success", title="Status"
+    )
+
+
+class RenamePasskey(ContractModel):
+    """Validate and serialize the RenamePasskey contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(
+        ..., max_length=100, min_length=1, pattern=".*\\S.*", title="Name"
+    )
+
+
+class RenameSession(ContractModel):
+    """Validate and serialize the RenameSession contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(
+        ..., max_length=100, min_length=1, pattern=".*\\S.*", title="Name"
     )
 
 
@@ -1026,15 +1657,57 @@ class RestoreActionPayload(ContractModel):
     )
 
 
+class RestoreRecoveryState(ContractModel):
+    """Validate and serialize the RestoreRecoveryState contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    active: bool = Field(..., title="Active")
+    committed: bool | None = Field(None, title="Committed")
+    error: str | None = Field(None, title="Error")
+
+
+class RestoreVolume(ContractModel):
+    """Validate and serialize the RestoreVolume contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    available_bytes: int = Field(..., title="Available Bytes")
+    required_bytes: int = Field(..., title="Required Bytes")
+    roles: list[str] = Field(..., title="Roles")
+    sufficient: bool = Field(..., title="Sufficient")
+
+
+class RevokeSessions(ContractModel):
+    """Validate and serialize the RevokeSessions contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["others", "all"] = Field(..., title="Mode")
+
+
+class RevokeTrustedDevices(ContractModel):
+    """Validate and serialize the RevokeTrustedDevices contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["others", "all"] = Field(..., title="Mode")
+
+
 class RuntimeDiagnostics(ContractModel):
     """Validate and serialize the RuntimeDiagnostics contract."""
 
     model_config = ConfigDict(extra="forbid")
+    draining_workers: int | None = Field(0, title="Draining Workers")
     kind: Literal["runtime"] = Field("runtime", title="Kind")
+    oldest_draining_worker_seconds: float | None = Field(
+        None, title="Oldest Draining Worker Seconds"
+    )
+    pending_lifecycle_stages: list[str] | None = Field(
+        None, title="Pending Lifecycle Stages"
+    )
     phase: str = Field(..., title="Phase")
     pid: int = Field(..., title="Pid")
     python_version: str = Field(..., title="Python Version")
+    queued_workers: int | None = Field(0, title="Queued Workers")
     ready: bool | None = Field(False, title="Ready")
+    running_workers: int | None = Field(0, title="Running Workers")
     shutdown_reason: str | None = Field(None, title="Shutdown Reason")
     shutdown_requested: bool | None = Field(None, title="Shutdown Requested")
     stage: str | None = Field(None, title="Stage")
@@ -1060,6 +1733,104 @@ class RuntimeStatus(ContractModel):
     shutdown_requested: bool = Field(..., title="Shutdown Requested")
 
 
+class ScheduleConfigurationView(ContractModel):
+    """Read saved definitions even if this host has lost their timezone data."""
+
+    model_config = ConfigDict(extra="forbid")
+    catch_up: bool | None = Field(True, title="Catch Up")
+    enabled: bool | None = Field(True, title="Enabled")
+    options: dict[str, JsonValue] | None = Field(None, title="Options")
+    server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
+    stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
+    task: str = Field(
+        ...,
+        max_length=160,
+        pattern="^(backup|verify|[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+)$",
+        title="Task",
+    )
+    time: str | None = Field(
+        "03:00", pattern="^(?:[01][0-9]|2[0-3]):[0-5][0-9]$", title="Time"
+    )
+    timezone: str | None = Field("UTC", title="Timezone")
+    weekdays: list[int] | None = Field(
+        None, max_length=7, min_length=1, title="Weekdays"
+    )
+
+
+class ScheduleEntry(ContractModel):
+    """Validate and serialize the ScheduleEntry contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    attempts: int | None = Field(0, title="Attempts")
+    available: bool = Field(..., title="Available")
+    blocked_reason: str | None = Field(None, title="Blocked Reason")
+    configuration: ScheduleConfigurationView
+    last_error: str | None = Field(None, title="Last Error")
+    last_evaluated_at: str | None = Field(None, title="Last Evaluated At")
+    last_status: str | None = Field(None, title="Last Status")
+    last_success_at: str | None = Field(None, title="Last Success At")
+    legacy: bool | None = Field(False, title="Legacy")
+    next_attempt_at: str | None = Field(None, title="Next Attempt At")
+    next_run_at: str | None = Field(None, title="Next Run At")
+    retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
+    revision: str | None = Field(None, title="Revision")
+    runs: list[dict[str, JsonValue]] | None = Field(None, title="Runs")
+    schedule_id: str = Field(..., title="Schedule Id")
+
+
+class ScheduledTask(ContractModel):
+    """Validate and serialize the ScheduledTask contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    catch_up: bool | None = Field(True, title="Catch Up")
+    enabled: bool | None = Field(True, title="Enabled")
+    options: dict[str, JsonValue] | None = Field(None, title="Options")
+    server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
+    stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
+    task: str = Field(
+        ...,
+        max_length=160,
+        pattern="^(backup|verify|[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+)$",
+        title="Task",
+    )
+    time: str | None = Field(
+        "03:00", pattern="^(?:[01][0-9]|2[0-3]):[0-5][0-9]$", title="Time"
+    )
+    timezone: str | None = Field("UTC", title="Timezone")
+    weekdays: list[int] | None = Field(
+        None, max_length=7, min_length=1, title="Weekdays"
+    )
+
+
+class SecurityEventInfo(ContractModel):
+    """Validate and serialize the SecurityEventInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: str = Field(..., title="Action")
+    details: dict[str, Any] = Field(..., title="Details")
+    id: str = Field(..., title="Id")
+    timestamp: int = Field(..., title="Timestamp")
+
+
+class SecurityStatus(ContractModel):
+    """Validate and serialize the SecurityStatus contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool = Field(..., title="Enabled")
+    idle_timeout_seconds: int = Field(..., title="Idle Timeout Seconds")
+    max_session_days: int = Field(..., title="Max Session Days")
+    passkey_count: int | None = Field(0, title="Passkey Count")
+    passkeys_enabled: bool | None = Field(False, title="Passkeys Enabled")
+    recent_until: int = Field(..., title="Recent Until")
+    recovery_codes_remaining: int = Field(..., title="Recovery Codes Remaining")
+    required: bool | None = Field(False, title="Required")
+    session_id: str | None = Field(None, title="Session Id")
+    trusted_device: bool | None = Field(False, title="Trusted Device")
+    trusted_device_expires_at: int | None = Field(
+        None, title="Trusted Device Expires At"
+    )
+
+
 class SendCommandResponse(ContractModel):
     """Validate and serialize the SendCommandResponse contract."""
 
@@ -1077,6 +1848,16 @@ class SendCommandResponse(ContractModel):
     )
 
 
+class ServerGrant(ContractModel):
+    """Validate and serialize the ServerGrant contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    permissions: list[str] = Field(
+        ..., max_length=256, min_length=1, title="Permissions"
+    )
+    server_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Server Id")
+
+
 CpuPercent = Annotated[float, Field(ge=0.0, title="Cpu Percent")]
 MemoryMb = Annotated[float, Field(ge=0.0, title="Memory Mb")]
 Pid = Annotated[int, Field(gt=0, title="Pid")]
@@ -1092,26 +1873,22 @@ class ServerMetrics(ContractModel):
     server_name: str = Field(..., title="Server Name")
 
 
-class ServerProcessInfoResponse(ContractModel):
-    """Response model for server process info."""
+class ServerProcessStatus(ContractModel):
+    """Validate and serialize the ServerProcessStatus contract."""
 
     model_config = ConfigDict(extra="forbid")
-    epoch: str | None = Field(None, title="Epoch")
-    message: str | None = Field(None, title="Message")
-    process_info: ProcessInfo | None = None
-    revision: Revision | None = Field(None, title="Revision")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
-
-
-class ServerRunningStatusResponse(ContractModel):
-    """Response model for server running status."""
-
-    model_config = ConfigDict(extra="forbid")
-    epoch: str | None = Field(None, title="Epoch")
-    message: str | None = Field(None, title="Message")
-    revision: Revision | None = Field(None, title="Revision")
-    running: bool | None = Field(None, title="Running")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    bans: BanEnforcementStatus
+    command_available: bool = Field(..., title="Command Available")
+    exit: ProcessExitStatus
+    generation: str | None = Field(None, title="Generation")
+    observed_at: float | None = Field(None, title="Observed At")
+    output: ProcessOutputStatus
+    owned: bool = Field(..., title="Owned")
+    phase: str | None = Field(None, title="Phase")
+    pid: int | None = Field(None, title="Pid")
+    ready: bool = Field(..., title="Ready")
+    recovered: bool = Field(..., title="Recovered")
+    running: bool = Field(..., title="Running")
 
 
 class ServerSettingItemPayload(ContractModel):
@@ -1128,16 +1905,6 @@ class ServerSettingItemPayload(ContractModel):
     value: JsonValue = Field(..., description="The new value for the setting.")
 
 
-class ServerSettingsResponse(ContractModel):
-    """Response model for server settings operations."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    setting: ServerSettingItemPayload | None = None
-    settings: dict[str, JsonValue] | None = Field(None, title="Settings")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
-
-
 class ServerSummary(ContractModel):
     """Validate and serialize the ServerSummary contract."""
 
@@ -1152,8 +1919,28 @@ class ServerSummary(ContractModel):
     version: str = Field(..., title="Version")
 
 
+class SetGlobalSettingResponse(ContractModel):
+    """Validate and serialize the SetGlobalSettingResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class SetPluginSettingResponse(ContractModel):
     """Validate and serialize the SetPluginSettingResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class SetPluginStatusResponse(ContractModel):
+    """Validate and serialize the SetPluginStatusResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
     message: str = Field(..., title="Message")
@@ -1179,7 +1966,32 @@ class SetPropertiesResponse(ContractModel):
     )
 
 
-class SettingItemResponse(ContractModel):
+class SetServerAccess(ContractModel):
+    """Validate and serialize the SetServerAccess contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    grants: list[ServerGrant] | None = Field(None, max_length=1000, title="Grants")
+    mode: Literal["all", "assigned"] = Field(..., title="Mode")
+
+
+class SetServerSettingResponse(ContractModel):
+    """Validate and serialize the SetServerSettingResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class SettingItemPayload(ContractModel):
     """Request model for a single setting key-value pair."""
 
     model_config = ConfigDict(extra="forbid")
@@ -1191,26 +2003,6 @@ class SettingItemResponse(ContractModel):
         title="Key",
     )
     value: JsonValue = Field(..., description="The new value for the setting.")
-
-
-class SettingsResponse(ContractModel):
-    """Response model for settings operations."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    setting: SettingItemResponse | None = None
-    settings: dict[str, JsonValue] | None = Field(None, title="Settings")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
-
-
-class SetupAccountResponse(ContractModel):
-    """First account creation returns the same session credentials as login."""
-
-    model_config = ConfigDict(extra="forbid")
-    access_token: str = Field(..., title="Access Token")
-    message: str = Field(..., title="Message")
-    status: Literal["success"] = Field("success", title="Status")
-    token_type: Literal["bearer"] = Field("bearer", title="Token Type")
 
 
 class SetupStatusResponse(ContractModel):
@@ -1250,6 +2042,116 @@ class SkippedItem(ContractModel):
     outcome: Literal["skipped"] = Field("skipped", title="Outcome")
     path: None = Field(None, title="Path")
     reason: str = Field(..., title="Reason")
+
+
+class SnapshotCopyPayload(ContractModel):
+    """Validate and serialize the SnapshotCopyPayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    recovery_key: SecretStr | None = Field(None, title="Recovery Key")
+    server_port: int = Field(..., ge=1, le=65535, title="Server Port")
+    server_portv6: int = Field(..., ge=1, le=65535, title="Server Portv6")
+    target_server: str = Field(..., title="Target Server")
+    target_version: str | None = Field("LATEST", title="Target Version")
+
+
+Components = Annotated[
+    list[
+        Literal[
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ]
+    ],
+    Field(min_length=1, title="Components"),
+]
+
+
+class SnapshotCreatePayload(ContractModel):
+    """Validate and serialize the SnapshotCreatePayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    components: Components | None = Field(None, title="Components")
+    encrypted: bool | None = Field(None, title="Encrypted")
+    mode: Literal["world", "selected", "full"] | None = Field(None, title="Mode")
+
+
+class SnapshotInspectPayload(ContractModel):
+    """Validate and serialize the SnapshotInspectPayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    recovery_key: SecretStr | None = Field(None, title="Recovery Key")
+
+
+Label = Annotated[str, Field(max_length=120, title="Label")]
+Notes = Annotated[str, Field(max_length=2000, title="Notes")]
+
+
+class SnapshotManagePayload(ContractModel):
+    """Validate and serialize the SnapshotManagePayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal[
+        "verify", "pin", "unpin", "copy", "test_key", "annotate", "drill"
+    ] = Field(..., title="Action")
+    destination: str | None = Field(None, title="Destination")
+    label: Label | None = Field(None, title="Label")
+    notes: Notes | None = Field(None, title="Notes")
+    recovery_key: SecretStr | None = Field(None, title="Recovery Key")
+
+
+class SnapshotPlanPayload(ContractModel):
+    """Validate and serialize the SnapshotPlanPayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    components: list[
+        Literal[
+            "server_directory",
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ]
+    ] = Field(..., title="Components")
+    recovery_key: SecretStr | None = Field(None, title="Recovery Key")
+
+
+class SnapshotRestorePayload(ContractModel):
+    """Validate and serialize the SnapshotRestorePayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    components: list[
+        Literal[
+            "server_directory",
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ]
+    ] = Field(..., title="Components")
+    recovery_key: SecretStr | None = Field(None, title="Recovery Key")
+    restart: bool | None = Field(True, title="Restart")
+    stop_running: bool | None = Field(True, title="Stop Running")
+    token: str = Field(..., title="Token")
 
 
 class StartServerResponse(ContractModel):
@@ -1332,6 +2234,14 @@ class Subpack(ContractModel):
     name: str | None = Field(None, title="Name")
 
 
+class SuccessResponse(ContractModel):
+    """Validate and serialize the SuccessResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class TaskAcceptedResponse(ContractModel):
     """Validate and serialize the TaskAcceptedResponse contract."""
 
@@ -1366,6 +2276,7 @@ class TasksDiagnostics(ContractModel):
     accepting: bool = Field(..., title="Accepting")
     active: int = Field(..., title="Active")
     capacity: int | None = Field(100, title="Capacity")
+    concurrency_limit: int | None = Field(None, title="Concurrency Limit")
     counts_by_status: dict[str, int] = Field(..., title="Counts By Status")
     kind: Literal["tasks"] = Field("tasks", title="Kind")
     oldest_active_seconds: float | None = Field(None, title="Oldest Active Seconds")
@@ -1394,9 +2305,22 @@ class TokenResponse(ContractModel):
     """Response model for successful authentication, providing an access token."""
 
     model_config = ConfigDict(extra="forbid")
-    access_token: str = Field(..., title="Access Token")
+    access_token: str = Field(
+        ...,
+        description="Bearer JWT; empty in explicitly negotiated cookie mode, where the credential is HttpOnly",
+        title="Access Token",
+    )
     message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
     token_type: Literal["bearer"] = Field("bearer", title="Token Type")
+    trusted_device_expires_at: int | None = Field(
+        None, title="Trusted Device Expires At"
+    )
+    trusted_device_token: str | None = Field(
+        None,
+        description="One-time remembered-device credential; omitted in cookie mode. Store only when explicitly requested.",
+        title="Trusted Device Token",
+    )
 
 
 class TransportDiagnostics(ContractModel):
@@ -1433,6 +2357,7 @@ class TriggerEventPayload(ContractModel):
         ...,
         description="The namespaced name of the event to trigger (e.g., 'myplugin:myevent').",
         min_length=1,
+        pattern=".*\\S.*",
         title="Event Name",
     )
     payload: dict[str, JsonValue] | None = Field(
@@ -1440,13 +2365,21 @@ class TriggerEventPayload(ContractModel):
     )
 
 
-class TriggerEventResponse(ContractModel):
-    """Response model for triggering a custom plugin event."""
+class TrustedDeviceInfo(ContractModel):
+    """Validate and serialize the TrustedDeviceInfo contract."""
 
     model_config = ConfigDict(extra="forbid")
-    details: dict[str, JsonValue] | None = Field(None, title="Details")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    created_at: int = Field(..., title="Created At")
+    current: bool = Field(..., title="Current")
+    expires_at: int = Field(..., title="Expires At")
+    id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Id")
+    ip_address: str = Field(..., title="Ip Address")
+    last_used_at: int = Field(..., title="Last Used At")
+    name: str = Field(..., title="Name")
+    status: Literal["active", "revoked", "expired", "invalidated"] = Field(
+        ..., title="Status"
+    )
+    user_agent: str = Field(..., title="User Agent")
 
 
 class UpdateUserRolePayload(ContractModel):
@@ -1462,7 +2395,7 @@ class UserLoginPayload(ContractModel):
     """Request model for user login credentials."""
 
     model_config = ConfigDict(extra="forbid")
-    password: SecretStr = Field(..., min_length=1, title="Password")
+    password: SecretStr = Field(..., max_length=1024, min_length=8, title="Password")
     remember_me: bool | None = Field(False, title="Remember Me")
     username: str = Field(..., max_length=80, min_length=1, title="Username")
 
@@ -1477,6 +2410,35 @@ class UserResponse(ContractModel):
     role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
     theme: str | None = Field("default", title="Theme")
     username: str = Field(..., title="Username")
+
+
+class VerifiedSecurity(ContractModel):
+    """Validate and serialize the VerifiedSecurity contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    trusted_device_expires_at: int | None = Field(
+        None, title="Trusted Device Expires At"
+    )
+    trusted_device_token: str | None = Field(None, title="Trusted Device Token")
+    verified_until: int = Field(..., title="Verified Until")
+
+
+class VerifyPasskeyAssertion(ContractModel):
+    """Validate and serialize the VerifyPasskeyAssertion contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    challenge_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Challenge Id")
+    credential: dict[str, Any] = Field(..., title="Credential")
+
+
+class VerifySecurity(ContractModel):
+    """Validate and serialize the VerifySecurity contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    otp: str | None = Field("", max_length=128, title="Otp")
+    password: SecretStr = Field(..., max_length=1024, min_length=1, title="Password")
+    remember_device: bool | None = Field(False, title="Remember Device")
+    trusted_device_token: SecretStr | None = Field(None, title="Trusted Device Token")
 
 
 class APIErrorResponse(ContractModel):
@@ -1509,13 +2471,14 @@ class APIErrorResponse(ContractModel):
     message: str = Field(..., title="Message")
 
 
-class AppInfoResponse(ContractModel):
-    """Response model for app/system info."""
+class AccountServerAccessInfo(ContractModel):
+    """Validate and serialize the AccountServerAccessInfo contract."""
 
     model_config = ConfigDict(extra="forbid")
-    info: dict[str, JsonValue] | None = Field(None, title="Info")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    grants: list[ServerGrant] = Field(..., title="Grants")
+    mode: Literal["all", "assigned"] = Field(..., title="Mode")
+    policy_revision: str = Field(..., title="Policy Revision")
+    user_id: int = Field(..., title="User Id")
 
 
 class AuditLogResponse(ContractModel):
@@ -1525,8 +2488,92 @@ class AuditLogResponse(ContractModel):
     action: str = Field(..., title="Action")
     details: dict[str, JsonValue] | None = Field(None, title="Details")
     id: int = Field(..., title="Id")
-    timestamp: AwareDatetime = Field(..., title="Timestamp")
+    timestamp: datetime = Field(..., title="Timestamp")
     user_id: int = Field(..., title="User Id")
+
+
+class BackupHealth(ContractModel):
+    """Validate and serialize the BackupHealth contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    alerts: list[dict[str, JsonValue]] | None = Field(None, title="Alerts")
+    count: int = Field(..., title="Count")
+    destination_failures: int | None = Field(0, title="Destination Failures")
+    destinations: dict[str, JsonValue] | None = Field(None, title="Destinations")
+    drill: dict[str, JsonValue] | None = Field(None, title="Drill")
+    failed_count: int | None = Field(0, title="Failed Count")
+    last_error: str | None = Field(None, title="Last Error")
+    last_failure_at: str | None = Field(None, title="Last Failure At")
+    last_success_at: str | None = Field(None, title="Last Success At")
+    last_verified_at: str | None = Field(None, title="Last Verified At")
+    missing_key_ids: list[str] | None = Field(None, title="Missing Key Ids")
+    older_key_ids: list[str] | None = Field(None, title="Older Key Ids")
+    readiness: Literal["ready", "attention", "unavailable"] | None = Field(
+        "unavailable", title="Readiness"
+    )
+    readiness_reasons: list[str] | None = Field(None, title="Readiness Reasons")
+    recovery_backup_id: str | None = Field(None, title="Recovery Backup Id")
+    schedule: dict[str, JsonValue] | None = Field(None, title="Schedule")
+    total_bytes: int = Field(..., title="Total Bytes")
+    unverified_count: int | None = Field(0, title="Unverified Count")
+    verification_interval_hours: int = Field(..., title="Verification Interval Hours")
+
+
+class BackupHealthResponse(ContractModel):
+    """Validate and serialize the BackupHealthResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    health: BackupHealth
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class BackupSummary(ContractModel):
+    """Validate and serialize the BackupSummary contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    backup_id: str = Field(..., title="Backup Id")
+    copies: dict[str, BackupCopy] | None = Field(None, title="Copies")
+    created_at: str | None = Field(None, title="Created At")
+    drill: dict[str, JsonValue] | None = Field(None, title="Drill")
+    encrypted: bool = Field(..., title="Encrypted")
+    error: str | None = Field(None, title="Error")
+    filename: str = Field(..., title="Filename")
+    key_id: str | None = Field(None, title="Key Id")
+    label: str | None = Field("", title="Label")
+    manifest: BackupManifest | None = None
+    notes: str | None = Field("", title="Notes")
+    origin: Literal["captured", "imported"] | None = Field("captured", title="Origin")
+    pinned: bool | None = Field(False, title="Pinned")
+    protected_until: str | None = Field(None, title="Protected Until")
+    purpose: str | None = Field(None, title="Purpose")
+    size: int = Field(..., title="Size")
+    stage_durations_ms: dict[str, float] | None = Field(
+        None, title="Stage Durations Ms"
+    )
+    verification: BackupVerification | None = None
+
+
+class CompareDiagnosticSnapshotsResponse(ContractModel):
+    """Validate and serialize the CompareDiagnosticSnapshotsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    after_snapshot_id: str = Field(..., title="After Snapshot Id")
+    before_snapshot_id: str = Field(..., title="Before Snapshot Id")
+    changes: list[DiagnosticChange] | None = Field(
+        None, max_length=200, title="Changes"
+    )
+    elapsed_seconds: float | None = Field(..., title="Elapsed Seconds")
+    same_instance: bool = Field(..., title="Same Instance")
+    truncated: bool | None = Field(False, title="Truncated")
+
+
+class CreatedIntegrationToken(ContractModel):
+    """Validate and serialize the CreatedIntegrationToken contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    credential: IntegrationTokenInfo
+    token: str = Field(..., title="Token")
 
 
 class DiagnosticFinding(ContractModel):
@@ -1591,6 +2638,15 @@ class EventDefinition(ContractModel):
     public: bool | None = Field(True, title="Public")
 
 
+class EventDispatchSummary(ContractModel):
+    """Validate and serialize the EventDispatchSummary contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    event_id: str = Field(..., title="Event Id")
+    failures: list[ListenerFailure] = Field(..., title="Failures")
+    listeners_called: int = Field(..., title="Listeners Called")
+
+
 class EventRecord(ContractModel):
     """Validate and serialize the EventRecord contract."""
 
@@ -1604,10 +2660,17 @@ class EventRecord(ContractModel):
     listeners: list[ListenerRecord] | None = Field(None, title="Listeners")
     listeners_called: int | None = Field(0, title="Listeners Called")
     name: str = Field(..., title="Name")
+    operation_id: str | None = Field(None, title="Operation Id")
+    operation_name: str | None = Field(None, title="Operation Name")
     parent_event_id: str | None = Field(None, title="Parent Event Id")
+    phase: Literal["before", "after", "custom", "lifecycle"] | None = Field(
+        "custom", title="Phase"
+    )
     rejection_reason: (
         Literal["recursion", "depth_limit", "capacity", "shutdown"] | None
     ) = Field(None, title="Rejection Reason")
+    sequence_id: str | None = Field(None, title="Sequence Id")
+    server_name: str | None = Field(None, title="Server Name")
     source: str = Field(..., title="Source")
     status: Literal[
         "dispatching", "completed", "partial", "cancelled", "suppressed"
@@ -1645,13 +2708,40 @@ class FailureInfo(ContractModel):
     message: str = Field(..., title="Message")
 
 
+class GetAllGlobalSettingsResponse(ContractModel):
+    """Validate and serialize the GetAllGlobalSettingsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    settings: dict[str, JsonValue] = Field(..., title="Settings")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetAllKnownPlayersResponse(ContractModel):
+    """Validate and serialize the GetAllKnownPlayersResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    players: list[PlayerInfo] = Field(..., title="Players")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetAllServerSettingsResponse(ContractModel):
+    """Validate and serialize the GetAllServerSettingsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    settings: dict[str, JsonValue] = Field(..., title="Settings")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class GetApplicationHealthResponse(ContractModel):
     """Validate and serialize the GetApplicationHealthResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
     checked_at: float = Field(..., gt=0.0, title="Checked At")
     checks: dict[str, HealthCheck] = Field(..., title="Checks")
-    health: Literal["healthy", "degraded"] = Field(..., title="Health")
+    health: Literal["healthy", "degraded", "unhealthy"] = Field(..., title="Health")
     instance_id: str | None = Field(None, title="Instance Id")
     lifecycle: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
         ..., title="LifecyclePhase"
@@ -1661,6 +2751,17 @@ class GetApplicationHealthResponse(ContractModel):
     ready: bool = Field(..., title="Ready")
     status: Literal["success"] = Field("success", title="Status")
     version: str = Field(..., title="Version")
+
+
+class GetBedrockProcessInfoResponse(ContractModel):
+    """Validate and serialize the GetBedrockProcessInfoResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    epoch: str | None = Field(None, title="Epoch")
+    message: str | None = Field(None, title="Message")
+    process_info: ProcessInfo | None
+    revision: Revision | None = Field(None, title="Revision")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class GetPermissionsResponse(ContractModel):
@@ -1679,6 +2780,31 @@ class GetPluginSettingsResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     settings: dict[str, JsonValue] = Field(..., title="Settings")
     settings_schema: dict[str, JsonValue] | None = Field(None, title="Settings Schema")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetPluginStatusesResponse(ContractModel):
+    """Validate and serialize the GetPluginStatusesResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    plugins: dict[str, PluginInfo] = Field(..., title="Plugins")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetServerProcessResponse(ContractModel):
+    """Validate and serialize the GetServerProcessResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    process: ServerProcessStatus
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
     status: Literal["success"] = Field("success", title="Status")
 
 
@@ -1702,6 +2828,41 @@ class InstalledAddons(ContractModel):
     model_config = ConfigDict(extra="forbid")
     behavior_packs: list[InstalledAddon] | None = Field(None, title="Behavior Packs")
     resource_packs: list[InstalledAddon] | None = Field(None, title="Resource Packs")
+
+
+class ListInstalledAddonsResponse(ContractModel):
+    """Validate and serialize the ListInstalledAddonsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    addons: InstalledAddons
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ListSchedulesResponse(ContractModel):
+    """Validate and serialize the ListSchedulesResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    host_timezone: str | None = Field(None, title="Host Timezone")
+    schedules: list[ScheduleEntry] | None = Field(None, title="Schedules")
+    server_time: str | None = Field(None, title="Server Time")
+    task_definitions: dict[str, dict[str, JsonValue]] | None = Field(
+        None, title="Task Definitions"
+    )
+    task_types: list[str] | None = Field(None, title="Task Types")
+    timezone_database_available: bool | None = Field(
+        True, title="Timezone Database Available"
+    )
+    timezones: list[str] | None = Field(None, title="Timezones")
+
+
+class ListSnapshotsResponse(ContractModel):
+    """Validate and serialize the ListSnapshotsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    backups: list[BackupSummary] = Field(..., title="Backups")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class MetricsSample(ContractModel):
@@ -1729,6 +2890,20 @@ class MetricsSample(ContractModel):
     uptime_seconds: UptimeSeconds | None = Field(None, title="Uptime Seconds")
 
 
+class OperationActivity(ContractModel):
+    """Bounded, metadata-only global activity; recent results are not durable."""
+
+    model_config = ConfigDict(extra="forbid")
+    active: list[OperationSnapshot] | None = Field(None, title="Active")
+    active_operations: int | None = Field(0, title="Active Operations")
+    active_sequences: int | None = Field(0, title="Active Sequences")
+    active_truncated: bool | None = Field(False, title="Active Truncated")
+    completed: int | None = Field(0, title="Completed")
+    history_limit: int | None = Field(0, title="History Limit")
+    recent: list[OperationSnapshot] | None = Field(None, title="Recent")
+    recent_truncated: bool | None = Field(False, title="Recent Truncated")
+
+
 class PermissionsSetPayload(ContractModel):
     """Request model for setting multiple player permissions."""
 
@@ -1746,15 +2921,32 @@ class PlayerScanError(ContractModel):
     server: str = Field(..., title="Server")
 
 
-class PruneDownloadsResponse(ContractModel):
-    """Response model for pruning downloads."""
+class RecoveryReportReview(ContractModel):
+    """Validate and serialize the RecoveryReportReview contract."""
 
     model_config = ConfigDict(extra="forbid")
-    failures: dict[str, FailureInfo] | None = Field(None, title="Failures")
-    files_deleted: int | None = Field(None, title="Files Deleted")
-    files_kept: int | None = Field(None, title="Files Kept")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    archive_reference: str = Field(..., title="Archive Reference")
+    change_counts: dict[str, int] = Field(..., title="Change Counts")
+    checked_files: int = Field(..., title="Checked Files")
+    components: list[
+        Literal[
+            "server_directory",
+            "world",
+            "server.properties",
+            "allowlist.json",
+            "permissions.json",
+            "script_config",
+            "bsm_settings",
+            "behavior_packs",
+            "resource_packs",
+            "development_behavior_packs",
+            "development_resource_packs",
+        ]
+    ] = Field(..., title="Components")
+    dry_run: bool = Field(..., title="Dry Run")
+    recorded_at: str = Field(..., title="Recorded At")
+    sufficient_space: bool = Field(..., title="Sufficient Space")
+    volumes: list[RestoreVolume] = Field(..., title="Volumes")
 
 
 class ResourceFailure(ContractModel):
@@ -1765,16 +2957,13 @@ class ResourceFailure(ContractModel):
     resource: str = Field(..., title="Resource")
 
 
-class ServersListResponse(ContractModel):
-    """Validate and serialize the ServersListResponse contract."""
+class RestoreRecoveryResponse(ContractModel):
+    """Validate and serialize the RestoreRecoveryResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
-    epoch: str | None = Field(None, title="Epoch")
-    errors: list[ResourceFailure] | None = Field(None, title="Errors")
     message: str | None = Field(None, title="Message")
-    revision: Revision | None = Field(None, title="Revision")
-    servers: list[ServerSummary] | None = Field(None, title="Servers")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    recovery: RestoreRecoveryState
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class TaskSnapshot(ContractModel):
@@ -1792,13 +2981,27 @@ class TaskSnapshot(ContractModel):
     ] = Field(..., title="Status")
 
 
-class AddonListResponse(ContractModel):
-    """Response model for retrieving all addons on a server."""
+class TriggerExternalAppEventResponse(ContractModel):
+    """Validate and serialize the TriggerExternalAppEventResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
-    addons: InstalledAddons | None = None
-    message: str | None = Field(None, title="Message")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    details: EventDispatchSummary
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class CleanupResult(ContractModel):
+    """Validate and serialize the CleanupResult contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    deleted: list[str] | None = Field(None, title="Deleted")
+    failures: dict[str, FailureInfo] | None = Field(None, title="Failures")
+    outcome: Literal["completed", "partial", "failed", "noop"] | None = Field(
+        "noop", title="Outcome"
+    )
+    retained: list[str] | None = Field(None, title="Retained")
 
 
 class EventCatalog(ContractModel):
@@ -1847,6 +3050,8 @@ class EventsDiagnostics(ContractModel):
     activity: EventDiagnostics
     capacity: EventOptions
     kind: Literal["events"] = Field("events", title="Kind")
+    operations: OperationActivity | None = None
+    subscriptions: EventSubscriptions | None = None
     truncated: bool | None = Field(False, title="Truncated")
 
 
@@ -1858,6 +3063,18 @@ class FailedItem(ContractModel):
     outcome: Literal["failed"] = Field("failed", title="Outcome")
     path: None = Field(None, title="Path")
     reason: str | None = Field(None, title="Reason")
+
+
+class GetAllServersDataResponse(ContractModel):
+    """Validate and serialize the GetAllServersDataResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    epoch: str | None = Field(None, title="Epoch")
+    errors: list[ResourceFailure] | None = Field(None, title="Errors")
+    message: str | None = Field(None, title="Message")
+    revision: Revision | None = Field(None, title="Revision")
+    servers: list[ServerSummary] = Field(..., title="Servers")
+    status: Literal["success", "partial"] | None = Field("success", title="Status")
 
 
 class GetApplicationMetricsResponse(ContractModel):
@@ -1874,8 +3091,36 @@ class GetApplicationMetricsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class GetDiagnosticActivityResponse(ContractModel):
+    """Validate and serialize the GetDiagnosticActivityResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    events: EventDiagnostics | None = None
+    issues: list[DiagnosticIssue] | None = Field(None, max_length=3, title="Issues")
+    operations: OperationActivity | None = None
+    scope: Literal["application"] = Field("application", title="Scope")
+    subscriptions: EventSubscriptions | None = None
+    truncated: bool | None = Field(False, title="Truncated")
+
+
+class GetDiagnosticTraceResponse(ContractModel):
+    """Validate and serialize the GetDiagnosticTraceResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    correlation_id: str = Field(..., title="Correlation Id")
+    events: EventDiagnostics | None
+    events_available: bool | None = Field(False, title="Events Available")
+    history: DiagnosticHistory
+    issues: list[DiagnosticIssue] | None = Field(None, max_length=4, title="Issues")
+    operations: OperationActivity | None = None
+    operations_available: bool | None = Field(False, title="Operations Available")
+    tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
+    tasks_available: bool = Field(..., title="Tasks Available")
+    truncated: bool | None = Field(False, title="Truncated")
+
+
 class PermissionsUpdateResponse(ContractModel):
-    """Validate and serialize the PermissionsUpdateResponse contract."""
+    """Response model for permissions update."""
 
     model_config = ConfigDict(extra="forbid")
     errors: dict[str, str] | None = Field(None, title="Errors")
@@ -1901,17 +3146,53 @@ class PlayerScanDetails(ContractModel):
     )
 
 
-class AddPlayersResponse(ContractModel):
-    """Validate and serialize the AddPlayersResponse contract."""
+class PruneDownloadCacheResponse(ContractModel):
+    """Validate and serialize the PruneDownloadCacheResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
-    count: int | None = Field(None, title="Count")
-    details: PlayerScanDetails | None = None
+    message: str = Field(..., title="Message")
+    result: CleanupResult | None = None
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class RecoveryReport(ContractModel):
+    """Validate and serialize the RecoveryReport contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    archive_count: int = Field(..., title="Archive Count")
+    archives: list[RecoveryReportArchive] = Field(..., title="Archives")
+    archives_omitted: int = Field(..., title="Archives Omitted")
+    destination_failures: int = Field(..., title="Destination Failures")
+    generated_at: str = Field(..., title="Generated At")
+    last_drill: RecoveryReportDrill | None = None
+    last_restore: RecoveryReportOutcome | None = None
+    last_review: RecoveryReportReview | None = None
+    missing_key_count: int = Field(..., title="Missing Key Count")
+    readiness: Literal["ready", "attention", "unavailable"] = Field(
+        ..., title="Readiness"
+    )
+    recovery_pending: bool = Field(..., title="Recovery Pending")
+    report_version: Literal[1] = Field(1, title="Report Version")
+
+
+class RecoveryReportResponse(ContractModel):
+    """Validate and serialize the RecoveryReportResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
-    parsed_count: ParsedCount | None = Field(None, title="Parsed Count")
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
-    submitted_count: SubmittedCount | None = Field(None, title="Submitted Count")
-    unique_count: UniqueCount | None = Field(None, title="Unique Count")
+    report: RecoveryReport
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ScanAndUpdatePlayerDbResponse(ContractModel):
+    """Validate and serialize the ScanAndUpdatePlayerDbResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    details: PlayerScanDetails
+    message: str | None = Field(None, title="Message")
+    status: Literal["success", "partial"] | None = Field("success", title="Status")
 
 
 class DiagnosticSection(ContractModel):
@@ -1931,6 +3212,7 @@ class DiagnosticSection(ContractModel):
         | ProcessesDiagnostics
         | MetricsDiagnostics
         | PluginValues
+        | BackupsDiagnostics
         | None
     ) = Field(None, title="Data")
     duration_ms: float | None = Field(0, title="Duration Ms")
@@ -1965,18 +3247,35 @@ class DiagnosticSnapshot(ContractModel):
     summary: DiagnosticSummary
 
 
-class DiagnosticTrace(ContractModel):
-    """Validate and serialize the DiagnosticTrace contract."""
+class GetApplicationDiagnosticsResponse(ContractModel):
+    """Validate and serialize the GetApplicationDiagnosticsResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
-    correlation_id: str = Field(..., title="Correlation Id")
-    events: EventDiagnostics | None
-    events_available: bool | None = Field(False, title="Events Available")
+    collected_at: float = Field(..., title="Collected At")
+    collection: CollectionDiagnostics | None = None
+    counter_scope: Literal["current_instance"] = Field(
+        "current_instance", title="Counter Scope"
+    )
+    environment: DiagnosticEnvironment
+    instance_id: str = Field(..., title="Instance Id")
+    persistence: PersistenceDiagnostics
+    recent: RecentDiagnosticWindow | None = None
+    registry: RegistryDiagnostics
+    schema_version: Literal[1] = Field(1, title="Schema Version")
+    sections: list[DiagnosticSection] = Field(..., max_length=1000, title="Sections")
+    snapshot_id: str | None = Field(None, title="Snapshot Id")
+    summary: DiagnosticSummary
+
+
+class GetDiagnosticReportResponse(ContractModel):
+    """Validate and serialize the GetDiagnosticReportResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    generated_at: float | None = Field(None, title="Generated At")
     history: DiagnosticHistory
-    issues: list[DiagnosticIssue] | None = Field(None, max_length=3, title="Issues")
-    tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
-    tasks_available: bool = Field(..., title="Tasks Available")
-    truncated: bool | None = Field(False, title="Truncated")
+    report_id: str | None = Field(None, title="Report Id")
+    runs: DiagnosticRuns | None = None
+    snapshot: DiagnosticSnapshot
 
 
 class CompareDiagnosticSnapshotsRequest(ContractModel):
@@ -1985,14 +3284,3 @@ class CompareDiagnosticSnapshotsRequest(ContractModel):
     model_config = ConfigDict(extra="forbid")
     after: DiagnosticSnapshot
     before: DiagnosticSnapshot
-
-
-class DiagnosticReport(ContractModel):
-    """Validate and serialize the DiagnosticReport contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    generated_at: float | None = Field(None, title="Generated At")
-    history: DiagnosticHistory
-    report_id: str | None = Field(None, title="Report Id")
-    runs: DiagnosticRuns | None = None
-    snapshot: DiagnosticSnapshot

@@ -121,6 +121,8 @@ async def test_blank_menu_options_match_command_line_defaults(
     for param in params:
         if isinstance(param, click.Option):
             param.prompt = None
+            if not param.expose_value:
+                param.callback = None
     received = []
     command = click.Command(
         "command", params=params, callback=lambda **kw: received.append(kw)
@@ -147,7 +149,8 @@ async def test_blank_menu_options_match_command_line_defaults(
         )
     with click.Context(group) as ctx:
         await command_menu(ctx, group)
-    assert received == [expected], path
+    confirmation = any(not param.expose_value for param in params)
+    assert received == ([] if confirmation else [expected]), path
 
 
 @pytest.mark.asyncio
@@ -197,12 +200,12 @@ async def test_menu_lists_before_actions_and_refreshes_after_changes(monkeypatch
 async def test_home_opens_server_directly_and_has_no_duplicate_command_groups(
     monkeypatch,
 ):
-    from bsm_api_client.models import ServersListResponse, ServerSummary
+    from bsm_api_client.models import GetAllServersDataResponse, ServerSummary
     from bsm_cli.__main__ import cli
     from bsm_cli.main_menus import main_menu
 
     client = AsyncMock()
-    client.servers.async_get_servers.return_value = ServersListResponse(
+    client.servers.async_get_servers.return_value = GetAllServersDataResponse(
         status="success",
         servers=[
             ServerSummary(name="alpha", status="STOPPED", version="1", player_count=0)
@@ -292,14 +295,14 @@ async def test_home_connection_failure_can_exit_without_retry_loop(monkeypatch, 
 @pytest.mark.asyncio
 async def test_home_connection_retry_recovers(monkeypatch):
     from bsm_api_client.exceptions import CannotConnectError
-    from bsm_api_client.models import ServersListResponse
+    from bsm_api_client.models import GetAllServersDataResponse
     from bsm_cli.__main__ import cli
     from bsm_cli.main_menus import main_menu
 
     client = AsyncMock()
     client.servers.async_get_servers.side_effect = [
         CannotConnectError("ClientOSError"),
-        ServersListResponse(status="success", servers=[]),
+        GetAllServersDataResponse(status="success", servers=[]),
     ]
     answers = iter(["Retry", "Exit"])
     monkeypatch.setattr("click.clear", lambda: None)
@@ -347,3 +350,50 @@ def test_command_menu_separates_inspection_and_management():
     assert "── View and inspect ──" in titles
     assert "── Manage ──" in titles
     assert "List" not in titles
+
+
+@pytest.mark.asyncio
+async def test_home_unexpected_error_allows_clean_exit_without_infinite_loop(
+    monkeypatch, capsys
+):
+    from bsm_api_client.exceptions import AuthError
+    from bsm_cli.__main__ import cli
+    from bsm_cli.main_menus import main_menu
+
+    client = AsyncMock()
+    client.servers.async_get_servers.side_effect = AuthError("Session expired")
+    monkeypatch.setattr("click.clear", lambda: None)
+    monkeypatch.setattr("questionary.select", lambda *a, **k: Answer("Exit"))
+    with click.Context(cli, obj={"client": client, "cli": cli}) as ctx:
+        await main_menu(ctx)
+    assert client.servers.async_get_servers.await_count == 1
+    assert "Unable to load servers: Session expired" in capsys.readouterr().out
+
+
+@pytest.mark.asyncio
+async def test_ctrl_c_during_pause_after_menu_action_crash_exits_cleanly(
+    monkeypatch, capsys
+):
+    from bsm_api_client.models import GetAllServersDataResponse
+    from bsm_cli.__main__ import cli
+    from bsm_cli.main_menus import main_menu
+
+    client = AsyncMock()
+    client.servers.async_get_servers.return_value = GetAllServersDataResponse(
+        status="success", servers=[]
+    )
+    monkeypatch.setattr("click.clear", lambda: None)
+    monkeypatch.setattr("questionary.select", lambda *a, **k: Answer("Overview"))
+    monkeypatch.setattr(
+        "bsm_cli.main_menus._open_destination",
+        AsyncMock(side_effect=RuntimeError("Boom")),
+    )
+
+    def raise_ctrl_c(*args, **kwargs):
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr("click.pause", raise_ctrl_c)
+    with click.Context(cli, obj={"client": client, "cli": cli}) as ctx:
+        await main_menu(ctx)
+    assert client.servers.async_get_servers.await_count == 1
+    assert "Action failed: Boom" in capsys.readouterr().out

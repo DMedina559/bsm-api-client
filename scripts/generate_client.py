@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,16 @@ def generate(schema: dict[str, Any], output: Path) -> None:
                     "project_name_override": "bsm-api-client-generated",
                     # Generation must not depend on formatters available in PATH.
                     "post_hooks": [],
+                    # These are binary bodies even when the server labels their
+                    # actual image format. Preserve the wire content type.
+                    "content_type_overrides": {
+                        media: "application/octet-stream"
+                        for media in (
+                            "image/jpeg",
+                            "image/png",
+                            "image/vnd.microsoft.icon",
+                        )
+                    },
                 }
             ),
             encoding="utf-8",
@@ -141,8 +152,16 @@ def generate(schema: dict[str, Any], output: Path) -> None:
             "from .rest import RestClient\n\n"
             '__all__ = ("AuthenticatedClient", "Client", "RestClient")\n'
         )
+        preserve_httpx_transport(package)
         normalize_package(package)
         publish_package(package, output)
+
+
+def preserve_httpx_transport(package: Path) -> None:
+    """Keep generated endpoints compatible with the SDK's shared HTTPX transport."""
+    for module in package.rglob("*.py"):
+        source = module.read_text(encoding="utf-8")
+        module.write_text(re.sub(r"\bhttpx2\b", "httpx", source), encoding="utf-8")
 
 
 def share_canonical_models(package: Path) -> None:
@@ -158,7 +177,12 @@ def share_canonical_models(package: Path) -> None:
         classes = [
             node.name for node in model_tree.body if isinstance(node, ast.ClassDef)
         ]
-        if len(classes) == 1 and classes[0] in canonical:
+        multipart = any(
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == "to_multipart"
+            for node in ast.walk(model_tree)
+        )
+        if len(classes) == 1 and classes[0] in canonical and not multipart:
             name = classes[0]
             model_file.write_text(
                 f'"""Canonical OpenAPI contract; generated import compatibility."""\n\nfrom ...contracts import {name} as {name}\n'
@@ -182,9 +206,19 @@ def prune_model_helpers(package: Path) -> None:  # noqa: C901
     pending = list(required)
     while pending:
         name = pending.pop()
-        for node in ast.parse((package / "models" / f"{name}.py").read_text()).body:
-            if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module:
-                dependency = node.module.split(".")[0]
+        for dependency_node in ast.walk(
+            ast.parse((package / "models" / f"{name}.py").read_text())
+        ):
+            if (
+                isinstance(dependency_node, ast.ImportFrom)
+                and dependency_node.level >= 1
+                and dependency_node.module
+            ):
+                dependency = (
+                    dependency_node.module.split(".")[1]
+                    if dependency_node.module.startswith("models.")
+                    else dependency_node.module.split(".")[0]
+                )
                 if (
                     package / "models" / f"{dependency}.py"
                 ).is_file() and dependency not in required:
@@ -224,7 +258,7 @@ def generate_rest_interface(
     """Generate typed operationId methods from the standard endpoint signatures."""
     imports = {
         "from typing import Any, cast",
-        "from .types import Response, UNSET, Unset",
+        "from .types import File, Response, UNSET, Unset",
     }
     methods = []
     authentication = {

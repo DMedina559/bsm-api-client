@@ -71,6 +71,10 @@ def shape(document, spec, values):
 
 
 SUCCESS = {
+    "backups": [],
+    "files": ["world.mcworld"],
+    "filename": "world.mcworld",
+    "content_type": "worlds",
     "instance_id": "test-instance",
     "pid": 123,
     "phase": "ready",
@@ -164,24 +168,66 @@ SUCCESS.update(
 # Every curated noninteractive command goes through request serialization and
 # response validation, rather than mocking its facade method.
 CASES = [
+    ("scheduler", "list"),
+    ("scheduler", "list", "--server-name", "TestServer"),
+    ("scheduler", "tasks"),
+    ("scheduler", "remove", "nightly"),
+    (
+        "diagnostics",
+        "activity",
+        "--server-name",
+        "alpha",
+        "--event-name",
+        "sample",
+        "--limit",
+        "5",
+    ),
+    (
+        "api",
+        "call",
+        "get_event_activity",
+        "--param",
+        "server_name=alpha",
+        "--param",
+        "sequence_id=sequence",
+        "--param",
+        "phase=before",
+    ),
     ("diagnostics", "snapshot"),
     ("diagnostics", "snapshot", "--subsystem", "runtime"),
     (
-        "diagnostics",
-        "history",
-        "--limit",
-        "2",
-        "--outcome",
-        "failed",
-        "--cursor",
-        "next",
+        "api",
+        "call",
+        "get_diagnostic_history",
+        "--param",
+        "limit=2",
+        "--param",
+        "outcome=failed",
+        "--param",
+        "cursor=next",
     ),
-    ("diagnostics", "runs", "--limit", "5"),
-    ("diagnostics", "trace", "trace", "--cursor", "next"),
-    ("runtime",),
+    ("api", "call", "get_diagnostic_runs", "--param", "limit=5"),
+    (
+        "api",
+        "call",
+        "get_diagnostic_trace",
+        "--param",
+        "correlation_id=trace",
+        "--param",
+        "cursor=next",
+    ),
+    ("api", "call", "get_web_runtime"),
     ("shutdown", "--yes"),
-    ("events", "catalog"),
-    ("events", "activity", "--limit", "5", "--status", "partial"),
+    ("api", "call", "list_application_events"),
+    (
+        "api",
+        "call",
+        "get_event_activity",
+        "--param",
+        "limit=5",
+        "--param",
+        "status=partial",
+    ),
     ("server", "list"),
     ("server", "list", "--server-name", "test"),
     ("server", "start", "-s", "test"),
@@ -190,35 +236,48 @@ CASES = [
     ("server", "update", "-s", "test"),
     ("server", "delete", "-s", "test", "--yes"),
     ("server", "send-command", "-s", "test", "say", "hello world"),
-    ("account", "details"),
-    ("account", "update-theme", "--theme", "dark"),
+    ("auth", "whoami"),
+    ("api", "call", "update_account_theme", "--json", '{"theme": "dark"}'),
     (
-        "account",
-        "update-profile",
-        "--full-name",
-        "Test User",
-        "--email",
-        "test@example.com",
+        "api",
+        "call",
+        "update_account_profile",
+        "--json",
+        '{"full_name": "Test User", "email": "test@example.com"}',
     ),
     (
-        "account",
+        "auth",
         "change-password",
         "--current-password",
         "old-password",
         "--new-password",
-        "new-password",
+        "new secure passphrase",
     ),
-    ("users", "list"),
-    ("users", "delete", "1", "--yes"),
-    ("users", "set-role", "1", "moderator"),
-    ("users", "enable", "1"),
-    ("users", "disable", "1"),
-    ("users", "invite", "user"),
+    ("api", "call", "list_users"),
+    ("api", "call", "delete_user", "--param", "user_id=1"),
+    (
+        "api",
+        "call",
+        "update_user_role",
+        "--param",
+        "user_id=1",
+        "--json",
+        '{"role": "moderator"}',
+    ),
+    ("api", "call", "enable_user", "--param", "user_id=1"),
+    ("api", "call", "disable_user", "--param", "user_id=1"),
+    ("api", "call", "generate_registration_token", "--json", '{"role": "user"}'),
     ("plugin", "list"),
     ("plugin", "enable", "demo"),
     ("plugin", "disable", "demo"),
     ("plugin", "reload"),
-    ("plugin", "trigger-event", "demo", "--payload-json", '{"value":1}'),
+    (
+        "api",
+        "call",
+        "trigger_plugin_event",
+        "--json",
+        '{"event_name": "demo", "payload": {"value": 1}}',
+    ),
     ("player", "scan"),
     ("player", "add", "-p", "Test Player:123"),
     ("allowlist", "list", "-s", "test"),
@@ -231,16 +290,32 @@ CASES = [
     ("properties", "raw", "-s", "test"),
     ("properties", "get", "-s", "test", "-p", "server-name"),
     ("properties", "set", "-s", "test", "-p", "server-name=Test Server"),
-    ("backup", "create", "-s", "test", "-t", "all"),
-    ("backup", "create", "-s", "test", "-t", "config", "-f", "server.properties"),
-    ("backup", "restore", "-s", "test", "-f", "world_backup.zip"),
-    ("backup", "restore", "-s", "test", "-f", "My Level_backup_20261007.mcworld"),
-    ("backup", "restore", "-s", "test", "-f", "custom.zip", "--type", "world"),
+    ("backup", "create", "-s", "test"),
+    ("backup", "create", "-s", "test", "--encrypted"),
+    ("backup", "list", "-s", "test"),
     ("backup", "prune", "-s", "test"),
     ("world", "install", "-s", "test", "-f", "world.mcworld", "--yes"),
     ("world", "export", "-s", "test"),
     ("world", "reset", "-s", "test", "--yes"),
     ("addon", "install", "-s", "test", "-f", "addon.mcaddon"),
+    ("content", "list"),
+    ("content", "list", "-c", "worlds"),
+    ("content", "delete", "-c", "worlds", "-f", "world.mcworld", "--yes"),
+    ("backup", "delete", "-s", "test", "-f", "backup-1", "--yes"),
+    ("api", "call", "list_passkeys"),
+    ("api", "call", "list_account_passkeys", "--param", "user_id=2"),
+    (
+        "api",
+        "call",
+        "rename_passkey",
+        "--param",
+        "passkey_id=pk-1",
+        "--json",
+        '{"name": "Hardware key"}',
+    ),
+    ("api", "call", "revoke_passkey", "--param", "passkey_id=pk-1"),
+    ("api", "call", "reset_account_mfa", "--param", "user_id=2"),
+    ("api", "call", "revoke_trusted_devices", "--json", '{"mode": "others"}'),
 ]
 
 
@@ -255,6 +330,9 @@ def command_client(monkeypatch, tmp_path):
 
     def create(**kwargs):
         client = BedrockServerManagerApi(**kwargs)
+        from bsm_api_client.openapi import generated_schema
+
+        client._fetch_openapi_schema = AsyncMock(return_value=generated_schema())
 
         async def request(method, path, **kwargs):
             status = 200
@@ -275,17 +353,58 @@ def command_client(monkeypatch, tmp_path):
                 body["recent"] = None
             if path.startswith("/api/diagnostics/trace/"):
                 body["events"] = None
+            body.update(
+                {
+                    "/api/players/scan": {
+                        "details": {
+                            "total_entries_in_logs": 1,
+                            "unique_players_submitted_for_saving": 1,
+                            "actually_saved_or_updated_in_db": 1,
+                            "scan_errors": [],
+                        }
+                    },
+                    "/api/players/add": {
+                        "count": 1,
+                        "submitted_count": 1,
+                        "parsed_count": 1,
+                        "unique_count": 1,
+                    },
+                    "/api/account": {"permissions": ["account:read", "servers:read"]},
+                    "/api/scheduler/schedules": {
+                        "schedules": [],
+                        "task_types": ["backup:create", "backup:verify"],
+                        "task_definitions": {
+                            "backup:create": {
+                                "owner": "application",
+                                "timeout_seconds": None,
+                                "requires_server_lock": True,
+                                "description": "Create a scheduled server snapshot archive.",
+                            }
+                        },
+                    },
+                    "/api/diagnostics/activity": {
+                        "events": None,
+                        "operations": None,
+                        "subscriptions": None,
+                        "scope": "application",
+                    },
+                }.get(path, {})
+            )
             if path.startswith("/api/tasks/"):
                 body = {
                     "id": "test-task",
                     "status": "completed",
                     "message": "Done",
-                    "result": None,
+                    "result": {"status": "success", "deleted": True},
                     "error": None,
                 }
             else:
                 status, body = response_for(method, path, body)
-            return httpx.Response(status, json=body)
+            return (
+                httpx.Response(status, json=body)
+                if kwargs.get("raw_request") is not None
+                else body
+            )
 
         client._dynamic_request = AsyncMock(side_effect=request)
         clients.append(client)
@@ -376,7 +495,6 @@ def test_curated_api_failures(monkeypatch, tmp_path, args, machine):
         ),
         (("addon", "manage", "-s", "test"), [], ["Back"], []),
         (("server", "settings", "-s", "test"), [], ["cancel"], []),
-        (("users",), [], ["Back"], []),
     ],
 )
 def test_interactive_workflows(
@@ -403,22 +521,26 @@ def test_interactive_workflows(
     assert command_client[0]._dynamic_request.await_count
 
 
-def test_content_upload_requires_advertised_endpoint(command_client, tmp_path):
+def test_content_upload_requires_advertised_endpoint(
+    command_client, monkeypatch, tmp_path
+):
+    import copy
+
     from bsm_api_client.openapi import generated_schema
 
     file = tmp_path / "world.mcworld"
     file.write_bytes(b"content")
-    # The pinned backend has no public upload endpoint. Report that explicitly.
-    original = BedrockServerManagerApi._fetch_openapi_schema
-    try:
-        BedrockServerManagerApi._fetch_openapi_schema = AsyncMock(
-            return_value=generated_schema()
-        )
-        result = CliRunner().invoke(cli, ["--json", "content", "upload", str(file)])
-    finally:
-        BedrockServerManagerApi._fetch_openapi_schema = original
+    # Default backend advertises upload_content_file in core OpenAPI.
+    ok_result = CliRunner().invoke(cli, ["--json", "content", "upload", str(file)])
+    assert ok_result.exit_code == 0, ok_result.output
+
+    # Simulate an older backend without a public upload endpoint.
+    schema = copy.deepcopy(generated_schema())
+    schema["paths"].pop("/api/content/upload", None)
+    monkeypatch.setattr("bsm_api_client.openapi.generated_schema", lambda: schema)
+    result = CliRunner().invoke(cli, ["--json", "content", "upload", str(file)])
     assert result.exit_code == 5, result.output
-    assert "upload_content" in json.loads(result.stderr)["error"]
+    assert "upload_content_file" in json.loads(result.stderr)["error"]
 
 
 def test_server_install_interactive(command_client, monkeypatch):
@@ -588,13 +710,113 @@ def test_diagnostic_compare_reads_snapshots_and_reports(command_client, tmp_path
     before.write_text(json.dumps(current))
     after.write_text(json.dumps({"snapshot": current}))
     result = CliRunner().invoke(
-        cli, ["--json", "diagnostics", "compare", str(before), str(after)]
+        cli,
+        [
+            "--json",
+            "api",
+            "call",
+            "compare_diagnostic_snapshots",
+            "--json",
+            json.dumps({"before": current, "after": current}),
+        ],
     )
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["same_instance"] is False
     request = command_client[0]._dynamic_request.call_args
     assert request.args[:2] == ("POST", "/api/diagnostics/compare")
-    assert (
-        json.loads(request.kwargs["raw_request"].content)["after"]["snapshot_id"]
-        == "snapshot"
+    assert request.kwargs["json_data"]["after"]["snapshot_id"] == "snapshot"
+
+
+def test_recovery_report_writes_new_file_and_preserves_existing(
+    command_client, monkeypatch, tmp_path
+):
+    from bsm_api_client.services.backups import BackupsService
+
+    report = {"status": "success", "report": {"report_version": 1, "archives": []}}
+    monkeypatch.setattr(
+        BackupsService, "async_recovery_report", AsyncMock(return_value=report)
     )
+    output = tmp_path / "report.json"
+    args = ["backup", "report", "--server", "test", "--output", str(output)]
+    result = CliRunner().invoke(cli, args)
+    assert result.exit_code == 0, result.output
+    assert json.loads(output.read_text()) == report
+    original = output.read_bytes()
+    result = CliRunner().invoke(cli, args)
+    assert result.exit_code != 0
+    assert output.read_bytes() == original
+
+
+def test_scheduler_save_json(command_client, tmp_path):
+    config = tmp_path / "schedule.json"
+    config.write_text(
+        json.dumps(
+            {
+                "task": "backup:verify",
+                "server_name": "TestServer",
+                "enabled": False,
+            }
+        )
+    )
+    result = CliRunner().invoke(
+        cli, ["--json", "scheduler", "save", "weekly", str(config)]
+    )
+    assert result.exit_code == 0, result.output
+    request = command_client[0]._dynamic_request.call_args
+    assert request.args[:2] == ("PUT", "/api/scheduler/schedules/weekly")
+    assert json.loads(request.kwargs["raw_request"].content)["task"] == "backup:verify"
+
+    result_flags = CliRunner().invoke(
+        cli,
+        [
+            "--json",
+            "scheduler",
+            "save",
+            "nightly",
+            "--task",
+            "backup:create",
+            "--server-name",
+            "TestServer",
+            "--time",
+            "04:00",
+            "--disabled",
+            "--options-json",
+            '{"mode": "world"}',
+        ],
+    )
+    assert result_flags.exit_code == 0, result_flags.output
+    request_flags = command_client[-1]._dynamic_request.call_args
+    assert request_flags.args[:2] == ("PUT", "/api/scheduler/schedules/nightly")
+    sent_flags = json.loads(request_flags.kwargs["raw_request"].content)
+    assert sent_flags["task"] == "backup:create"
+    assert sent_flags["options"] == {"mode": "world"}
+
+
+@pytest.mark.parametrize("machine", [False, True])
+def test_audit_page_flags_are_serialized(command_client, machine, monkeypatch):
+    for key, value in {
+        "action": "login",
+        "timestamp": "2026-10-31T12:00:00Z",
+        "user_id": 1,
+    }.items():
+        monkeypatch.setitem(SUCCESS, key, value)
+    result = CliRunner().invoke(
+        cli,
+        (["--json"] if machine else []) + ["audit", "--limit", "25", "--offset", "100"],
+    )
+    assert result.exit_code == 0, result.output
+    call = command_client[0]._dynamic_request.call_args
+    assert call.args[:2] == ("GET", "/audit-log/list")
+    assert str(call.kwargs["raw_request"].url).endswith("?limit=25&offset=100")
+    if machine:
+        assert isinstance(json.loads(result.stdout), list)
+
+
+@pytest.mark.parametrize(
+    "flag, value", [("--limit", "501"), ("--limit", "0"), ("--offset", "-1")]
+)
+def test_audit_invalid_pages_are_rejected(command_client, flag, value):
+    result = CliRunner().invoke(cli, ["audit", flag, value])
+    assert result.exit_code != 0
+    assert "Invalid value" in result.output
+    assert not command_client or command_client[0]._dynamic_request.await_count == 0
