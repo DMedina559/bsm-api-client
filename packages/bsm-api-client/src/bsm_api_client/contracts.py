@@ -736,7 +736,7 @@ class EventSubscriptionInfo(ContractModel):
     calls: int | None = Field(0, title="Calls")
     failures: int | None = Field(0, title="Failures")
     filters: EventFilter | None = None
-    kind: Literal["legacy", "hook", "observer"] = Field(..., title="Kind")
+    kind: Literal["kwargs", "hook", "observer"] = Field(..., title="Kind")
     last_duration_ms: float | None = Field(0, title="Last Duration Ms")
     last_status: str | None = Field(None, title="Last Status")
     listener_id: str = Field(..., title="Listener Id")
@@ -961,15 +961,6 @@ class ListAvailableWorldsResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     files: list[str] = Field(..., title="Files")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success"] = Field("success", title="Status")
-
-
-class ListBackupFilesResponse(ContractModel):
-    """Validate and serialize the ListBackupFilesResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    backups: list[str] | dict[str, list[str]] = Field(..., title="Backups")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
 
@@ -1641,22 +1632,6 @@ class RestartServerResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
-class RestoreActionPayload(ContractModel):
-    """Request model for triggering a restore action."""
-
-    model_config = ConfigDict(extra="forbid")
-    backup_file: str | None = Field(
-        None,
-        description="Name of the backup file (basename) to restore from (required if not 'all').",
-        title="Backup File",
-    )
-    restore_type: str = Field(
-        ...,
-        description="Type of restore: 'world', 'properties', 'allowlist', 'permissions', or 'all'.",
-        title="Restore Type",
-    )
-
-
 class RestoreRecoveryState(ContractModel):
     """Validate and serialize the RestoreRecoveryState contract."""
 
@@ -1743,10 +1718,7 @@ class ScheduleConfigurationView(ContractModel):
     server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
     stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
     task: str = Field(
-        ...,
-        max_length=160,
-        pattern="^(backup|verify|[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+)$",
-        title="Task",
+        ..., max_length=160, pattern="^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+$", title="Task"
     )
     time: str | None = Field(
         "03:00", pattern="^(?:[01][0-9]|2[0-3]):[0-5][0-9]$", title="Time"
@@ -1769,7 +1741,6 @@ class ScheduleEntry(ContractModel):
     last_evaluated_at: str | None = Field(None, title="Last Evaluated At")
     last_status: str | None = Field(None, title="Last Status")
     last_success_at: str | None = Field(None, title="Last Success At")
-    legacy: bool | None = Field(False, title="Legacy")
     next_attempt_at: str | None = Field(None, title="Next Attempt At")
     next_run_at: str | None = Field(None, title="Next Run At")
     retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
@@ -1788,10 +1759,7 @@ class ScheduledTask(ContractModel):
     server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
     stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
     task: str = Field(
-        ...,
-        max_length=160,
-        pattern="^(backup|verify|[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+)$",
-        title="Task",
+        ..., max_length=160, pattern="^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+$", title="Task"
     )
     time: str | None = Field(
         "03:00", pattern="^(?:[01][0-9]|2[0-3]):[0-5][0-9]$", title="Time"
