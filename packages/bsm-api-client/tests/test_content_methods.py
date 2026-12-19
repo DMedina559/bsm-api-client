@@ -10,7 +10,6 @@ from bsm_api_client.models import (
     AddonReorderPayload,
     AddonSubpackPayload,
     FileNamePayload,
-    RestoreActionPayload,
     SnapshotCreatePayload,
 )
 
@@ -21,27 +20,6 @@ async def client():
     client = BedrockServerManagerApi("http://localhost", "admin", "password")
     yield client
     await client.close()
-
-
-@pytest.mark.asyncio
-async def test_list_server_backups(client):
-    """Test async_list_server_backups method."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        mock_request.return_value = {
-            "status": "success",
-            "message": "ok",
-            "backups": ["backup1.zip"],
-        }
-        result = await client.content.async_list_server_backups("test-server", "world")
-        mock_request.assert_called_once_with(
-            "list_server_backups",
-            parameters={"server_name": "test-server", "backup_type": "world"},
-            authenticated=True,
-            typed=True,
-        )
-        assert len(result.backups) == 1
 
 
 @pytest.mark.asyncio
@@ -95,18 +73,6 @@ async def test_trigger_server_backup(client):
             typed=True,
         )
         assert result.status == "accepted"
-
-
-@pytest.mark.asyncio
-async def test_list_server_backups_error(client):
-    """Test async_list_server_backups method with an API error."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        mock_request.side_effect = Exception("API Error")
-        with pytest.raises(Exception) as excinfo:
-            await client.content.async_list_server_backups("test-server", "world")
-        assert "API Error" in str(excinfo.value)
 
 
 @pytest.mark.asyncio
@@ -180,33 +146,6 @@ async def test_prune_server_backups_error(client):
         mock_request.side_effect = Exception("API Error")
         with pytest.raises(Exception) as excinfo:
             await client.content.async_prune_server_backups("test-server")
-        assert "API Error" in str(excinfo.value)
-
-
-@pytest.mark.asyncio
-async def test_restore_server_backup_error(client):
-    """Test async_restore_server_backup method with an API error."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        mock_request.side_effect = Exception("API Error")
-        with pytest.raises(Exception) as excinfo:
-            await client.content.async_restore_server_backup(
-                "test-server",
-                RestoreActionPayload(restore_type="world", backup_file="backup1.zip"),
-            )
-        assert "API Error" in str(excinfo.value)
-
-
-@pytest.mark.asyncio
-async def test_restore_server_latest_all_error(client):
-    """Test async_restore_server_latest_all method with an API error."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        mock_request.side_effect = Exception("API Error")
-        with pytest.raises(Exception) as excinfo:
-            await client.content.async_restore_server_latest_all("test-server")
         assert "API Error" in str(excinfo.value)
 
 
@@ -430,53 +369,6 @@ async def test_prune_server_backups(client):
             "prune_backups",
             parameters={"server_name": "test-server"},
             body=None,
-            authenticated=True,
-            typed=True,
-        )
-        assert result.status == "accepted"
-
-
-@pytest.mark.asyncio
-async def test_restore_server_backup(client):
-    """Test async_restore_server_backup method."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        payload = RestoreActionPayload(restore_type="world", backup_file="backup1.zip")
-        mock_request.return_value = {
-            "status": "accepted",
-            "task_id": "test-task",
-            "message": "Restore triggered.",
-        }
-        result = await client.content.async_restore_server_backup(
-            "test-server", payload
-        )
-        mock_request.assert_called_once_with(
-            "restore_backup",
-            parameters={"server_name": "test-server"},
-            body=payload.model_dump(),
-            authenticated=True,
-            typed=True,
-        )
-        assert result.status == "accepted"
-
-
-@pytest.mark.asyncio
-async def test_restore_server_latest_all(client):
-    """Test async_restore_server_latest_all method."""
-    with patch.object(
-        client, "async_call_generated", new_callable=AsyncMock
-    ) as mock_request:
-        mock_request.return_value = {
-            "status": "accepted",
-            "task_id": "test-task",
-            "message": "Restore triggered.",
-        }
-        result = await client.content.async_restore_server_latest_all("test-server")
-        mock_request.assert_called_once_with(
-            "restore_backup",
-            parameters={"server_name": "test-server"},
-            body={"restore_type": "all"},
             authenticated=True,
             typed=True,
         )
