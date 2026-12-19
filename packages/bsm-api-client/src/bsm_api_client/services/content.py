@@ -11,9 +11,7 @@ from ..models import (
     FileNamePayload,
     ListAvailableAddonsResponse,
     ListAvailableWorldsResponse,
-    ListBackupFilesResponse,
     ListInstalledAddonsResponse,
-    RestoreActionPayload,
     SnapshotCreatePayload,
     TaskAcceptedResponse,
 )
@@ -21,51 +19,11 @@ from ..validation import parse_response
 from .base import Service
 
 _LOGGER = logging.getLogger(__name__.split(".")[0] + ".client.content")
-ALLOWED_BACKUP_LIST_TYPES = ["world", "properties", "allowlist", "permissions"]
 ALLOWED_CONTENT_CATEGORIES = ("worlds", "addons")
 
 
 class ContentService(Service):
     """Service for content management endpoints (backups, worlds, addons)."""
-
-    async def async_list_server_backups(
-        self, server_name: str, backup_type: str
-    ) -> ListBackupFilesResponse:
-        """Lists backup files for a specific server and backup type.
-
-        :param server_name: The name of the server.
-
-        :param backup_type: Backup category: world, properties, allowlist, or permissions.
-
-        :returns: `ListBackupFilesResponse`.
-        :raises ValueError: If backup_type is not a supported category.
-
-        .. code-block:: python
-
-            response = await client.content.async_list_server_backups("MyServer", "world")
-        """
-        bt_lower = backup_type.lower()
-        if bt_lower not in ALLOWED_BACKUP_LIST_TYPES:
-            _LOGGER.error(
-                "Invalid backup_type '%s' for listing backups. Allowed: %s",
-                backup_type,
-                ALLOWED_BACKUP_LIST_TYPES,
-            )
-            raise ValueError(
-                f"Invalid backup_type '{backup_type}' provided. Allowed types are: {', '.join(ALLOWED_BACKUP_LIST_TYPES)}"
-            )
-        _LOGGER.debug(
-            "Fetching '%s' backups list for server '%s'", bt_lower, server_name
-        )
-        response = await self.async_call_generated(
-            "list_server_backups",
-            parameters={"server_name": server_name, "backup_type": bt_lower},
-            authenticated=True,
-            typed=True,
-        )
-        return cast(
-            ListBackupFilesResponse, parse_response(ListBackupFilesResponse, response)
-        )
 
     async def async_get_server_addons(
         self, server_name: str
@@ -496,68 +454,6 @@ class ContentService(Service):
             "prune_backups",
             parameters={"server_name": server_name},
             body=None,
-            authenticated=True,
-            typed=True,
-        )
-        return cast(
-            TaskAcceptedResponse, parse_response(TaskAcceptedResponse, response)
-        )
-
-    async def async_restore_server_backup(
-        self, server_name: str, payload: RestoreActionPayload
-    ) -> TaskAcceptedResponse:
-        """Restores a server's world or configuration from a backup.
-
-        :param server_name: The name of the server.
-
-        :param payload: A `RestoreActionPayload` object specifying the restore details.
-
-        :returns: `TaskAcceptedResponse`.
-
-        .. code-block:: python
-
-            response = await client.content.async_restore_server_backup("MyServer", payload)
-        """
-        _LOGGER.info(
-            "Requesting restore for server '%s', type: %s, file: '%s'",
-            server_name,
-            payload.restore_type,
-            payload.backup_file,
-        )
-        response = await self.async_call_generated(
-            "restore_backup",
-            parameters={"server_name": server_name},
-            body=payload.model_dump(),
-            authenticated=True,
-            typed=True,
-        )
-        return cast(
-            TaskAcceptedResponse, parse_response(TaskAcceptedResponse, response)
-        )
-
-    async def async_restore_server_latest_all(
-        self, server_name: str
-    ) -> TaskAcceptedResponse:
-        """Restores a server from the latest 'all' backup.
-
-        Restores the world and standard configuration from their latest backups.
-
-        :param server_name: The name of the server to restore.
-
-        :returns: `TaskAcceptedResponse`.
-
-        .. code-block:: python
-
-            response = await client.content.async_restore_server_latest_all("MyServer")
-        """
-        _LOGGER.info(
-            "Requesting restore of latest 'all' backup for server '%s'", server_name
-        )
-        payload = {"restore_type": "all"}
-        response = await self.async_call_generated(
-            "restore_backup",
-            parameters={"server_name": server_name},
-            body=payload,
             authenticated=True,
             typed=True,
         )
