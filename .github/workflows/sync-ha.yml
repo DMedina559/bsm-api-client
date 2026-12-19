@@ -16,7 +16,11 @@ concurrency:
 
 jobs:
   dispatch-ha:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -40,11 +44,13 @@ jobs:
         with:
           github-token: ${{ steps.auth.outputs.token }}
           script: |
+            const sha = context.payload.workflow_run?.head_sha ||
+              (await github.rest.repos.getBranch({ ...context.repo, branch: 'dev' })).data.commit.sha;
             await github.rest.repos.createDispatchEvent({
               owner: 'DMedina559',
               repo: 'bsm-home-assistant-integration',
               event_type: 'bsm-client-updated',
               client_payload: {
-                client_sha: '${{ github.event.workflow_run.head_sha || github.sha }}'
+                client_sha: sha
               }
             });
