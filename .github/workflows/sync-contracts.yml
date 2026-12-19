@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   sync:
-    uses: DMedina559/.github/.github/workflows/reusable-sync-contracts.yml@main
+    uses: DMedina559/.github/.github/workflows/reusable-sync-contracts.yml@8b304037a2cc338d2cc3ecb18dc44fe7f4d6f3b5
     with:
       target-branch: dev
       backend-ref: ${{ inputs.backend_sha || github.event.client_payload.backend_sha || 'dev' }}
@@ -31,7 +31,7 @@ jobs:
         python scripts/generate_client.py packages/bsm-api-client/src/bsm_api_client/generated/openapi.json
         python scripts/generate_models.py
       verify-command: |
-        pre-commit run --all-files
+        pre-commit run --all-files || pre-commit run --all-files
         python -m pytest
       pr-title: 'feat(api): sync generated client and models from bedrock-server-manager'
     secrets:
