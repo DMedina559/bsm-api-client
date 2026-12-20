@@ -80,7 +80,6 @@ from .models.integration_token_info import IntegrationTokenInfo
 from .models.list_account_integration_tokens_status import ListAccountIntegrationTokensStatus
 from .models.list_available_addons_response import ListAvailableAddonsResponse
 from .models.list_available_worlds_response import ListAvailableWorldsResponse
-from .models.list_backup_files_response import ListBackupFilesResponse
 from .models.list_installed_addons_response import ListInstalledAddonsResponse
 from .models.list_integration_tokens_status import ListIntegrationTokensStatus
 from .models.list_schedules_response import ListSchedulesResponse
@@ -112,7 +111,6 @@ from .models.remove_server_ban_response import RemoveServerBanResponse
 from .models.rename_passkey import RenamePasskey
 from .models.rename_session import RenameSession
 from .models.restart_server_response import RestartServerResponse
-from .models.restore_action_payload import RestoreActionPayload
 from .models.restore_recovery_response import RestoreRecoveryResponse
 from .models.revoke_sessions import RevokeSessions
 from .models.revoke_trusted_devices import RevokeTrustedDevices
@@ -927,14 +925,6 @@ class RestClient:
         """Generated list_server_addons operation."""
         return cast(Response[ErrorEnvelope | ListInstalledAddonsResponse], await self._owner.async_call_generated('list_server_addons', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
-    async def list_server_backups(self, server_name: str, backup_type: str) -> ErrorEnvelope | ListBackupFilesResponse | None:
-        """Generated list_server_backups operation."""
-        return cast(ErrorEnvelope | ListBackupFilesResponse | None, await self._owner.async_call_generated('list_server_backups', parameters={'server_name': server_name, 'backup_type': backup_type}, body=None, authenticated=True, typed=True))
-
-    async def list_server_backups_detailed(self, server_name: str, backup_type: str) -> Response[ErrorEnvelope | ListBackupFilesResponse]:
-        """Generated list_server_backups operation."""
-        return cast(Response[ErrorEnvelope | ListBackupFilesResponse], await self._owner.async_call_generated('list_server_backups', parameters={'server_name': server_name, 'backup_type': backup_type}, body=None, authenticated=True, detailed=True))
-
     async def list_server_snapshots(self, server_name: str) -> ErrorEnvelope | ListSnapshotsResponse | None:
         """Generated list_server_snapshots operation."""
         return cast(ErrorEnvelope | ListSnapshotsResponse | None, await self._owner.async_call_generated('list_server_snapshots', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -1166,14 +1156,6 @@ class RestClient:
     async def restart_server_detailed(self, server_name: str) -> Response[ErrorEnvelope | RestartServerResponse]:
         """Generated restart_server operation."""
         return cast(Response[ErrorEnvelope | RestartServerResponse], await self._owner.async_call_generated('restart_server', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
-
-    async def restore_backup(self, server_name: str, *, body: RestoreActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
-        """Generated restore_backup operation."""
-        return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('restore_backup', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
-
-    async def restore_backup_detailed(self, server_name: str, *, body: RestoreActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
-        """Generated restore_backup operation."""
-        return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('restore_backup', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def restore_server_snapshot(self, server_name: str, backup_id: str, *, body: SnapshotRestorePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated restore_server_snapshot operation."""
