@@ -6,7 +6,9 @@ import pytest_asyncio
 
 from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.models import (
-    AddonActionPayload,
+    AddonActionItem,
+    AddonBatchActionPayload,
+    AddonInstallPayload,
     AddonReorderPayload,
     AddonSubpackPayload,
     FileNamePayload,
@@ -172,7 +174,7 @@ async def test_install_server_addon_error(client):
         mock_request.side_effect = Exception("API Error")
         with pytest.raises(Exception) as excinfo:
             await client.content.async_install_server_addon(
-                "test-server", FileNamePayload(filename="addon1.mcaddon")
+                "test-server", AddonInstallPayload(files=["addon1.mcaddon"])
             )
         assert "API Error" in str(excinfo.value)
 
@@ -198,7 +200,9 @@ async def test_enable_server_addon(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        payload = AddonActionPayload(pack_uuid="123", pack_type="behavior")
+        payload = AddonBatchActionPayload(
+            addons=[AddonActionItem(pack_uuid="123", pack_type="behavior")]
+        )
         mock_request.return_value = {
             "status": "accepted",
             "task_id": "test-task",
@@ -220,7 +224,9 @@ async def test_disable_server_addon(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        payload = AddonActionPayload(pack_uuid="123", pack_type="behavior")
+        payload = AddonBatchActionPayload(
+            addons=[AddonActionItem(pack_uuid="123", pack_type="behavior")]
+        )
         mock_request.return_value = {
             "status": "accepted",
             "task_id": "test-task",
@@ -268,7 +274,9 @@ async def test_uninstall_server_addon(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        payload = AddonActionPayload(pack_uuid="123", pack_type="behavior")
+        payload = AddonBatchActionPayload(
+            addons=[AddonActionItem(pack_uuid="123", pack_type="behavior")]
+        )
         mock_request.return_value = {
             "status": "accepted",
             "task_id": "test-task",
@@ -404,7 +412,7 @@ async def test_install_server_addon(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        payload = FileNamePayload(filename="addon1.mcaddon")
+        payload = AddonInstallPayload(files=["addon1.mcaddon"])
         mock_request.return_value = {
             "status": "accepted",
             "task_id": "test-task",
