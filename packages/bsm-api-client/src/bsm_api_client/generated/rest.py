@@ -23,6 +23,7 @@ from .models.base_api_response import BaseApiResponse
 from .models.body_import_server_snapshot import BodyImportServerSnapshot
 from .models.body_login import BodyLogin
 from .models.body_upload_content_file import BodyUploadContentFile
+from .models.body_upload_custom_zip import BodyUploadCustomZip
 from .models.change_password_payload import ChangePasswordPayload
 from .models.command_payload import CommandPayload
 from .models.compare_diagnostic_snapshots_request import CompareDiagnosticSnapshotsRequest
@@ -33,6 +34,7 @@ from .models.control_schedule_payload import ControlSchedulePayload
 from .models.create_integration_token import CreateIntegrationToken
 from .models.created_integration_token import CreatedIntegrationToken
 from .models.current_account_response import CurrentAccountResponse
+from .models.custom_zip_upload_response import CustomZipUploadResponse
 from .models.custom_zips_response import CustomZipsResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
 from .models.destination_cleanup_payload import DestinationCleanupPayload
@@ -300,6 +302,14 @@ class RestClient:
     async def delete_content_file_detailed(self, category: DeleteContentFileCategory, filename: str) -> Response[BaseApiResponse | ErrorEnvelope]:
         """Generated delete_content_file operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_content_file', parameters={'category': category, 'filename': filename}, body=None, authenticated=True, detailed=True))
+
+    async def delete_custom_zip(self, filename: str) -> BaseApiResponse | ErrorEnvelope | None:
+        """Generated delete_custom_zip operation."""
+        return cast(BaseApiResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_custom_zip', parameters={'filename': filename}, body=None, authenticated=True, typed=True))
+
+    async def delete_custom_zip_detailed(self, filename: str) -> Response[BaseApiResponse | ErrorEnvelope]:
+        """Generated delete_custom_zip operation."""
+        return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_custom_zip', parameters={'filename': filename}, body=None, authenticated=True, detailed=True))
 
     async def delete_schedule(self, schedule_id: str) -> ErrorEnvelope | SuccessResponse | None:
         """Generated delete_schedule operation."""
@@ -1436,6 +1446,14 @@ class RestClient:
     async def upload_content_file_detailed(self, *, body: BodyUploadContentFile) -> Response[ContentUploadResponse | ErrorEnvelope]:
         """Generated upload_content_file operation."""
         return cast(Response[ContentUploadResponse | ErrorEnvelope], await self._owner.async_call_generated('upload_content_file', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def upload_custom_zip(self, *, body: BodyUploadCustomZip, overwrite: bool | Unset=False) -> CustomZipUploadResponse | ErrorEnvelope | None:
+        """Generated upload_custom_zip operation."""
+        return cast(CustomZipUploadResponse | ErrorEnvelope | None, await self._owner.async_call_generated('upload_custom_zip', parameters={'overwrite': overwrite}, body=body, authenticated=True, typed=True))
+
+    async def upload_custom_zip_detailed(self, *, body: BodyUploadCustomZip, overwrite: bool | Unset=False) -> Response[CustomZipUploadResponse | ErrorEnvelope]:
+        """Generated upload_custom_zip operation."""
+        return cast(Response[CustomZipUploadResponse | ErrorEnvelope], await self._owner.async_call_generated('upload_custom_zip', parameters={'overwrite': overwrite}, body=body, authenticated=True, detailed=True))
 
     async def validate_registration_token(self, token: str) -> BaseApiResponse | ErrorEnvelope | None:
         """Generated validate_registration_token operation."""
