@@ -8,8 +8,8 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
+from ...models.addon_install_payload import AddonInstallPayload
 from ...models.error_envelope import ErrorEnvelope
-from ...models.file_name_payload import FileNamePayload
 from ...models.task_accepted_response import TaskAcceptedResponse
 from typing import cast
 
@@ -18,7 +18,7 @@ from typing import cast
 def _get_kwargs(
     server_name: str,
     *,
-    body: FileNamePayload,
+    body: AddonInstallPayload,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -132,15 +132,15 @@ def sync_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: FileNamePayload,
+    body: AddonInstallPayload,
 
 ) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
     """Post Install Addon
     
-     Initiates a background task to install an addon from a .mcaddon or .mcpack file to a server.
+     Initiates a background task to install one or more addons from .mcaddon or .mcpack files.
     
     :param server_name: Value supplied to the operation.
-    :param body: Payload for file-based operations. :ivar filename: The name of the file to operate on.
+    :param body: Request model for batch installing addon archive files.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -164,15 +164,15 @@ def sync(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: FileNamePayload,
+    body: AddonInstallPayload,
 
 ) -> ErrorEnvelope | TaskAcceptedResponse | None:
     """Post Install Addon
     
-     Initiates a background task to install an addon from a .mcaddon or .mcpack file to a server.
+     Initiates a background task to install one or more addons from .mcaddon or .mcpack files.
     
     :param server_name: Value supplied to the operation.
-    :param body: Payload for file-based operations. :ivar filename: The name of the file to operate on.
+    :param body: Request model for batch installing addon archive files.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -191,15 +191,15 @@ async def asyncio_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: FileNamePayload,
+    body: AddonInstallPayload,
 
 ) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
     """Post Install Addon
     
-     Initiates a background task to install an addon from a .mcaddon or .mcpack file to a server.
+     Initiates a background task to install one or more addons from .mcaddon or .mcpack files.
     
     :param server_name: Value supplied to the operation.
-    :param body: Payload for file-based operations. :ivar filename: The name of the file to operate on.
+    :param body: Request model for batch installing addon archive files.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -223,15 +223,15 @@ async def asyncio(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: FileNamePayload,
+    body: AddonInstallPayload,
 
 ) -> ErrorEnvelope | TaskAcceptedResponse | None:
     """Post Install Addon
     
-     Initiates a background task to install an addon from a .mcaddon or .mcpack file to a server.
+     Initiates a background task to install one or more addons from .mcaddon or .mcpack files.
     
     :param server_name: Value supplied to the operation.
-    :param body: Payload for file-based operations. :ivar filename: The name of the file to operate on.
+    :param body: Request model for batch installing addon archive files.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

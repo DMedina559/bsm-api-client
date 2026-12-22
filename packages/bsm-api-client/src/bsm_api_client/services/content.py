@@ -4,7 +4,8 @@ from typing import Any, Dict, Literal, cast
 
 from ..exceptions import OperationFailedError
 from ..models import (
-    AddonActionPayload,
+    AddonBatchActionPayload,
+    AddonInstallPayload,
     AddonReorderPayload,
     AddonSubpackPayload,
     BaseApiResponse,
@@ -51,13 +52,13 @@ class ContentService(Service):
         )
 
     async def async_enable_server_addon(
-        self, server_name: str, payload: AddonActionPayload
+        self, server_name: str, payload: AddonBatchActionPayload
     ) -> TaskAcceptedResponse:
-        """Enables an addon on a server.
+        """Enables one or more addons on a server in a single batch.
 
         :param server_name: The server name.
 
-        :param payload: The AddonActionPayload request model.
+        :param payload: The AddonBatchActionPayload request model.
 
         :returns: `TaskAcceptedResponse`.
 
@@ -66,7 +67,7 @@ class ContentService(Service):
             response = await client.content.async_enable_server_addon("MyServer", payload)
         """
         _LOGGER.info(
-            "Enabling addon '%s' for server '%s'", payload.pack_uuid, server_name
+            "Enabling %d addon(s) for server '%s'", len(payload.addons), server_name
         )
         response = await self.async_call_generated(
             "enable_addon",
@@ -80,13 +81,13 @@ class ContentService(Service):
         )
 
     async def async_disable_server_addon(
-        self, server_name: str, payload: AddonActionPayload
+        self, server_name: str, payload: AddonBatchActionPayload
     ) -> TaskAcceptedResponse:
-        """Disables an addon on a server.
+        """Disables one or more addons on a server in a single batch.
 
         :param server_name: The server name.
 
-        :param payload: The AddonActionPayload request model.
+        :param payload: The AddonBatchActionPayload request model.
 
         :returns: `TaskAcceptedResponse`.
 
@@ -95,7 +96,7 @@ class ContentService(Service):
             response = await client.content.async_disable_server_addon("MyServer", payload)
         """
         _LOGGER.info(
-            "Disabling addon '%s' for server '%s'", payload.pack_uuid, server_name
+            "Disabling %d addon(s) for server '%s'", len(payload.addons), server_name
         )
         response = await self.async_call_generated(
             "disable_addon",
@@ -140,13 +141,13 @@ class ContentService(Service):
         )
 
     async def async_uninstall_server_addon(
-        self, server_name: str, payload: AddonActionPayload
+        self, server_name: str, payload: AddonBatchActionPayload
     ) -> TaskAcceptedResponse:
-        """Uninstalls an addon on a server.
+        """Uninstalls one or more addons on a server in a single batch.
 
         :param server_name: The server name.
 
-        :param payload: The AddonActionPayload request model.
+        :param payload: The AddonBatchActionPayload request model.
 
         :returns: `TaskAcceptedResponse`.
 
@@ -155,7 +156,7 @@ class ContentService(Service):
             response = await client.content.async_uninstall_server_addon("MyServer", payload)
         """
         _LOGGER.info(
-            "Uninstalling addon '%s' for server '%s'", payload.pack_uuid, server_name
+            "Uninstalling %d addon(s) for server '%s'", len(payload.addons), server_name
         )
         response = await self.async_call_generated(
             "uninstall_addon",
@@ -493,13 +494,13 @@ class ContentService(Service):
         )
 
     async def async_install_server_addon(
-        self, server_name: str, payload: FileNamePayload
+        self, server_name: str, payload: AddonInstallPayload
     ) -> TaskAcceptedResponse:
-        """Installs an addon to a server from a .mcaddon or .mcpack file.
+        """Installs one or more addons to a server from .mcaddon or .mcpack files.
 
         :param server_name: The name of the server.
 
-        :param payload: A `FileNamePayload` object with the name of the addon file.
+        :param payload: An `AddonInstallPayload` object with the addon filenames.
 
         :returns: `TaskAcceptedResponse`.
 
@@ -508,9 +509,9 @@ class ContentService(Service):
             response = await client.content.async_install_server_addon("MyServer", payload)
         """
         _LOGGER.info(
-            "Requesting addon install for server '%s' from file '%s'",
+            "Requesting addon install for server '%s' from %d file(s)",
             server_name,
-            payload.filename,
+            len(payload.files),
         )
         response = await self.async_call_generated(
             "install_addon",

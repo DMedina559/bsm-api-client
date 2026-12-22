@@ -5,7 +5,9 @@ from typing import Any, TypeAlias
 from pydantic import BaseModel, Field
 
 from .contracts import (
-    AddonActionPayload,
+    AddonActionItem,
+    AddonBatchActionPayload,
+    AddonInstallPayload,
     AddonReorderPayload,
     AddonSubpackPayload,
     AddPlayersManuallyResponse,
@@ -240,7 +242,9 @@ __all__ = [
     "AddPlayersPayload",
     "AddServerBanResponse",
     "AddToAllowlistResponse",
-    "AddonActionPayload",
+    "AddonActionItem",
+    "AddonBatchActionPayload",
+    "AddonInstallPayload",
     "AddonReorderPayload",
     "AddonSchemaResponse",
     "AddonSubpackPayload",

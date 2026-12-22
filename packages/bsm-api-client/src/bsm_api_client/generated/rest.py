@@ -8,7 +8,8 @@ from .models.add_players_manually_response import AddPlayersManuallyResponse
 from .models.add_players_payload import AddPlayersPayload
 from .models.add_server_ban_response import AddServerBanResponse
 from .models.add_to_allowlist_response import AddToAllowlistResponse
-from .models.addon_action_payload import AddonActionPayload
+from .models.addon_batch_action_payload import AddonBatchActionPayload
+from .models.addon_install_payload import AddonInstallPayload
 from .models.addon_reorder_payload import AddonReorderPayload
 from .models.addon_subpack_payload import AddonSubpackPayload
 from .models.allowlist_add_payload import AllowlistAddPayload
@@ -351,11 +352,11 @@ class RestClient:
         """Generated disable_account_mfa operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('disable_account_mfa', parameters={}, body=None, authenticated=True, detailed=True))
 
-    async def disable_addon(self, server_name: str, *, body: AddonActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
+    async def disable_addon(self, server_name: str, *, body: AddonBatchActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated disable_addon operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('disable_addon', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
 
-    async def disable_addon_detailed(self, server_name: str, *, body: AddonActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
+    async def disable_addon_detailed(self, server_name: str, *, body: AddonBatchActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated disable_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('disable_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
@@ -407,11 +408,11 @@ class RestClient:
         """Generated dry_run_server_restore operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('dry_run_server_restore', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
 
-    async def enable_addon(self, server_name: str, *, body: AddonActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
+    async def enable_addon(self, server_name: str, *, body: AddonBatchActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated enable_addon operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('enable_addon', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
 
-    async def enable_addon_detailed(self, server_name: str, *, body: AddonActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
+    async def enable_addon_detailed(self, server_name: str, *, body: AddonBatchActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated enable_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('enable_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
@@ -767,11 +768,11 @@ class RestClient:
         """Generated inspect_server_snapshot operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('inspect_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
 
-    async def install_addon(self, server_name: str, *, body: FileNamePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
+    async def install_addon(self, server_name: str, *, body: AddonInstallPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated install_addon operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('install_addon', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
 
-    async def install_addon_detailed(self, server_name: str, *, body: FileNamePayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
+    async def install_addon_detailed(self, server_name: str, *, body: AddonInstallPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated install_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('install_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
@@ -1383,11 +1384,11 @@ class RestClient:
         """Generated trigger_plugin_event operation."""
         return cast(Response[ErrorEnvelope | TriggerExternalAppEventResponse], await self._owner.async_call_generated('trigger_plugin_event', parameters={}, body=body, authenticated=True, detailed=True))
 
-    async def uninstall_addon(self, server_name: str, *, body: AddonActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
+    async def uninstall_addon(self, server_name: str, *, body: AddonBatchActionPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated uninstall_addon operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('uninstall_addon', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
 
-    async def uninstall_addon_detailed(self, server_name: str, *, body: AddonActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
+    async def uninstall_addon_detailed(self, server_name: str, *, body: AddonBatchActionPayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated uninstall_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('uninstall_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 

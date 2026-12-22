@@ -8,7 +8,7 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.addon_action_payload import AddonActionPayload
+from ...models.addon_batch_action_payload import AddonBatchActionPayload
 from ...models.error_envelope import ErrorEnvelope
 from ...models.task_accepted_response import TaskAcceptedResponse
 from typing import cast
@@ -18,7 +18,7 @@ from typing import cast
 def _get_kwargs(
     server_name: str,
     *,
-    body: AddonActionPayload,
+    body: AddonBatchActionPayload,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -132,15 +132,15 @@ def sync_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: AddonActionPayload,
+    body: AddonBatchActionPayload,
 
 ) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
     """Delete Uninstall Addon
     
-     Initiates a background task to uninstall an addon on a server.
+     Initiates a background task to uninstall one or more addons on a server.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for modifying a specific addon (e.g. enable, disable, uninstall).
+    :param body: Request model for batch addon mutations (enable, disable, uninstall).
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -164,15 +164,15 @@ def sync(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: AddonActionPayload,
+    body: AddonBatchActionPayload,
 
 ) -> ErrorEnvelope | TaskAcceptedResponse | None:
     """Delete Uninstall Addon
     
-     Initiates a background task to uninstall an addon on a server.
+     Initiates a background task to uninstall one or more addons on a server.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for modifying a specific addon (e.g. enable, disable, uninstall).
+    :param body: Request model for batch addon mutations (enable, disable, uninstall).
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -191,15 +191,15 @@ async def asyncio_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: AddonActionPayload,
+    body: AddonBatchActionPayload,
 
 ) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
     """Delete Uninstall Addon
     
-     Initiates a background task to uninstall an addon on a server.
+     Initiates a background task to uninstall one or more addons on a server.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for modifying a specific addon (e.g. enable, disable, uninstall).
+    :param body: Request model for batch addon mutations (enable, disable, uninstall).
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -223,15 +223,15 @@ async def asyncio(
     server_name: str,
     *,
     client: AuthenticatedClient,
-    body: AddonActionPayload,
+    body: AddonBatchActionPayload,
 
 ) -> ErrorEnvelope | TaskAcceptedResponse | None:
     """Delete Uninstall Addon
     
-     Initiates a background task to uninstall an addon on a server.
+     Initiates a background task to uninstall one or more addons on a server.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for modifying a specific addon (e.g. enable, disable, uninstall).
+    :param body: Request model for batch addon mutations (enable, disable, uninstall).
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
