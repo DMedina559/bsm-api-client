@@ -410,6 +410,14 @@ class BodyUploadContentFile(ContractModel):
     )
 
 
+class BodyUploadCustomZip(ContractModel):
+    file: bytes = Field(
+        ...,
+        json_schema_extra={"contentMediaType": "application/octet-stream"},
+        title="File",
+    )
+
+
 class ChangePasswordPayload(ContractModel):
     """Request payload for changing the user's password.
 
@@ -552,11 +560,35 @@ class CurrentAccountResponse(ContractModel):
     username: str = Field(..., title="Username")
 
 
+class CustomZipInfo(ContractModel):
+    """Metadata describing a custom Bedrock server installer ZIP."""
+
+    model_config = ConfigDict(extra="forbid")
+    detected_version: str = Field(
+        ..., min_length=1, pattern=".*\\S.*", title="Detected Version"
+    )
+    filename: str = Field(..., min_length=1, pattern=".*\\S.*", title="Filename")
+    modified_at: datetime = Field(..., title="Modified At")
+    size_bytes: int = Field(..., ge=0, title="Size Bytes")
+
+
+class CustomZipUploadResponse(ContractModel):
+    """Response model for uploading a custom Bedrock server install ZIP."""
+
+    model_config = ConfigDict(extra="forbid")
+    detected_version: str = Field(..., title="Detected Version")
+    filename: str = Field(..., title="Filename")
+    message: str | None = Field(None, title="Message")
+    size_bytes: int = Field(..., ge=0, title="Size Bytes")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class CustomZipsResponse(ContractModel):
     """Response model for custom zips list."""
 
     model_config = ConfigDict(extra="forbid")
     custom_zips: list[str] = Field(..., title="Custom Zips")
+    items: list[CustomZipInfo] | None = Field(None, title="Items")
     message: str | None = Field(None, title="Message")
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
@@ -918,7 +950,7 @@ class InstallServerPayload(ContractModel):
     )
     server_zip_path: str | None = Field(
         None,
-        description="Path to a custom ZIP file, if 'CUSTOM' version is selected.",
+        description="Filename of a custom ZIP in the custom downloads directory, if 'CUSTOM' version is selected.",
         title="Server Zip Path",
     )
 
@@ -2049,6 +2081,7 @@ class SnapshotCreatePayload(ContractModel):
     components: Components | None = Field(None, title="Components")
     encrypted: bool | None = Field(None, title="Encrypted")
     mode: Literal["world", "selected", "full"] | None = Field(None, title="Mode")
+    stop_start_server: bool | None = Field(False, title="Stop Start Server")
 
 
 class SnapshotInspectPayload(ContractModel):
