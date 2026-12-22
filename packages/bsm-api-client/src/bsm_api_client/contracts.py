@@ -41,6 +41,18 @@ class AccessServerInfo(ContractModel):
     permissions: list[str] = Field(..., title="Permissions")
 
 
+class AccountPermissionsInfo(ContractModel):
+    """Validate and serialize the AccountPermissionsInfo contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    effective_permissions: list[str] = Field(..., title="Effective Permissions")
+    mode: Literal["role", "custom"] = Field(..., title="Mode")
+    permissions: list[str] = Field(..., title="Permissions")
+    policy_revision: str = Field(..., title="Policy Revision")
+    role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
+    user_id: int = Field(..., title="User Id")
+
+
 class AddPlayersManuallyResponse(ContractModel):
     """Validate and serialize the AddPlayersManuallyResponse contract."""
 
@@ -572,6 +584,9 @@ class CurrentAccountResponse(ContractModel):
     identity_type: str | None = Field(None, title="Identity Type")
     is_active: bool = Field(..., title="Is Active")
     mfa_enrollment_required: bool | None = Field(False, title="Mfa Enrollment Required")
+    permission_mode: Literal["role", "custom"] | None = Field(
+        "role", title="Permission Mode"
+    )
     permissions: list[str] | None = Field(None, title="Permissions")
     policy_revision: str | None = Field(None, title="Policy Revision")
     role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
@@ -845,9 +860,16 @@ class FileNamePayload(ContractModel):
 class GenerateTokenPayload(ContractModel):
     """Request payload for generating a registration token.
 
-    :ivar role: The role to assign to the user registering with this token."""
+    :ivar role: The role to assign to the user registering with this token.
+    :ivar permission_mode: Whether the invited account inherits role grants or uses custom permissions.
+    :ivar permissions: Explicit permissions granted when ``permission_mode`` is ``"custom"``.
+    """
 
     model_config = ConfigDict(extra="forbid")
+    permission_mode: Literal["role", "custom"] | None = Field(
+        "role", title="Permission Mode"
+    )
+    permissions: list[str] | None = Field(None, max_length=256, title="Permissions")
     role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
 
 
@@ -1922,6 +1944,14 @@ class ServerSummary(ContractModel):
     version: str = Field(..., title="Version")
 
 
+class SetAccountPermissions(ContractModel):
+    """Validate and serialize the SetAccountPermissions contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["role", "custom"] = Field(..., title="Mode")
+    permissions: list[str] | None = Field(None, max_length=256, title="Permissions")
+
+
 class SetGlobalSettingResponse(ContractModel):
     """Validate and serialize the SetGlobalSettingResponse contract."""
 
@@ -2401,6 +2431,9 @@ class UserResponse(ContractModel):
     id: int = Field(..., title="Id")
     identity_type: str | None = Field(None, title="Identity Type")
     is_active: bool = Field(..., title="Is Active")
+    permission_mode: Literal["role", "custom"] | None = Field(
+        "role", title="Permission Mode"
+    )
     role: Literal["admin", "moderator", "user"] = Field(..., title="Role")
     theme: str | None = Field("default", title="Theme")
     username: str = Field(..., title="Username")

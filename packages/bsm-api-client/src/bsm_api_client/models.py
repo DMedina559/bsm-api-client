@@ -5,6 +5,9 @@ from typing import Any, TypeAlias
 from pydantic import BaseModel, Field
 
 from .contracts import (
+    AccessPolicyInfo,
+    AccessPreview,
+    AccountPermissionsInfo,
     AddonActionItem,
     AddonBatchActionPayload,
     AddonInstallPayload,
@@ -161,6 +164,7 @@ from .contracts import (
     ServerMetrics,
     ServerSettingItemPayload,
     ServerSummary,
+    SetAccountPermissions,
     SetGlobalSettingResponse,
     SetPermissionsResponse,
     SetPluginSettingResponse,
@@ -238,6 +242,9 @@ SettingItemResponse = SettingItemPayload
 
 __all__ = [
     "APIErrorResponse",
+    "AccessPolicyInfo",
+    "AccessPreview",
+    "AccountPermissionsInfo",
     "AddPlayersManuallyResponse",
     "AddPlayersPayload",
     "AddServerBanResponse",
@@ -402,6 +409,7 @@ __all__ = [
     "ServerSchemaResponse",
     "ServerSettingItemPayload",
     "ServerSummary",
+    "SetAccountPermissions",
     "SetGlobalSettingResponse",
     "SetPermissionsResponse",
     "SetPluginSettingResponse",
