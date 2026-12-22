@@ -70,8 +70,8 @@ class AddPlayersPayload(ContractModel):
     )
 
 
-class AddonActionPayload(ContractModel):
-    """Request model for modifying a specific addon (e.g. enable, disable, uninstall)."""
+class AddonActionItem(ContractModel):
+    """Identifies one installed addon pack for a batch action."""
 
     model_config = ConfigDict(extra="forbid")
     pack_type: Literal["behavior", "resource"] = Field(
@@ -88,6 +88,53 @@ class AddonActionPayload(ContractModel):
     )
 
 
+class AddonBatchActionPayload(ContractModel):
+    """Request model for batch addon mutations (enable, disable, uninstall)."""
+
+    model_config = ConfigDict(extra="forbid")
+    addons: list[AddonActionItem] = Field(
+        ...,
+        description="One or more addons to modify in a single batch.",
+        min_length=1,
+        title="Addons",
+    )
+    restart_only_on_success: bool | None = Field(
+        True,
+        description="Only restart the server after stopping if the operation succeeds.",
+        title="Restart Only On Success",
+    )
+    stop_start_server: bool | None = Field(
+        False,
+        description="Stop the server before applying addon changes and restart it afterward.",
+        title="Stop Start Server",
+    )
+
+
+File = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
+
+
+class AddonInstallPayload(ContractModel):
+    """Request model for batch installing addon archive files."""
+
+    model_config = ConfigDict(extra="forbid")
+    files: list[File] = Field(
+        ...,
+        description="One or more .mcaddon or .mcpack filenames from the content addons directory.",
+        min_length=1,
+        title="Files",
+    )
+    restart_only_on_success: bool | None = Field(
+        True,
+        description="Only restart the server after stopping if installation succeeds.",
+        title="Restart Only On Success",
+    )
+    stop_start_server: bool | None = Field(
+        False,
+        description="Stop the server before installing addons and restart it afterward.",
+        title="Stop Start Server",
+    )
+
+
 Uuid = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
 
 
@@ -99,6 +146,16 @@ class AddonReorderPayload(ContractModel):
         ...,
         description="The type of the pack: 'behavior' or 'resource'.",
         title="Pack Type",
+    )
+    restart_only_on_success: bool | None = Field(
+        True,
+        description="Only restart the server after stopping if the reorder succeeds.",
+        title="Restart Only On Success",
+    )
+    stop_start_server: bool | None = Field(
+        False,
+        description="Stop the server before reordering addons and restart it afterward.",
+        title="Stop Start Server",
     )
     uuids: list[Uuid] = Field(
         ...,
@@ -122,6 +179,16 @@ class AddonSubpackPayload(ContractModel):
         min_length=1,
         pattern=".*\\S.*",
         title="Pack Uuid",
+    )
+    restart_only_on_success: bool | None = Field(
+        True,
+        description="Only restart the server after stopping if the update succeeds.",
+        title="Restart Only On Success",
+    )
+    stop_start_server: bool | None = Field(
+        False,
+        description="Stop the server before updating the subpack and restart it afterward.",
+        title="Stop Start Server",
     )
     subpack_name: str = Field(
         ...,

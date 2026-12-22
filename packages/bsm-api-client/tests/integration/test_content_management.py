@@ -5,6 +5,7 @@ import pytest_asyncio
 
 from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.models import (
+    AddonInstallPayload,
     FileNamePayload,
 )
 
@@ -226,7 +227,7 @@ class TestContentManagement:
         addons_list = await client.content.async_get_content_addons()
         assert addons_list.status == "success"
         assert dummy_addon_file in addons_list.files
-        install_addon_payload = FileNamePayload(filename=dummy_addon_file)
+        install_addon_payload = AddonInstallPayload(files=[dummy_addon_file])
         install_addon_result = await client.content.async_install_server_addon(
             server_name, install_addon_payload
         )

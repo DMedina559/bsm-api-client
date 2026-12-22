@@ -6,10 +6,11 @@ import questionary
 from questionary import Separator
 
 from bsm_api_client.models import (
-    AddonActionPayload,
+    AddonActionItem,
+    AddonBatchActionPayload,
+    AddonInstallPayload,
     AddonReorderPayload,
     AddonSubpackPayload,
-    FileNamePayload,
 )
 from bsm_cli.completion import complete_server
 from bsm_cli.decorators import monitor_task, pass_async_context
@@ -35,18 +36,33 @@ def addon():
 @click.option(
     "-f",
     "--file",
-    "addon_file_path",
-    help="Filename in the backend content/addons directory; skips interactive menu.",
+    "addon_file_paths",
+    multiple=True,
+    help=(
+        "Filename in the backend content/addons directory (repeatable for batch "
+        "install); skips interactive menu."
+    ),
+)
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop the server before installing addons and restart it afterward.",
 )
 @pass_async_context
-async def install_addon(ctx, server_name: str, addon_file_path: str):
-    """Installs a behavior or resource pack addon to a specified server."""
+async def install_addon(
+    ctx,
+    server_name: str,
+    addon_file_paths: tuple[str, ...],
+    stop_start_server: bool,
+):
+    """Installs one or more behavior or resource pack addons to a specified server."""
     client = get_client(ctx)
 
     try:
-        selected_addon_path = addon_file_path
+        selected_paths = list(addon_file_paths)
 
-        if not selected_addon_path:
+        if not selected_paths:
             click.secho(
                 f"Entering interactive addon installation for server: {server_name}",
                 fg="yellow",
@@ -62,32 +78,218 @@ async def install_addon(ctx, server_name: str, addon_file_path: str):
                 return
 
             file_map = {os.path.basename(f): f for f in available_files}
-            choices = sorted(list(file_map.keys())) + ["Cancel"]
-            selection = await questionary.select(
-                "Select an addon to install:", choices=choices
+            choices = sorted(list(file_map.keys()))
+            selections = await questionary.checkbox(
+                "Select one or more addons to install:", choices=choices
             ).ask_async()
 
-            if not selection or selection == "Cancel":
+            if not selections:
                 raise click.Abort()
-            selected_addon_path = file_map[selection]
+            selected_paths = [file_map[selection] for selection in selections]
 
-        addon_filename = os.path.basename(selected_addon_path)
-        click.echo(f"Installing addon '{addon_filename}' to server '{server_name}'...")
+        addon_filenames = [os.path.basename(p) for p in selected_paths]
+        label = (
+            f"addon '{addon_filenames[0]}'"
+            if len(addon_filenames) == 1
+            else f"{len(addon_filenames)} addons"
+        )
+        click.echo(f"Installing {label} to server '{server_name}'...")
 
-        payload = FileNamePayload(filename=addon_filename)
+        payload = AddonInstallPayload(
+            files=addon_filenames,
+            stop_start_server=stop_start_server,
+            restart_only_on_success=True,
+        )
         response = await client.content.async_install_server_addon(server_name, payload)
         if getattr(response, "task_id", None):
             await monitor_task(
                 client,
                 str(getattr(response, "task_id", "")),
-                f"Addon '{addon_filename}' installed successfully",
-                "Failed to install addon",
+                f"Installed {label} successfully",
+                "Failed to install addon(s)",
             )
         elif response.status == "success":
-            click.secho(f"Addon '{addon_filename}' installed successfully.", fg="green")
+            click.secho(f"Installed {label} successfully.", fg="green")
         else:
-            click.secho(f"Failed to install addon: {response.message}", fg="red")
+            click.secho(f"Failed to install addon(s): {response.message}", fg="red")
 
+    except Exception as e:
+        fail(e)
+
+
+def _parse_pack_specs(pack_specs: tuple[str, ...]) -> list[AddonActionItem]:
+    items: list[AddonActionItem] = []
+    for spec in pack_specs:
+        if ":" not in spec:
+            raise click.BadParameter(
+                f"Invalid pack spec '{spec}'. Expected '<behavior|resource>:<uuid>'."
+            )
+        raw_type, raw_uuid = spec.split(":", 1)
+        pack_type = raw_type.strip().lower()
+        pack_uuid = raw_uuid.strip()
+        if pack_type not in ("behavior", "resource") or not pack_uuid:
+            raise click.BadParameter(
+                f"Invalid pack spec '{spec}'. Expected '<behavior|resource>:<uuid>'."
+            )
+        typed_pack: Literal["behavior", "resource"] = (
+            "behavior" if pack_type == "behavior" else "resource"
+        )
+        items.append(AddonActionItem(pack_uuid=pack_uuid, pack_type=typed_pack))
+    return items
+
+
+@addon.command("enable")
+@click.option(
+    "-s",
+    "--server",
+    "server_name",
+    required=True,
+    help="Name of the target server.",
+    shell_complete=complete_server,
+)
+@click.option(
+    "-p",
+    "--pack",
+    "pack_specs",
+    multiple=True,
+    required=True,
+    help="Pack to enable in '<behavior|resource>:<uuid>' format (repeatable).",
+)
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop the server before enabling addons and restart it afterward.",
+)
+@pass_async_context
+async def enable_addons(
+    ctx,
+    server_name: str,
+    pack_specs: tuple[str, ...],
+    stop_start_server: bool,
+):
+    """Enables one or more installed addons on a server in a single batch."""
+    client = get_client(ctx)
+    try:
+        items = _parse_pack_specs(pack_specs)
+        payload = AddonBatchActionPayload(
+            addons=items,
+            stop_start_server=stop_start_server,
+            restart_only_on_success=True,
+        )
+        res = await client.content.async_enable_server_addon(server_name, payload)
+        if res.task_id:
+            await monitor_task(
+                client, res.task_id, "Enabled addon(s) successfully", "Failed to enable"
+            )
+        else:
+            click.secho("Enabled addon(s) successfully.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@addon.command("disable")
+@click.option(
+    "-s",
+    "--server",
+    "server_name",
+    required=True,
+    help="Name of the target server.",
+    shell_complete=complete_server,
+)
+@click.option(
+    "-p",
+    "--pack",
+    "pack_specs",
+    multiple=True,
+    required=True,
+    help="Pack to disable in '<behavior|resource>:<uuid>' format (repeatable).",
+)
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop the server before disabling addons and restart it afterward.",
+)
+@pass_async_context
+async def disable_addons(
+    ctx,
+    server_name: str,
+    pack_specs: tuple[str, ...],
+    stop_start_server: bool,
+):
+    """Disables one or more installed addons on a server in a single batch."""
+    client = get_client(ctx)
+    try:
+        items = _parse_pack_specs(pack_specs)
+        payload = AddonBatchActionPayload(
+            addons=items,
+            stop_start_server=stop_start_server,
+            restart_only_on_success=True,
+        )
+        res = await client.content.async_disable_server_addon(server_name, payload)
+        if res.task_id:
+            await monitor_task(
+                client,
+                res.task_id,
+                "Disabled addon(s) successfully",
+                "Failed to disable",
+            )
+        else:
+            click.secho("Disabled addon(s) successfully.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@addon.command("uninstall")
+@click.option(
+    "-s",
+    "--server",
+    "server_name",
+    required=True,
+    help="Name of the target server.",
+    shell_complete=complete_server,
+)
+@click.option(
+    "-p",
+    "--pack",
+    "pack_specs",
+    multiple=True,
+    required=True,
+    help="Pack to uninstall in '<behavior|resource>:<uuid>' format (repeatable).",
+)
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop the server before uninstalling addons and restart it afterward.",
+)
+@pass_async_context
+async def uninstall_addons(
+    ctx,
+    server_name: str,
+    pack_specs: tuple[str, ...],
+    stop_start_server: bool,
+):
+    """Uninstalls one or more installed addons on a server in a single batch."""
+    client = get_client(ctx)
+    try:
+        items = _parse_pack_specs(pack_specs)
+        payload = AddonBatchActionPayload(
+            addons=items,
+            stop_start_server=stop_start_server,
+            restart_only_on_success=True,
+        )
+        res = await client.content.async_uninstall_server_addon(server_name, payload)
+        if res.task_id:
+            await monitor_task(
+                client,
+                res.task_id,
+                "Uninstalled addon(s) successfully",
+                "Failed to uninstall",
+            )
+        else:
+            click.secho("Uninstalled addon(s) successfully.", fg="green")
     except Exception as e:
         fail(e)
 
@@ -101,8 +303,14 @@ async def install_addon(ctx, server_name: str, addon_file_path: str):
     help="Name of the target server.",
     shell_complete=complete_server,
 )
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop the server before applying addon changes and restart it afterward.",
+)
 @pass_async_context
-async def manage_addons(ctx, server_name: str):  # noqa: C901
+async def manage_addons(ctx, server_name: str, stop_start_server: bool):  # noqa: C901
     """Interactively manages installed addons on a specified server."""
     client = get_client(ctx)
 
@@ -192,7 +400,10 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
 
                 if len(ordered_uuids) == len(active_bp):
                     payload = AddonReorderPayload(
-                        pack_type="behavior", uuids=ordered_uuids
+                        pack_type="behavior",
+                        uuids=ordered_uuids,
+                        stop_start_server=stop_start_server,
+                        restart_only_on_success=True,
                     )
                     res = await client.content.async_reorder_server_addon(
                         server_name, payload
@@ -237,7 +448,10 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
 
                 if len(ordered_uuids) == len(active_rp):
                     payload = AddonReorderPayload(
-                        pack_type="resource", uuids=ordered_uuids
+                        pack_type="resource",
+                        uuids=ordered_uuids,
+                        stop_start_server=stop_start_server,
+                        restart_only_on_success=True,
                     )
                     res = await client.content.async_reorder_server_addon(
                         server_name, payload
@@ -289,7 +503,13 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
             if action_choice == "Enable":
                 res = await client.content.async_enable_server_addon(
                     server_name,
-                    AddonActionPayload(pack_uuid=pack.uuid, pack_type=pack_type),
+                    AddonBatchActionPayload(
+                        addons=[
+                            AddonActionItem(pack_uuid=pack.uuid, pack_type=pack_type)
+                        ],
+                        stop_start_server=stop_start_server,
+                        restart_only_on_success=True,
+                    ),
                 )
                 if res.task_id:
                     await monitor_task(
@@ -298,7 +518,13 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
             elif action_choice == "Disable":
                 res = await client.content.async_disable_server_addon(
                     server_name,
-                    AddonActionPayload(pack_uuid=pack.uuid, pack_type=pack_type),
+                    AddonBatchActionPayload(
+                        addons=[
+                            AddonActionItem(pack_uuid=pack.uuid, pack_type=pack_type)
+                        ],
+                        stop_start_server=stop_start_server,
+                        restart_only_on_success=True,
+                    ),
                 )
                 if res.task_id:
                     await monitor_task(
@@ -313,7 +539,15 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
                 ).ask_async():
                     res = await client.content.async_uninstall_server_addon(
                         server_name,
-                        AddonActionPayload(pack_uuid=pack.uuid, pack_type=pack_type),
+                        AddonBatchActionPayload(
+                            addons=[
+                                AddonActionItem(
+                                    pack_uuid=pack.uuid, pack_type=pack_type
+                                )
+                            ],
+                            stop_start_server=stop_start_server,
+                            restart_only_on_success=True,
+                        ),
                     )
                     if res.task_id:
                         await monitor_task(
@@ -352,6 +586,8 @@ async def manage_addons(ctx, server_name: str):  # noqa: C901
                             pack_uuid=pack.uuid,
                             pack_type=pack_type,
                             subpack_name=selected_sp.get("folder_name"),
+                            stop_start_server=stop_start_server,
+                            restart_only_on_success=True,
                         )
 
                         res = await client.content.async_update_server_addon_subpack(
