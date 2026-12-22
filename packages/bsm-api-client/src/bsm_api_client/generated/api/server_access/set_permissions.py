@@ -10,7 +10,7 @@ from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
 from ...models.permissions_set_payload import PermissionsSetPayload
-from ...models.permissions_update_response import PermissionsUpdateResponse
+from ...models.set_permissions_response import SetPermissionsResponse
 from typing import cast
 
 
@@ -42,9 +42,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PermissionsUpdateResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | SetPermissionsResponse | None:
     if response.status_code == 200:
-        response_200 = PermissionsUpdateResponse.from_dict(response.json())
+        response_200 = SetPermissionsResponse.from_dict(response.json())
 
 
 
@@ -119,7 +119,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PermissionsUpdateResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | SetPermissionsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -134,7 +134,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: PermissionsSetPayload,
 
-) -> Response[ErrorEnvelope | PermissionsUpdateResponse]:
+) -> Response[ErrorEnvelope | SetPermissionsResponse]:
     """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
@@ -164,7 +164,7 @@ def sync(
     client: AuthenticatedClient,
     body: PermissionsSetPayload,
 
-) -> ErrorEnvelope | PermissionsUpdateResponse | None:
+) -> ErrorEnvelope | SetPermissionsResponse | None:
     """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
@@ -173,7 +173,7 @@ def sync(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PermissionsUpdateResponse"""
+    :returns: ErrorEnvelope | SetPermissionsResponse"""
 
 
     return sync_detailed(
@@ -189,7 +189,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: PermissionsSetPayload,
 
-) -> Response[ErrorEnvelope | PermissionsUpdateResponse]:
+) -> Response[ErrorEnvelope | SetPermissionsResponse]:
     """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
@@ -219,7 +219,7 @@ async def asyncio(
     client: AuthenticatedClient,
     body: PermissionsSetPayload,
 
-) -> ErrorEnvelope | PermissionsUpdateResponse | None:
+) -> ErrorEnvelope | SetPermissionsResponse | None:
     """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
@@ -228,7 +228,7 @@ async def asyncio(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PermissionsUpdateResponse"""
+    :returns: ErrorEnvelope | SetPermissionsResponse"""
 
 
     return (await asyncio_detailed(

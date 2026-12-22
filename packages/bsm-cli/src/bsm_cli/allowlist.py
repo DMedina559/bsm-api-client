@@ -1,9 +1,46 @@
 import click
 import questionary
 
-from bsm_api_client.models import AllowlistAddPayload, AllowlistRemovePayload
+from bsm_api_client.models import (
+    AllowlistAddPayload,
+    AllowlistPlayerPayload,
+    AllowlistRemovePayload,
+)
 from bsm_cli.completion import complete_server
 from bsm_cli.output import fail, get_client
+
+
+def _print_batch_summary(response, *, applied_label: str, skipped_label: str) -> None:
+    status = getattr(response, "status", None)
+    message = getattr(response, "message", "")
+    applied = list(getattr(response, "applied", None) or [])
+    skipped = list(getattr(response, "skipped", None) or [])
+    failed = dict(getattr(response, "failed", None) or {})
+
+    color = (
+        "red"
+        if status == "failed" or failed
+        else (
+            "yellow"
+            if status == "partial"
+            else "cyan" if status == "skipped" else "green"
+        )
+    )
+    if message:
+        click.secho(message, fg=color)
+    if applied:
+        click.secho(f"\n{applied_label} ({len(applied)}):", fg="green")
+        for key in applied:
+            click.echo(f"  - {key}")
+    if skipped:
+        click.secho(f"\n{skipped_label} ({len(skipped)}):", fg="yellow")
+        for key in skipped:
+            click.echo(f"  - {key}")
+    if failed:
+        click.secho(f"\nFailed ({len(failed)}):", fg="red")
+        for key, err in failed.items():
+            err_msg = getattr(err, "message", str(err))
+            click.echo(f"  - {key}: {err_msg}")
 
 
 @click.group()
@@ -34,7 +71,7 @@ def allowlist():
     help="Allow player(s) to join even if the server is full.",
 )
 @click.pass_context
-async def add(ctx, server_name: str, players: tuple[str], ignore_limit: bool):
+async def add(ctx, server_name: str, players: tuple[str, ...], ignore_limit: bool):
     """Adds one or more players to a server's allowlist."""
     client = get_client(ctx)
 
@@ -48,16 +85,19 @@ async def add(ctx, server_name: str, players: tuple[str], ignore_limit: bool):
             return
 
         payload = AllowlistAddPayload(
-            players=list(players), ignoresPlayerLimit=ignore_limit
+            players=[
+                AllowlistPlayerPayload(
+                    name=p, ignoresPlayerLimit=ignore_limit, xuid=None
+                )
+                for p in players
+            ]
         )
         response = await client.servers.async_add_server_allowlist(server_name, payload)
-
-        message = response.message
-        click.secho(
-            message,
-            fg="green",
+        _print_batch_summary(
+            response,
+            applied_label="Added players",
+            skipped_label="Skipped (already allowlisted)",
         )
-
     except Exception as e:
         fail(e)
 
@@ -80,7 +120,7 @@ async def add(ctx, server_name: str, players: tuple[str], ignore_limit: bool):
     help="Gamertag of the player to remove. Use multiple times for multiple players.",
 )
 @click.pass_context
-async def remove(ctx, server_name: str, players: tuple[str]):
+async def remove(ctx, server_name: str, players: tuple[str, ...]):
     """Removes one or more players from a server's allowlist."""
     client = get_client(ctx)
 
@@ -89,36 +129,18 @@ async def remove(ctx, server_name: str, players: tuple[str]):
         f"Removing {len(player_list)} player(s) from '{server_name}' allowlist..."
     )
 
-    payload = AllowlistRemovePayload(players=player_list)
-    response = await client.servers.async_remove_server_allowlist_players(
-        server_name, payload
-    )
-
-    if response.status == "success":
-        details = getattr(response, "details", None) or {}
-        removed_players = details.get("removed") or []
-        not_found_players = details.get("not_found") or []
-
-        message = response.message
-        click.secho(message, fg="cyan" if not removed_players else "green")
-
-        if removed_players:
-            click.secho(
-                f"\nSuccessfully removed {len(removed_players)} player(s):", fg="green"
-            )
-            for p_name in removed_players:
-                click.echo(f"  - {p_name}")
-        if not_found_players:
-            click.secho(
-                f"\n{len(not_found_players)} player(s) were not found in the allowlist:",
-                fg="yellow",
-            )
-            for p_name in not_found_players:
-                click.echo(f"  - {p_name}")
-    else:
-        click.secho(
-            f"Failed to remove players from allowlist: {response.message}", fg="red"
+    try:
+        payload = AllowlistRemovePayload(players=player_list)
+        response = await client.servers.async_remove_server_allowlist_players(
+            server_name, payload
         )
+        _print_batch_summary(
+            response,
+            applied_label="Removed players",
+            skipped_label="Not found in allowlist",
+        )
+    except Exception as e:
+        fail(e)
 
 
 @allowlist.command("list")
@@ -175,71 +197,42 @@ async def interactive_allowlist_workflow(client, server_name: str):  # noqa: C90
     else:
         click.secho("Allowlist is currently empty.", fg="yellow")
 
-    from typing import Any, Dict, List
-
-    new_players_to_add: List[Dict[str, Any]] = []
+    new_players_to_add: list[AllowlistPlayerPayload] = []
     click.echo("\nEnter new players to add. Press Enter on an empty line to finish.")
     while True:
         player_name = await questionary.text("Player gamertag:").ask_async()
         if not player_name or not player_name.strip():
             break
 
-        if any(
-            p["name"].lower() == player_name.lower()
-            for p in existing_players + new_players_to_add
+        cleaned = player_name.strip()
+        if any(p["name"].lower() == cleaned.lower() for p in existing_players) or any(
+            p.name.lower() == cleaned.lower() for p in new_players_to_add
         ):
             click.secho(
-                f"Player '{player_name}' is already in the list. Skipping.", fg="yellow"
+                f"Player '{cleaned}' is already in the list. Skipping.", fg="yellow"
             )
             continue
 
         ignore_limit = await questionary.confirm(
-            f"Should '{player_name}' ignore the player limit?", default=False
+            f"Should '{cleaned}' ignore the player limit?", default=False
         ).ask_async()
         if ignore_limit is None:
             return
         new_players_to_add.append(
-            {"name": player_name.strip(), "ignoresPlayerLimit": ignore_limit}
+            AllowlistPlayerPayload(
+                name=cleaned, ignoresPlayerLimit=ignore_limit, xuid=None
+            )
         )
 
     if new_players_to_add:
-        # The interactive mode will add all players with their specified ignore limit.
-        # We need to group them by the ignore limit flag and make separate API calls.
-        players_ignore_limit = [
-            p["name"] for p in new_players_to_add if p["ignoresPlayerLimit"]
-        ]
-        players_no_ignore_limit = [
-            p["name"] for p in new_players_to_add if not p["ignoresPlayerLimit"]
-        ]
-
-        if players_ignore_limit:
-            click.echo("Adding players with ignore limit...")
-            payload = AllowlistAddPayload(
-                players=players_ignore_limit, ignoresPlayerLimit=True
-            )
-            response = await client.servers.async_add_server_allowlist(
-                server_name, payload
-            )
-            if response.status != "success":
-                click.secho(
-                    f"Failed to add players with ignore limit: {response.message}",
-                    fg="red",
-                )
-
-        if players_no_ignore_limit:
-            click.echo("Adding players without ignore limit...")
-            payload = AllowlistAddPayload(
-                players=players_no_ignore_limit, ignoresPlayerLimit=False
-            )
-            response = await client.servers.async_add_server_allowlist(
-                server_name, payload
-            )
-            if response.status != "success":
-                click.secho(
-                    f"Failed to add players without ignore limit: {response.message}",
-                    fg="red",
-                )
-
-        click.secho("Allowlist updated.", fg="green")
+        payload = AllowlistAddPayload(players=new_players_to_add)
+        add_response = await client.servers.async_add_server_allowlist(
+            server_name, payload
+        )
+        _print_batch_summary(
+            add_response,
+            applied_label="Added players",
+            skipped_label="Skipped (already allowlisted)",
+        )
     else:
         click.secho("No new players were added.", fg="cyan")
