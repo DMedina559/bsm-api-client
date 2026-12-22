@@ -41,3 +41,24 @@ async def test_backup_content_http_serialization(mode, components):
         assert "mode" not in json.loads(seen[0].content)
         assert "components" not in json.loads(seen[0].content)
     assert json.loads(seen[0].content).get("components") == components
+
+
+@pytest.mark.asyncio
+async def test_backup_stop_start_server_serialization():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(
+            202, json={"status": "accepted", "task_id": "task", "message": "Queued"}
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as transport:
+        async with BedrockServerManagerApi(
+            "http://test", jwt_token="test", http_client=transport
+        ) as client:
+            await client.backups.async_create("alpha")
+            await client.backups.async_create("alpha", stop_start_server=True)
+
+    assert "stop_start_server" not in json.loads(seen[0].content)
+    assert json.loads(seen[1].content)["stop_start_server"] is True

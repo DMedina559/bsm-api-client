@@ -42,6 +42,7 @@ class BackupsService(Service):
         *,
         mode: Literal["world", "selected", "full"] | None = None,
         components: list[str] | None = None,
+        stop_start_server: bool = False,
     ) -> Any:
         """Submit one backup using an optional encryption override.
 
@@ -49,6 +50,7 @@ class BackupsService(Service):
         :param encrypted: Override the configured default, or use None.
         :param mode: world, selected, full, or None for global defaults.
         :param components: Component names for selected mode.
+        :param stop_start_server: Stop a running server before backup and restart it afterward.
         :returns: The accepted background task.
         """
         return await self._call(
@@ -58,6 +60,7 @@ class BackupsService(Service):
                 "encrypted": encrypted,
                 **({"mode": mode} if mode is not None else {}),
                 **({"components": components} if components is not None else {}),
+                **({"stop_start_server": True} if stop_start_server else {}),
             },
         )
 
