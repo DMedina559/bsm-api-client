@@ -31500,7 +31500,7 @@
       }
     },
     "/api/server/{server_name}/permissions/set": {
-      "put": {
+      "post": {
         "operationId": "set_permissions",
         "parameters": [
           {
@@ -31639,7 +31639,7 @@
             "IntegrationToken": []
           }
         ],
-        "summary": "Put Permissions Set",
+        "summary": "Post Permissions Set",
         "tags": [
           "Server Access"
         ],

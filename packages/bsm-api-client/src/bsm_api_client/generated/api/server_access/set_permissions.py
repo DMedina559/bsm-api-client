@@ -29,7 +29,7 @@ def _get_kwargs(
     
 
     _kwargs: dict[str, Any] = {
-        "method": "put",
+        "method": "post",
         "url": "/api/server/{server_name}/permissions/set".format(server_name=quote(str(server_name), safe=""),),
     }
 
@@ -135,7 +135,7 @@ def sync_detailed(
     body: PermissionsSetPayload,
 
 ) -> Response[ErrorEnvelope | SetPermissionsResponse]:
-    """Put Permissions Set
+    """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
     :param body: Request model for setting multiple player permissions.
@@ -165,7 +165,7 @@ def sync(
     body: PermissionsSetPayload,
 
 ) -> ErrorEnvelope | SetPermissionsResponse | None:
-    """Put Permissions Set
+    """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
     :param body: Request model for setting multiple player permissions.
@@ -190,7 +190,7 @@ async def asyncio_detailed(
     body: PermissionsSetPayload,
 
 ) -> Response[ErrorEnvelope | SetPermissionsResponse]:
-    """Put Permissions Set
+    """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
     :param body: Request model for setting multiple player permissions.
@@ -220,7 +220,7 @@ async def asyncio(
     body: PermissionsSetPayload,
 
 ) -> ErrorEnvelope | SetPermissionsResponse | None:
-    """Put Permissions Set
+    """Post Permissions Set
     
     :param server_name: Value supplied to the operation.
     :param body: Request model for setting multiple player permissions.
