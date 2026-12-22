@@ -113,8 +113,16 @@ async def list_backups(ctx, server_name, kind, search):
     multiple=True,
     help="Component to capture in selected mode. Repeat for multiple components.",
 )
+@click.option(
+    "--stop-start-server",
+    is_flag=True,
+    default=False,
+    help="Stop a running server before capturing the backup and restart it afterward.",
+)
 @pass_async_context
-async def create_backup(ctx, server_name, encrypted, unencrypted, mode, components):
+async def create_backup(
+    ctx, server_name, encrypted, unencrypted, mode, components, stop_start_server
+):
     """Create one archive containing the server's supported data and settings."""
     try:
         client = get_client(ctx)
@@ -128,6 +136,8 @@ async def create_backup(ctx, server_name, encrypted, unencrypted, mode, componen
             overrides["mode"] = mode or "selected"
         if components:
             overrides["components"] = list(components)
+        if stop_start_server:
+            overrides["stop_start_server"] = True
         accepted = await client.backups.async_create(server_name, policy, **overrides)
         await monitor_task(
             client, accepted["task_id"], "Server backup created", "Backup failed"

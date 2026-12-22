@@ -7,7 +7,7 @@ from bsm_api_client.models import CommandPayload, InstallServerPayload
 from bsm_cli.allowlist import interactive_allowlist_workflow
 from bsm_cli.completion import complete_server
 from bsm_cli.decorators import monitor_task, pass_async_context
-from bsm_cli.output import fail, get_client
+from bsm_cli.output import emit, fail, get_client
 from bsm_cli.permissions import interactive_permissions_workflow
 from bsm_cli.presentation import screen_header
 from bsm_cli.properties import interactive_properties_workflow
@@ -253,24 +253,54 @@ async def install(ctx):  # noqa: C901
         server_zip_path = None
         if target_version.upper() == "CUSTOM":
             response = await client.application.async_get_custom_zips()
-            available_files = response.custom_zips
+            items = response.items or []
+            available_files = response.custom_zips or []
 
-            if not available_files:
-                click.secho(
-                    "No custom server ZIP files found in the content/custom directory.",
-                    fg="red",
-                )
-                return
+            upload_choice = "Upload a new custom ZIP..."
+            file_map: dict[str, str] = {}
+            choices: list[str] = []
+            if items:
+                for item in sorted(items, key=lambda entry: entry.filename):
+                    version_label = item.detected_version or "unknown"
+                    size_mb = item.size_bytes / (1024 * 1024)
+                    label = f"{item.filename} (v{version_label}, {size_mb:.1f} MiB)"
+                    file_map[label] = item.filename
+                    choices.append(label)
+            else:
+                for entry in sorted(available_files):
+                    basename = os.path.basename(entry)
+                    file_map[basename] = entry
+                    choices.append(basename)
 
-            file_map = {os.path.basename(f): f for f in available_files}
-            choices = sorted(list(file_map.keys())) + ["Cancel"]
+            choices.extend([upload_choice, "Cancel"])
             selection = await questionary.select(
                 "Select a custom server ZIP to install:", choices=choices
             ).ask_async()
 
             if not selection or selection == "Cancel":
                 raise click.Abort()
-            server_zip_path = file_map[selection]
+            if selection == upload_choice:
+                zip_file = await questionary.path(
+                    "Enter the path to the custom Bedrock server ZIP:"
+                ).ask_async()
+                if not zip_file:
+                    raise click.Abort()
+                overwrite_zip = await questionary.confirm(
+                    "Overwrite if a custom ZIP with the same filename already exists?",
+                    default=False,
+                ).ask_async()
+                if overwrite_zip is None:
+                    raise click.Abort()
+                uploaded = await client.application.async_upload_custom_zip(
+                    zip_file, overwrite=overwrite_zip
+                )
+                click.secho(
+                    f"Uploaded '{uploaded.filename}' (detected version: {uploaded.detected_version}).",
+                    fg="green",
+                )
+                server_zip_path = uploaded.filename
+            else:
+                server_zip_path = file_map[selection]
 
         overwrite = await questionary.confirm(
             "Overwrite existing server if it exists?", default=False
@@ -430,3 +460,60 @@ async def send_command(ctx, server_name: str, command_parts: str):
             click.secho(f"Failed to send command: {response.message}", fg="red")
     except Exception as e:
         fail(e)
+
+
+@server.group("custom-zips")
+def custom_zips():
+    """Manage custom Bedrock server install ZIP archives."""
+
+
+@custom_zips.command("list")
+@pass_async_context
+async def list_custom_zips(ctx):
+    """List available custom Bedrock server install ZIPs."""
+    try:
+        response = await get_client(ctx).application.async_get_custom_zips()
+        return emit(ctx, response)
+    except Exception as error:
+        fail(error)
+
+
+@custom_zips.command("upload")
+@click.argument("file_path", type=click.Path(exists=True, dir_okay=False))
+@click.option(
+    "--overwrite",
+    is_flag=True,
+    default=False,
+    help="Overwrite an existing custom ZIP with the same filename.",
+)
+@pass_async_context
+async def upload_custom_zip(ctx, file_path: str, overwrite: bool):
+    """Upload a custom Bedrock server install ZIP archive."""
+    try:
+        response = await get_client(ctx).application.async_upload_custom_zip(
+            file_path, overwrite=overwrite
+        )
+        return emit(ctx, response)
+    except Exception as error:
+        fail(error)
+
+
+@custom_zips.command("delete")
+@click.argument("filename")
+@click.option("-y", "--yes", is_flag=True, help="Bypass the confirmation prompt.")
+@pass_async_context
+async def delete_custom_zip(ctx, filename: str, yes: bool):
+    """Delete a custom Bedrock server install ZIP archive."""
+    try:
+        if (
+            not yes
+            and not await questionary.confirm(
+                f"Permanently delete custom install ZIP '{filename}'?",
+                default=False,
+            ).ask_async()
+        ):
+            raise click.Abort()
+        response = await get_client(ctx).application.async_delete_custom_zip(filename)
+        return emit(ctx, response)
+    except Exception as error:
+        fail(error)

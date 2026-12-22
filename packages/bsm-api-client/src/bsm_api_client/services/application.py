@@ -1,8 +1,11 @@
 import logging
+from pathlib import Path
 from typing import cast
 
 from ..models import (
+    BaseApiResponse,
     CustomZipsResponse,
+    CustomZipUploadResponse,
     GetAllGlobalSettingsResponse,
     GetApplicationHealthResponse,
     GetApplicationMetricsResponse,
@@ -55,6 +58,53 @@ class ApplicationService(Service):
             "list_downloads", authenticated=True, typed=True
         )
         return cast(CustomZipsResponse, parse_response(CustomZipsResponse, response))
+
+    async def async_upload_custom_zip(
+        self, file_path: str | Path, *, overwrite: bool = False
+    ) -> CustomZipUploadResponse:
+        """Upload a custom Bedrock server install ZIP archive.
+
+        :param file_path: Local path to the `.zip` archive to upload.
+        :param overwrite: Whether to replace an existing custom ZIP with the same name.
+        :returns: `CustomZipUploadResponse`.
+        """
+        from ..exceptions import NotFoundError
+
+        dynamic = self._owner
+        await dynamic.async_discover_api()
+        if "upload_custom_zip" not in dynamic.operations:
+            raise NotFoundError(
+                "This server does not advertise an upload_custom_zip operation in OpenAPI."
+            )
+        path = Path(file_path)
+        _LOGGER.info(
+            "Uploading custom install ZIP '%s' (overwrite=%s).", path.name, overwrite
+        )
+        with path.open("rb") as handle:
+            response = await dynamic.async_call_operation(
+                "upload_custom_zip",
+                query={"overwrite": overwrite},
+                files={"file": (path.name, handle, "application/zip")},
+            )
+        return cast(
+            CustomZipUploadResponse,
+            parse_response(CustomZipUploadResponse, response),
+        )
+
+    async def async_delete_custom_zip(self, filename: str) -> BaseApiResponse:
+        """Delete a custom Bedrock server install ZIP archive.
+
+        :param filename: Filename of the custom ZIP in the downloads/custom directory.
+        :returns: `BaseApiResponse`.
+        """
+        _LOGGER.info("Deleting custom install ZIP '%s'.", filename)
+        response = await self.async_call_generated(
+            "delete_custom_zip",
+            parameters={"filename": filename},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(BaseApiResponse, parse_response(BaseApiResponse, response))
 
     async def async_get_themes(self) -> ThemeListResponse:
         """Retrieves a list of available themes.
