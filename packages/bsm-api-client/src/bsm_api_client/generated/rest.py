@@ -94,7 +94,6 @@ from .models.passkey_login_options_request import PasskeyLoginOptionsRequest
 from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
 from .models.passkey_options_response import PasskeyOptionsResponse
 from .models.permissions_set_payload import PermissionsSetPayload
-from .models.permissions_update_response import PermissionsUpdateResponse
 from .models.plugin_pages_response import PluginPagesResponse
 from .models.plugin_settings_payload import PluginSettingsPayload
 from .models.plugin_status_set_payload import PluginStatusSetPayload
@@ -125,6 +124,7 @@ from .models.send_command_response import SendCommandResponse
 from .models.server_setting_item_payload import ServerSettingItemPayload
 from .models.server_summary import ServerSummary
 from .models.set_global_setting_response import SetGlobalSettingResponse
+from .models.set_permissions_response import SetPermissionsResponse
 from .models.set_plugin_setting_response import SetPluginSettingResponse
 from .models.set_plugin_status_response import SetPluginStatusResponse
 from .models.set_properties_response import SetPropertiesResponse
@@ -1311,13 +1311,13 @@ class RestClient:
         """Generated set_account_server_access operation."""
         return cast(Response[AccountServerAccessInfo | ErrorEnvelope], await self._owner.async_call_generated('set_account_server_access', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
 
-    async def set_permissions(self, server_name: str, *, body: PermissionsSetPayload) -> ErrorEnvelope | PermissionsUpdateResponse | None:
+    async def set_permissions(self, server_name: str, *, body: PermissionsSetPayload) -> ErrorEnvelope | SetPermissionsResponse | None:
         """Generated set_permissions operation."""
-        return cast(ErrorEnvelope | PermissionsUpdateResponse | None, await self._owner.async_call_generated('set_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | SetPermissionsResponse | None, await self._owner.async_call_generated('set_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
 
-    async def set_permissions_detailed(self, server_name: str, *, body: PermissionsSetPayload) -> Response[ErrorEnvelope | PermissionsUpdateResponse]:
+    async def set_permissions_detailed(self, server_name: str, *, body: PermissionsSetPayload) -> Response[ErrorEnvelope | SetPermissionsResponse]:
         """Generated set_permissions operation."""
-        return cast(Response[ErrorEnvelope | PermissionsUpdateResponse], await self._owner.async_call_generated('set_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | SetPermissionsResponse], await self._owner.async_call_generated('set_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def set_plugin_status(self, plugin_name: str, *, body: PluginStatusSetPayload) -> ErrorEnvelope | SetPluginStatusResponse | None:
         """Generated set_plugin_status operation."""

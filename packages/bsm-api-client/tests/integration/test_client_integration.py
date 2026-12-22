@@ -4,8 +4,10 @@ from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.exceptions import APIError
 from bsm_api_client.models import (
     AllowlistAddPayload,
+    AllowlistPlayerPayload,
     AllowlistRemovePayload,
     PermissionsSetPayload,
+    PlayerPermissionPayload,
     PropertiesPayload,
 )
 
@@ -83,7 +85,9 @@ async def test_server_operations(server, bedrock_server):
         if allowlist_response.players:
             assert allowlist_response.players == []
 
-        add_payload = AllowlistAddPayload(players=["TestPlayer"])
+        add_payload = AllowlistAddPayload(
+            players=[AllowlistPlayerPayload(name="TestPlayer")]
+        )
         add_result = await client.servers.async_add_server_allowlist(
             server_name, add_payload
         )
@@ -116,22 +120,20 @@ async def test_server_operations(server, bedrock_server):
         if permissions_response.permissions:
             initial_permissions = permissions_response.permissions
 
-        # we need to cast dictionaries to models to sum them properly
-        from bsm_api_client.models import PlayerPermissionPayload  # noqa: F811
-
         permission = PlayerPermissionPayload(
-            name="TestPlayer", xuid="123456789", permission_level="operator"
+            name="TestPlayer", xuid="123456789", permission="operator"
         )
         initial_models = [
-            PlayerPermissionPayload(**p.model_dump()) for p in initial_permissions
+            PlayerPermissionPayload(
+                name=p["name"], xuid=p["xuid"], permission=p["permission_level"]
+            )
+            for p in initial_permissions
         ]
 
         # Permissions are upserted by XUID; an earlier test may already have it.
         expected_permissions = {p.xuid: p for p in initial_models}
         expected_permissions[permission.xuid] = permission
-        set_payload = PermissionsSetPayload(
-            permissions=list(expected_permissions.values())
-        )
+        set_payload = PermissionsSetPayload(players=list(expected_permissions.values()))
         set_result = await client.servers.async_set_server_permissions(
             server_name, set_payload
         )

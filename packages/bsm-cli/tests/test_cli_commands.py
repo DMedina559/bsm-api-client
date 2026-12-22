@@ -282,8 +282,33 @@ CASES = [
     ("player", "add", "-p", "Test Player:123"),
     ("allowlist", "list", "-s", "test"),
     ("allowlist", "add", "-s", "test", "-p", "Test Player", "--ignore-limit"),
+    (
+        "allowlist",
+        "add",
+        "-s",
+        "test",
+        "-p",
+        "Test Player",
+        "-p",
+        "Second Player",
+        "--ignore-limit",
+    ),
     ("allowlist", "remove", "-s", "test", "-p", "Test Player"),
+    ("allowlist", "remove", "-s", "test", "-p", "Test Player", "-p", "Second Player"),
     ("bans", "list", "-s", "test"),
+    (
+        "bans",
+        "add",
+        "-s",
+        "test",
+        "-p",
+        "BadPlayer:111",
+        "-p",
+        "OtherPlayer:222",
+        "-r",
+        "griefing",
+    ),
+    ("bans", "remove", "-s", "test", "-x", "111", "-x", "222"),
     ("permissions", "list", "-s", "test"),
     ("permissions", "set", "-s", "test", "-p", "Test Player", "-l", "operator"),
     ("properties", "get", "-s", "test"),
@@ -482,23 +507,24 @@ def test_curated_api_failures(monkeypatch, tmp_path, args, machine):
 
 
 @pytest.mark.parametrize(
-    "args,text,select,confirm",
+    "args,text,select,checkbox,confirm",
     [
-        (("bans", "add", "-s", "test"), ["New Player", "456", "", ""], [], []),
-        (("bans", "remove", "-s", "test"), [], ["123"], [True]),
-        (("allowlist", "add", "-s", "test"), ["New Player", ""], [], [True]),
+        (("bans", "add", "-s", "test"), ["New Player", "456", "", ""], [], [], []),
+        (("bans", "remove", "-s", "test"), [], [], [["123"]], [True]),
+        (("allowlist", "add", "-s", "test"), ["New Player", ""], [], [], [True]),
         (
             ("permissions", "set", "-s", "test"),
             [],
             ["Test Player (XUID: 123)", "operator"],
+            [],
             [False],
         ),
-        (("addon", "manage", "-s", "test"), [], ["Back"], []),
-        (("server", "settings", "-s", "test"), [], ["cancel"], []),
+        (("addon", "manage", "-s", "test"), [], ["Back"], [], []),
+        (("server", "settings", "-s", "test"), [], ["cancel"], [], []),
     ],
 )
 def test_interactive_workflows(
-    command_client, monkeypatch, args, text, select, confirm
+    command_client, monkeypatch, args, text, select, checkbox, confirm
 ):
     from bsm_cli import menu_registry
 
@@ -509,7 +535,12 @@ def test_interactive_workflows(
         async def ask_async(self):
             return self.value
 
-    for method, values in (("text", text), ("select", select), ("confirm", confirm)):
+    for method, values in (
+        ("text", text),
+        ("select", select),
+        ("checkbox", checkbox),
+        ("confirm", confirm),
+    ):
         answers = iter(values)
         monkeypatch.setattr(
             menu_registry.questionary,

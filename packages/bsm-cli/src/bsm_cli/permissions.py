@@ -5,6 +5,7 @@ import questionary
 
 from bsm_api_client.exceptions import NotFoundError
 from bsm_api_client.models import PermissionsSetPayload, PlayerPermissionPayload
+from bsm_cli.allowlist import _print_batch_summary
 from bsm_cli.completion import complete_server
 from bsm_cli.output import fail, get_client
 
@@ -27,8 +28,9 @@ def permissions():
 @click.option(
     "-p",
     "--player",
-    "player_name",
-    help="The gamertag of the player. Skips interactive mode.",
+    "player_names",
+    multiple=True,
+    help="The gamertag of the player. Use multiple times for batch updates. Skips interactive mode.",
 )
 @click.option(
     "-l",
@@ -40,14 +42,14 @@ def permissions():
 async def set_perm(
     ctx,
     server_name: str,
-    player_name: str,
-    level: Literal["visitor", "member", "operator"],
+    player_names: tuple[str, ...],
+    level: Literal["visitor", "member", "operator"] | None,
 ):
-    """Sets a permission level for a player on a specific server."""
+    """Sets permission levels for one or more players on a specific server."""
     client = get_client(ctx)
 
     try:
-        if not player_name or not level:
+        if not player_names or not level:
             click.secho(
                 f"Player or level not specified; starting interactive editor for '{server_name}'...",
                 fg="yellow",
@@ -55,43 +57,41 @@ async def set_perm(
             await interactive_permissions_workflow(client, server_name)
             return
 
-        click.echo(f"Finding player '{player_name}' in global database...")
+        click.echo("Looking up player(s) in global database...")
         all_players_resp = await client.players.async_get_players()
-        player_data = next(
-            (
-                p
-                for p in all_players_resp.players or []
-                if p.get("name", "").lower() == player_name.lower()
-            ),
-            None,
-        )
+        known_by_name = {
+            p.get("name", "").lower(): p
+            for p in (all_players_resp.players or [])
+            if p.get("name") and p.get("xuid")
+        }
 
-        if not player_data or not player_data.get("xuid"):
-            raise NotFoundError(
-                f"Player '{player_name}' not found in the global player database."
+        entries: list[PlayerPermissionPayload] = []
+        for player_name in player_names:
+            player_data = known_by_name.get(player_name.lower())
+            if not player_data or not player_data.get("xuid"):
+                raise NotFoundError(
+                    f"Player '{player_name}' not found in the global player database."
+                )
+            entries.append(
+                PlayerPermissionPayload(
+                    name=player_data["name"],
+                    xuid=player_data["xuid"],
+                    permission=level.lower(),  # type: ignore[arg-type]
+                )
             )
 
-        xuid = player_data["xuid"]
         click.echo(
-            f"Setting permission for {player_name} (XUID: {xuid}) to '{level}'..."
+            f"Setting permission to '{level.lower()}' for {len(entries)} player(s) on '{server_name}'..."
         )
-
-        payload = PermissionsSetPayload(
-            permissions=[
-                PlayerPermissionPayload(
-                    name=player_name, xuid=xuid, permission_level=level
-                )
-            ]
-        )
+        payload = PermissionsSetPayload(players=entries)
         response = await client.servers.async_set_server_permissions(
             server_name, payload
         )
-
-        if response.status == "success":
-            click.secho("Permission updated successfully.", fg="green")
-        else:
-            click.secho(f"Failed to set permission: {response.message}", fg="red")
-
+        _print_batch_summary(
+            response,
+            applied_label="Updated XUIDs",
+            skipped_label="Skipped (unchanged)",
+        )
     except Exception as e:
         fail(e)
 
@@ -113,8 +113,8 @@ async def list_perms(ctx, server_name: str):
     response = await client.servers.async_get_server_permissions_data(server_name)
 
     if response.status == "success":
-        permissions = response.permissions
-        if not permissions:
+        permissions_list = response.permissions
+        if not permissions_list:
             click.secho(
                 f"The permissions file for server '{server_name}' is empty.",
                 fg="yellow",
@@ -122,7 +122,7 @@ async def list_perms(ctx, server_name: str):
             return
 
         click.secho(f"\nPermissions for '{server_name}':", bold=True)
-        for p in permissions:
+        for p in permissions_list:
             level = p.get("permission_level", "unknown").lower()
             level_color = {"operator": "red", "member": "green", "visitor": "blue"}.get(
                 level, "white"
@@ -137,7 +137,7 @@ async def list_perms(ctx, server_name: str):
 
 
 async def interactive_permissions_workflow(client, server_name: str):
-    """Guides the user through an interactive workflow to set a player's permission level."""
+    """Guides the user through an interactive workflow to set player permission levels."""
     click.secho("\n--- Interactive Permission Configuration ---", bold=True)
 
     while True:
@@ -174,25 +174,22 @@ async def interactive_permissions_workflow(client, server_name: str):
             continue
 
         payload = PermissionsSetPayload(
-            permissions=[
+            players=[
                 PlayerPermissionPayload(
                     name=selected_player["name"],
                     xuid=selected_player["xuid"],
-                    permission_level=permission,
+                    permission=permission,
                 )
             ]
         )
         perm_response = await client.servers.async_set_server_permissions(
             server_name, payload
         )
-
-        if perm_response.status == "success":
-            click.secho(
-                f"Permission for {selected_player['name']} set to '{permission}'.",
-                fg="green",
-            )
-        else:
-            click.secho(f"Failed to set permission: {perm_response.message}", fg="red")
+        _print_batch_summary(
+            perm_response,
+            applied_label="Updated XUIDs",
+            skipped_label="Skipped (unchanged)",
+        )
 
         if (
             await questionary.confirm(

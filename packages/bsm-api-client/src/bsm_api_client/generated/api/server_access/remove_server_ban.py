@@ -137,10 +137,10 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | RemoveServerBanResponse]:
     """Delete Remove Server Ban
     
-     Remove a player from the server ban list.
+     Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for removing server bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -169,10 +169,10 @@ def sync(
 ) -> ErrorEnvelope | RemoveServerBanResponse | None:
     """Delete Remove Server Ban
     
-     Remove a player from the server ban list.
+     Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for removing server bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -196,10 +196,10 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | RemoveServerBanResponse]:
     """Delete Remove Server Ban
     
-     Remove a player from the server ban list.
+     Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for removing server bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -228,10 +228,10 @@ async def asyncio(
 ) -> ErrorEnvelope | RemoveServerBanResponse | None:
     """Delete Remove Server Ban
     
-     Remove a player from the server ban list.
+     Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for removing server bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

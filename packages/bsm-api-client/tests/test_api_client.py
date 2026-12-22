@@ -6,6 +6,12 @@ import pytest_asyncio
 
 from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.models import (
+    AllowlistAddPayload,
+    AllowlistPlayerPayload,
+    AllowlistRemovePayload,
+    BanAddRequest,
+    BanPlayerPayload,
+    BanRemoveRequest,
     PermissionsSetPayload,
     PlayerPermissionPayload,
     PropertiesPayload,
@@ -83,18 +89,18 @@ async def test_set_server_permissions(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        permissions = [
-            PlayerPermissionPayload(
-                name="Player1", xuid="123", permission_level="member"
-            ),
-            PlayerPermissionPayload(
-                name="Player2", xuid="456", permission_level="operator"
-            ),
+        players = [
+            PlayerPermissionPayload(name="Player1", xuid="123", permission="member"),
+            PlayerPermissionPayload(name="Player2", xuid="456", permission="operator"),
         ]
-        payload = PermissionsSetPayload(permissions=permissions)
+        payload = PermissionsSetPayload(players=players)
         mock_request.return_value = {
+            "server_name": "test-server",
             "status": "success",
             "message": "Permissions updated.",
+            "applied": ["123", "456"],
+            "skipped": [],
+            "failed": {},
         }
         result = await client.servers.async_set_server_permissions(
             "test-server", payload
@@ -107,6 +113,78 @@ async def test_set_server_permissions(client):
             typed=True,
         )
         assert result.status == "success"
+        assert result.applied == ["123", "456"]
+
+
+@pytest.mark.asyncio
+async def test_batch_allowlist_and_bans(client):
+    """Test batch allowlist and ban client methods."""
+    with patch.object(
+        client, "async_call_generated", new_callable=AsyncMock
+    ) as mock_request:
+        allowlist_add = AllowlistAddPayload(
+            players=[
+                AllowlistPlayerPayload(name="Steve", ignoresPlayerLimit=True),
+                AllowlistPlayerPayload(name="Alex"),
+            ]
+        )
+        mock_request.return_value = {
+            "server_name": "test-server",
+            "status": "partial",
+            "message": "Updated allowlist.",
+            "applied": ["Steve"],
+            "skipped": ["Alex"],
+            "failed": {},
+        }
+        add_res = await client.servers.async_add_server_allowlist(
+            "test-server", allowlist_add
+        )
+        assert add_res.status == "partial"
+        assert add_res.applied == ["Steve"]
+        assert add_res.skipped == ["Alex"]
+
+        allowlist_rm = AllowlistRemovePayload(players=["Steve", "Alex"])
+        mock_request.return_value = {
+            "server_name": "test-server",
+            "status": "success",
+            "message": "Removed players.",
+            "applied": ["Steve", "Alex"],
+            "skipped": [],
+            "failed": {},
+        }
+        rm_res = await client.servers.async_remove_server_allowlist_players(
+            "test-server", allowlist_rm
+        )
+        assert rm_res.applied == ["Steve", "Alex"]
+
+        ban_add = BanAddRequest(
+            players=[
+                BanPlayerPayload(name="Griefer1", xuid="111", reason="griefing"),
+                BanPlayerPayload(name="Griefer2", xuid="222", reason="griefing"),
+            ]
+        )
+        mock_request.return_value = {
+            "server_name": "test-server",
+            "status": "success",
+            "message": "Banned players.",
+            "applied": ["111", "222"],
+            "skipped": [],
+            "failed": {},
+        }
+        ban_res = await client.servers.async_add_server_ban("test-server", ban_add)
+        assert ban_res.applied == ["111", "222"]
+
+        ban_rm = BanRemoveRequest(players=["111", "222"])
+        mock_request.return_value = {
+            "server_name": "test-server",
+            "status": "success",
+            "message": "Unbanned players.",
+            "applied": ["111", "222"],
+            "skipped": [],
+            "failed": {},
+        }
+        unban_res = await client.servers.async_remove_server_ban("test-server", ban_rm)
+        assert unban_res.applied == ["111", "222"]
 
 
 @pytest.mark.asyncio
