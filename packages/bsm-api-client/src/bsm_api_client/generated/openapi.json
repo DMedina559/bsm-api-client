@@ -287,6 +287,20 @@
       "AddServerBanResponse": {
         "additionalProperties": false,
         "properties": {
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
+          },
           "message": {
             "title": "Message",
             "type": "string"
@@ -300,20 +314,28 @@
             "title": "Server Name",
             "type": "string"
           },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
           "status": {
             "default": "success",
             "enum": [
               "success",
+              "partial",
               "skipped",
-              "partial"
+              "failed"
             ],
             "title": "Status",
             "type": "string"
           }
         },
         "required": [
-          "message",
-          "server_name"
+          "server_name",
+          "message"
         ],
         "title": "AddServerBanResponse",
         "type": "object"
@@ -321,31 +343,55 @@
       "AddToAllowlistResponse": {
         "additionalProperties": false,
         "properties": {
-          "added_count": {
-            "minimum": 0.0,
-            "title": "Added Count",
-            "type": "integer"
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
           },
           "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "title": "Message",
+            "type": "string"
+          },
+          "server_name": {
+            "examples": [
+              "example"
             ],
-            "title": "Message"
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Server Name",
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
           },
           "status": {
-            "const": "success",
             "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
             "title": "Status",
             "type": "string"
           }
         },
         "required": [
-          "added_count"
+          "server_name",
+          "message"
         ],
         "title": "AddToAllowlistResponse",
         "type": "object"
@@ -449,17 +495,12 @@
         "additionalProperties": false,
         "description": "Request model for adding players to the allowlist.",
         "properties": {
-          "ignoresPlayerLimit": {
-            "default": false,
-            "description": "Set 'ignoresPlayerLimit' for these players.",
-            "title": "Ignoresplayerlimit",
-            "type": "boolean"
-          },
           "players": {
-            "description": "List of player gamertags to add.",
+            "description": "List of players to add to the allowlist.",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AllowlistPlayerPayload"
             },
+            "minItems": 1,
             "title": "Players",
             "type": "array"
           }
@@ -502,29 +543,39 @@
         "title": "AllowlistPlayer",
         "type": "object"
       },
-      "AllowlistRemovalDetails": {
+      "AllowlistPlayerPayload": {
         "additionalProperties": false,
+        "description": "Single player entry for allowlist batch addition.",
         "properties": {
-          "not_found": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Not Found",
-            "type": "array"
+          "ignoresPlayerLimit": {
+            "default": false,
+            "title": "Ignoresplayerlimit",
+            "type": "boolean"
           },
-          "removed": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Removed",
-            "type": "array"
+          "name": {
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "title": "Name",
+            "type": "string"
+          },
+          "xuid": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": ".*\\S.*",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xuid"
           }
         },
         "required": [
-          "removed",
-          "not_found"
+          "name"
         ],
-        "title": "AllowlistRemovalDetails",
+        "title": "AllowlistPlayerPayload",
         "type": "object"
       },
       "AllowlistRemovePayload": {
@@ -534,8 +585,11 @@
           "players": {
             "description": "List of player gamertags to remove.",
             "items": {
+              "minLength": 1,
+              "pattern": ".*\\S.*",
               "type": "string"
             },
+            "minItems": 1,
             "title": "Players",
             "type": "array"
           }
@@ -1385,34 +1439,20 @@
       },
       "BanAddRequest": {
         "additionalProperties": false,
+        "description": "Request model for adding or updating server bans.",
         "properties": {
-          "player_name": {
-            "minLength": 1,
-            "pattern": ".*\\S.*",
-            "title": "Player Name",
-            "type": "string"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "xuid": {
-            "minLength": 1,
-            "pattern": ".*\\S.*",
-            "title": "Xuid",
-            "type": "string"
+          "players": {
+            "description": "List of players to ban.",
+            "items": {
+              "$ref": "#/components/schemas/BanPlayerPayload"
+            },
+            "minItems": 1,
+            "title": "Players",
+            "type": "array"
           }
         },
         "required": [
-          "player_name",
-          "xuid"
+          "players"
         ],
         "title": "BanAddRequest",
         "type": "object"
@@ -1483,9 +1523,27 @@
         "title": "BanInfo",
         "type": "object"
       },
-      "BanRemoveRequest": {
+      "BanPlayerPayload": {
         "additionalProperties": false,
+        "description": "Single player entry for server ban batch addition.",
         "properties": {
+          "name": {
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
           "xuid": {
             "minLength": 1,
             "pattern": ".*\\S.*",
@@ -1494,7 +1552,30 @@
           }
         },
         "required": [
-          "xuid"
+          "xuid",
+          "name"
+        ],
+        "title": "BanPlayerPayload",
+        "type": "object"
+      },
+      "BanRemoveRequest": {
+        "additionalProperties": false,
+        "description": "Request model for removing server bans by XUID.",
+        "properties": {
+          "players": {
+            "description": "List of player XUIDs to unban.",
+            "items": {
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Players",
+            "type": "array"
+          }
+        },
+        "required": [
+          "players"
         ],
         "title": "BanRemoveRequest",
         "type": "object"
@@ -1990,38 +2071,6 @@
           "credential"
         ],
         "title": "CompletePasskeyRegistration",
-        "type": "object"
-      },
-      "CompletedItem": {
-        "additionalProperties": false,
-        "properties": {
-          "error": {
-            "title": "Error",
-            "type": "null"
-          },
-          "outcome": {
-            "const": "completed",
-            "default": "completed",
-            "title": "Outcome",
-            "type": "string"
-          },
-          "path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Path"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "null"
-          }
-        },
-        "title": "CompletedItem",
         "type": "object"
       },
       "ContentUploadResponse": {
@@ -4078,40 +4127,6 @@
           "qr_svg"
         ],
         "title": "FactorEnrollment",
-        "type": "object"
-      },
-      "FailedItem": {
-        "additionalProperties": false,
-        "properties": {
-          "error": {
-            "$ref": "#/components/schemas/FailureInfo"
-          },
-          "outcome": {
-            "const": "failed",
-            "default": "failed",
-            "title": "Outcome",
-            "type": "string"
-          },
-          "path": {
-            "title": "Path",
-            "type": "null"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "required": [
-          "error"
-        ],
-        "title": "FailedItem",
         "type": "object"
       },
       "FailureInfo": {
@@ -6705,95 +6720,20 @@
         "additionalProperties": false,
         "description": "Request model for setting multiple player permissions.",
         "properties": {
-          "permissions": {
+          "players": {
             "description": "List of player permission entries.",
             "items": {
               "$ref": "#/components/schemas/PlayerPermissionPayload"
             },
-            "title": "Permissions",
+            "minItems": 1,
+            "title": "Players",
             "type": "array"
           }
         },
         "required": [
-          "permissions"
+          "players"
         ],
         "title": "PermissionsSetPayload",
-        "type": "object"
-      },
-      "PermissionsUpdateResponse": {
-        "additionalProperties": false,
-        "description": "Response model for permissions update.",
-        "properties": {
-          "errors": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Errors"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "outcomes": {
-            "additionalProperties": {
-              "discriminator": {
-                "mapping": {
-                  "completed": "#/components/schemas/CompletedItem",
-                  "failed": "#/components/schemas/FailedItem",
-                  "skipped": "#/components/schemas/SkippedItem"
-                },
-                "propertyName": "outcome"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/CompletedItem"
-                },
-                {
-                  "$ref": "#/components/schemas/SkippedItem"
-                },
-                {
-                  "$ref": "#/components/schemas/FailedItem"
-                }
-              ]
-            },
-            "title": "Outcomes",
-            "type": "object"
-          },
-          "status": {
-            "enum": [
-              "success",
-              "skipped",
-              "partial"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "updated": {
-            "default": 0,
-            "minimum": 0.0,
-            "title": "Updated",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "title": "PermissionsUpdateResponse",
         "type": "object"
       },
       "PersistenceDiagnostics": {
@@ -6945,30 +6885,40 @@
       },
       "PlayerPermissionPayload": {
         "additionalProperties": false,
-        "description": "Represent a single player's permission data sent from the client.",
+        "description": "Represent a single player's permission entry sent from the client.",
         "properties": {
           "name": {
-            "title": "Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": ".*\\S.*",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           },
-          "permission_level": {
+          "permission": {
             "enum": [
               "visitor",
               "member",
               "operator"
             ],
-            "title": "Permission Level",
+            "title": "Permission",
             "type": "string"
           },
           "xuid": {
+            "minLength": 1,
+            "pattern": ".*\\S.*",
             "title": "Xuid",
             "type": "string"
           }
         },
         "required": [
           "xuid",
-          "name",
-          "permission_level"
+          "permission"
         ],
         "title": "PlayerPermissionPayload",
         "type": "object"
@@ -8531,36 +8481,20 @@
       "RemoveFromAllowlistResponse": {
         "additionalProperties": false,
         "properties": {
-          "details": {
-            "$ref": "#/components/schemas/AllowlistRemovalDetails"
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
           },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
           },
-          "status": {
-            "const": "success",
-            "default": "success",
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "details"
-        ],
-        "title": "RemoveFromAllowlistResponse",
-        "type": "object"
-      },
-      "RemoveServerBanResponse": {
-        "additionalProperties": false,
-        "properties": {
           "message": {
             "title": "Message",
             "type": "string"
@@ -8574,20 +8508,84 @@
             "title": "Server Name",
             "type": "string"
           },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
           "status": {
             "default": "success",
             "enum": [
               "success",
+              "partial",
               "skipped",
-              "partial"
+              "failed"
             ],
             "title": "Status",
             "type": "string"
           }
         },
         "required": [
-          "message",
-          "server_name"
+          "server_name",
+          "message"
+        ],
+        "title": "RemoveFromAllowlistResponse",
+        "type": "object"
+      },
+      "RemoveServerBanResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "server_name": {
+            "examples": [
+              "example"
+            ],
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Server Name",
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_name",
+          "message"
         ],
         "title": "RemoveServerBanResponse",
         "type": "object"
@@ -9723,6 +9721,62 @@
         "title": "SetGlobalSettingResponse",
         "type": "object"
       },
+      "SetPermissionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "server_name": {
+            "examples": [
+              "example"
+            ],
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Server Name",
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_name",
+          "message"
+        ],
+        "title": "SetPermissionsResponse",
+        "type": "object"
+      },
       "SetPluginSettingResponse": {
         "additionalProperties": false,
         "properties": {
@@ -9958,34 +10012,6 @@
           "shutdown_requested"
         ],
         "title": "ShutdownResponse",
-        "type": "object"
-      },
-      "SkippedItem": {
-        "additionalProperties": false,
-        "properties": {
-          "error": {
-            "title": "Error",
-            "type": "null"
-          },
-          "outcome": {
-            "const": "skipped",
-            "default": "skipped",
-            "title": "Outcome",
-            "type": "string"
-          },
-          "path": {
-            "title": "Path",
-            "type": "null"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "SkippedItem",
         "type": "object"
       },
       "SnapshotCopyPayload": {
@@ -30697,7 +30723,7 @@
     },
     "/api/server/{server_name}/bans/add": {
       "post": {
-        "description": "Add a player to the server ban list.",
+        "description": "Add or update players on the server ban list.",
         "operationId": "add_server_ban",
         "parameters": [
           {
@@ -31009,7 +31035,7 @@
     },
     "/api/server/{server_name}/bans/remove": {
       "delete": {
-        "description": "Remove a player from the server ban list.",
+        "description": "Remove players from the server ban list.",
         "operationId": "remove_server_ban",
         "parameters": [
           {
@@ -31474,7 +31500,7 @@
       }
     },
     "/api/server/{server_name}/permissions/set": {
-      "post": {
+      "put": {
         "operationId": "set_permissions",
         "parameters": [
           {
@@ -31503,7 +31529,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionsUpdateResponse"
+                  "$ref": "#/components/schemas/SetPermissionsResponse"
                 }
               }
             },
@@ -31613,7 +31639,7 @@
             "IntegrationToken": []
           }
         ],
-        "summary": "Post Permissions Set",
+        "summary": "Put Permissions Set",
         "tags": [
           "Server Access"
         ],

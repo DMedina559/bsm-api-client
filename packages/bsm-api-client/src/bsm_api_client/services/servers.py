@@ -22,7 +22,6 @@ from ..models import (
     InstallServerPayload,
     InstallServerResponse,
     PermissionsSetPayload,
-    PermissionsUpdateResponse,
     PropertiesPayload,
     RemoveFromAllowlistResponse,
     RemoveServerBanResponse,
@@ -30,6 +29,7 @@ from ..models import (
     SendCommandResponse,
     ServerSettingItemPayload,
     ServerSummary,
+    SetPermissionsResponse,
     SetPropertiesResponse,
     SetServerSettingResponse,
     StartServerResponse,
@@ -452,10 +452,9 @@ class ServersService(Service):
             response = await client.servers.async_add_server_allowlist("MyServer", payload)
         """
         _LOGGER.info(
-            "Adding players %s to allowlist for server '%s' (ignores limit: %s)",
-            payload.players,
+            "Adding %d player(s) to allowlist for server '%s'",
+            len(payload.players),
             server_name,
-            payload.ignoresPlayerLimit,
         )
         response = await self.async_call_generated(
             "add_allowlist_players",
@@ -503,21 +502,23 @@ class ServersService(Service):
 
     async def async_set_server_permissions(
         self, server_name: str, payload: PermissionsSetPayload
-    ) -> PermissionsUpdateResponse:
+    ) -> SetPermissionsResponse:
         """Updates permission levels for players on the server.
 
         :param server_name: The name of the server.
 
         :param payload: A `PermissionsSetPayload` object with the permissions to set.
 
-        :returns: `PermissionsUpdateResponse`.
+        :returns: `SetPermissionsResponse`.
 
         .. code-block:: python
 
             response = await client.servers.async_set_server_permissions("MyServer", payload)
         """
         _LOGGER.info(
-            "Setting permissions for server '%s': %s", server_name, payload.permissions
+            "Setting permissions for %d player(s) on server '%s'",
+            len(payload.players),
+            server_name,
         )
         response = await self.async_call_generated(
             "set_permissions",
@@ -527,8 +528,8 @@ class ServersService(Service):
             typed=True,
         )
         return cast(
-            PermissionsUpdateResponse,
-            parse_response(PermissionsUpdateResponse, response),
+            SetPermissionsResponse,
+            parse_response(SetPermissionsResponse, response),
         )
 
     async def async_update_server_properties(

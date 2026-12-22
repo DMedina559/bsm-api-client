@@ -70,32 +70,6 @@ class AddPlayersPayload(ContractModel):
     )
 
 
-class AddServerBanResponse(ContractModel):
-    """Validate and serialize the AddServerBanResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str = Field(..., title="Message")
-    server_name: str = Field(
-        ...,
-        examples=["example"],
-        min_length=1,
-        pattern="^[a-zA-Z0-9_-]+$",
-        title="Server Name",
-    )
-    status: Literal["success", "skipped", "partial"] | None = Field(
-        "success", title="Status"
-    )
-
-
-class AddToAllowlistResponse(ContractModel):
-    """Validate and serialize the AddToAllowlistResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    added_count: int = Field(..., ge=0, title="Added Count")
-    message: str | None = Field(None, title="Message")
-    status: Literal["success"] = Field("success", title="Status")
-
-
 class AddonActionPayload(ContractModel):
     """Request model for modifying a specific addon (e.g. enable, disable, uninstall)."""
 
@@ -158,20 +132,6 @@ class AddonSubpackPayload(ContractModel):
     )
 
 
-class AllowlistAddPayload(ContractModel):
-    """Request model for adding players to the allowlist."""
-
-    model_config = ConfigDict(extra="forbid")
-    ignoresPlayerLimit: bool | None = Field(
-        False,
-        description="Set 'ignoresPlayerLimit' for these players.",
-        title="Ignoresplayerlimit",
-    )
-    players: list[str] = Field(
-        ..., description="List of player gamertags to add.", title="Players"
-    )
-
-
 class AllowlistPlayer(ContractModel):
     """Validate and serialize the AllowlistPlayer contract."""
 
@@ -181,20 +141,27 @@ class AllowlistPlayer(ContractModel):
     xuid: str | None = Field(None, title="Xuid")
 
 
-class AllowlistRemovalDetails(ContractModel):
-    """Validate and serialize the AllowlistRemovalDetails contract."""
+Xuid = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Xuid")]
+
+
+class AllowlistPlayerPayload(ContractModel):
+    """Single player entry for allowlist batch addition."""
 
     model_config = ConfigDict(extra="forbid")
-    not_found: list[str] = Field(..., title="Not Found")
-    removed: list[str] = Field(..., title="Removed")
+    ignoresPlayerLimit: bool | None = Field(False, title="Ignoresplayerlimit")
+    name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
+    xuid: Xuid | None = Field(None, title="Xuid")
 
 
 class AllowlistRemovePayload(ContractModel):
     """Request model for removing players from the allowlist."""
 
     model_config = ConfigDict(extra="forbid")
-    players: list[str] = Field(
-        ..., description="List of player gamertags to remove.", title="Players"
+    players: list[Player] = Field(
+        ...,
+        description="List of player gamertags to remove.",
+        min_length=1,
+        title="Players",
     )
 
 
@@ -335,15 +302,6 @@ class BackupsDiagnostics(ContractModel):
     without_backup: int = Field(..., title="Without Backup")
 
 
-class BanAddRequest(ContractModel):
-    """Validate and serialize the BanAddRequest contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    player_name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Player Name")
-    reason: str | None = Field(None, title="Reason")
-    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
-
-
 class BanEnforcementStatus(ContractModel):
     """Validate and serialize the BanEnforcementStatus contract."""
 
@@ -362,11 +320,22 @@ class BanInfo(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
-class BanRemoveRequest(ContractModel):
-    """Validate and serialize the BanRemoveRequest contract."""
+class BanPlayerPayload(ContractModel):
+    """Single player entry for server ban batch addition."""
 
     model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
+    reason: str | None = Field(None, title="Reason")
     xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
+
+
+class BanRemoveRequest(ContractModel):
+    """Request model for removing server bans by XUID."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[Player] = Field(
+        ..., description="List of player XUIDs to unban.", min_length=1, title="Players"
+    )
 
 
 class BaseApiResponse(ContractModel):
@@ -483,16 +452,6 @@ class CompletePasskeyRegistration(ContractModel):
     challenge_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Challenge Id")
     credential: dict[str, Any] = Field(..., title="Credential")
     name: Name | None = Field(None, title="Name")
-
-
-class CompletedItem(ContractModel):
-    """Validate and serialize the CompletedItem contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    error: None = Field(None, title="Error")
-    outcome: Literal["completed"] = Field("completed", title="Outcome")
-    path: str | None = Field(None, title="Path")
-    reason: None = Field(None, title="Reason")
 
 
 class ContentUploadResponse(ContractModel):
@@ -1212,15 +1171,18 @@ class PlayerPermission(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
+Name1 = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Name")]
+
+
 class PlayerPermissionPayload(ContractModel):
-    """Represent a single player's permission data sent from the client."""
+    """Represent a single player's permission entry sent from the client."""
 
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(..., title="Name")
-    permission_level: Literal["visitor", "member", "operator"] = Field(
-        ..., title="Permission Level"
+    name: Name1 | None = Field(None, title="Name")
+    permission: Literal["visitor", "member", "operator"] = Field(
+        ..., title="Permission"
     )
-    xuid: str = Field(..., title="Xuid")
+    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
 
 
 class PluginDiagnostic(ContractModel):
@@ -1599,32 +1561,6 @@ class ReloadSinglePluginResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     message: str = Field(..., title="Message")
-    status: Literal["success", "skipped", "partial"] | None = Field(
-        "success", title="Status"
-    )
-
-
-class RemoveFromAllowlistResponse(ContractModel):
-    """Validate and serialize the RemoveFromAllowlistResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    details: AllowlistRemovalDetails
-    message: str | None = Field(None, title="Message")
-    status: Literal["success"] = Field("success", title="Status")
-
-
-class RemoveServerBanResponse(ContractModel):
-    """Validate and serialize the RemoveServerBanResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str = Field(..., title="Message")
-    server_name: str = Field(
-        ...,
-        examples=["example"],
-        min_length=1,
-        pattern="^[a-zA-Z0-9_-]+$",
-        title="Server Name",
-    )
     status: Literal["success", "skipped", "partial"] | None = Field(
         "success", title="Status"
     )
@@ -2032,16 +1968,6 @@ class ShutdownResponse(ContractModel):
     ) = Field(None, title="Shutdown Reason")
     shutdown_requested: bool = Field(..., title="Shutdown Requested")
     status: Literal["accepted"] = Field("accepted", title="Status")
-
-
-class SkippedItem(ContractModel):
-    """Validate and serialize the SkippedItem contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    error: None = Field(None, title="Error")
-    outcome: Literal["skipped"] = Field("skipped", title="Outcome")
-    path: None = Field(None, title="Path")
-    reason: str = Field(..., title="Reason")
 
 
 class SnapshotCopyPayload(ContractModel):
@@ -2482,6 +2408,18 @@ class AccountServerAccessInfo(ContractModel):
     user_id: int = Field(..., title="User Id")
 
 
+class AllowlistAddPayload(ContractModel):
+    """Request model for adding players to the allowlist."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[AllowlistPlayerPayload] = Field(
+        ...,
+        description="List of players to add to the allowlist.",
+        min_length=1,
+        title="Players",
+    )
+
+
 class AuditLogResponse(ContractModel):
     """Validate and serialize the AuditLogResponse contract."""
 
@@ -2553,6 +2491,15 @@ class BackupSummary(ContractModel):
         None, title="Stage Durations Ms"
     )
     verification: BackupVerification | None = None
+
+
+class BanAddRequest(ContractModel):
+    """Request model for adding or updating server bans."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[BanPlayerPayload] = Field(
+        ..., description="List of players to ban.", min_length=1, title="Players"
+    )
 
 
 class CompareDiagnosticSnapshotsResponse(ContractModel):
@@ -2909,8 +2856,11 @@ class PermissionsSetPayload(ContractModel):
     """Request model for setting multiple player permissions."""
 
     model_config = ConfigDict(extra="forbid")
-    permissions: list[PlayerPermissionPayload] = Field(
-        ..., description="List of player permission entries.", title="Permissions"
+    players: list[PlayerPermissionPayload] = Field(
+        ...,
+        description="List of player permission entries.",
+        min_length=1,
+        title="Players",
     )
 
 
@@ -2950,6 +2900,46 @@ class RecoveryReportReview(ContractModel):
     volumes: list[RestoreVolume] = Field(..., title="Volumes")
 
 
+class RemoveFromAllowlistResponse(ContractModel):
+    """Validate and serialize the RemoveFromAllowlistResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class RemoveServerBanResponse(ContractModel):
+    """Validate and serialize the RemoveServerBanResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class ResourceFailure(ContractModel):
     """Validate and serialize the ResourceFailure contract."""
 
@@ -2965,6 +2955,26 @@ class RestoreRecoveryResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     recovery: RestoreRecoveryState
     status: Literal["success"] = Field("success", title="Status")
+
+
+class SetPermissionsResponse(ContractModel):
+    """Validate and serialize the SetPermissionsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
 
 
 class TaskSnapshot(ContractModel):
@@ -2989,6 +2999,46 @@ class TriggerExternalAppEventResponse(ContractModel):
     details: EventDispatchSummary
     message: str = Field(..., title="Message")
     status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class AddServerBanResponse(ContractModel):
+    """Validate and serialize the AddServerBanResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class AddToAllowlistResponse(ContractModel):
+    """Validate and serialize the AddToAllowlistResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
         "success", title="Status"
     )
 
@@ -3056,16 +3106,6 @@ class EventsDiagnostics(ContractModel):
     truncated: bool | None = Field(False, title="Truncated")
 
 
-class FailedItem(ContractModel):
-    """Validate and serialize the FailedItem contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    error: FailureInfo
-    outcome: Literal["failed"] = Field("failed", title="Outcome")
-    path: None = Field(None, title="Path")
-    reason: str | None = Field(None, title="Reason")
-
-
 class GetAllServersDataResponse(ContractModel):
     """Validate and serialize the GetAllServersDataResponse contract."""
 
@@ -3118,19 +3158,6 @@ class GetDiagnosticTraceResponse(ContractModel):
     tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
     tasks_available: bool = Field(..., title="Tasks Available")
     truncated: bool | None = Field(False, title="Truncated")
-
-
-class PermissionsUpdateResponse(ContractModel):
-    """Response model for permissions update."""
-
-    model_config = ConfigDict(extra="forbid")
-    errors: dict[str, str] | None = Field(None, title="Errors")
-    message: str | None = Field(None, title="Message")
-    outcomes: dict[str, CompletedItem | SkippedItem | FailedItem] | None = Field(
-        None, title="Outcomes"
-    )
-    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
-    updated: int | None = Field(0, ge=0, title="Updated")
 
 
 class PlayerScanDetails(ContractModel):

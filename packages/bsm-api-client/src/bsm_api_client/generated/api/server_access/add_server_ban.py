@@ -137,10 +137,10 @@ def sync_detailed(
 ) -> Response[AddServerBanResponse | ErrorEnvelope]:
     """Post Add Server Ban
     
-     Add a player to the server ban list.
+     Add or update players on the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for adding or updating server bans.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -169,10 +169,10 @@ def sync(
 ) -> AddServerBanResponse | ErrorEnvelope | None:
     """Post Add Server Ban
     
-     Add a player to the server ban list.
+     Add or update players on the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for adding or updating server bans.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -196,10 +196,10 @@ async def asyncio_detailed(
 ) -> Response[AddServerBanResponse | ErrorEnvelope]:
     """Post Add Server Ban
     
-     Add a player to the server ban list.
+     Add or update players on the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for adding or updating server bans.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -228,10 +228,10 @@ async def asyncio(
 ) -> AddServerBanResponse | ErrorEnvelope | None:
     """Post Add Server Ban
     
-     Add a player to the server ban list.
+     Add or update players on the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request model for adding or updating server bans.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

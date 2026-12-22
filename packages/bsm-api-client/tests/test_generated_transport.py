@@ -130,9 +130,12 @@ async def local_api():
         if request.method == "DELETE":
             return web.json_response(
                 {
+                    "server_name": request.match_info["server_name"],
                     "status": "success",
                     "message": "done",
-                    "details": {"removed": body["players"], "not_found": []},
+                    "applied": body["players"],
+                    "skipped": [],
+                    "failed": {},
                 }
             )
         return web.json_response(
