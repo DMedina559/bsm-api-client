@@ -3,6 +3,7 @@
 from .models.access_policy_info import AccessPolicyInfo
 from .models.access_preview import AccessPreview
 from .models.access_server_info import AccessServerInfo
+from .models.account_permissions_info import AccountPermissionsInfo
 from .models.account_server_access_info import AccountServerAccessInfo
 from .models.add_players_manually_response import AddPlayersManuallyResponse
 from .models.add_players_payload import AddPlayersPayload
@@ -124,6 +125,7 @@ from .models.security_status import SecurityStatus
 from .models.send_command_response import SendCommandResponse
 from .models.server_setting_item_payload import ServerSettingItemPayload
 from .models.server_summary import ServerSummary
+from .models.set_account_permissions import SetAccountPermissions
 from .models.set_global_setting_response import SetGlobalSettingResponse
 from .models.set_permissions_response import SetPermissionsResponse
 from .models.set_plugin_setting_response import SetPluginSettingResponse
@@ -471,6 +473,14 @@ class RestClient:
     async def get_account_detailed(self) -> Response[CurrentAccountResponse | ErrorEnvelope]:
         """Generated get_account operation."""
         return cast(Response[CurrentAccountResponse | ErrorEnvelope], await self._owner.async_call_generated('get_account', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def get_account_permissions(self, user_id: int) -> AccountPermissionsInfo | ErrorEnvelope | None:
+        """Generated get_account_permissions operation."""
+        return cast(AccountPermissionsInfo | ErrorEnvelope | None, await self._owner.async_call_generated('get_account_permissions', parameters={'user_id': user_id}, body=None, authenticated=True, typed=True))
+
+    async def get_account_permissions_detailed(self, user_id: int) -> Response[AccountPermissionsInfo | ErrorEnvelope]:
+        """Generated get_account_permissions operation."""
+        return cast(Response[AccountPermissionsInfo | ErrorEnvelope], await self._owner.async_call_generated('get_account_permissions', parameters={'user_id': user_id}, body=None, authenticated=True, detailed=True))
 
     async def get_account_security(self) -> ErrorEnvelope | SecurityStatus | None:
         """Generated get_account_security operation."""
@@ -1024,6 +1034,14 @@ class RestClient:
         """Generated prepare_backup_copy operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('prepare_backup_copy', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
 
+    async def preview_account_permissions(self, user_id: int, *, body: SetAccountPermissions) -> AccessPreview | ErrorEnvelope | None:
+        """Generated preview_account_permissions operation."""
+        return cast(AccessPreview | ErrorEnvelope | None, await self._owner.async_call_generated('preview_account_permissions', parameters={'user_id': user_id}, body=body, authenticated=True, typed=True))
+
+    async def preview_account_permissions_detailed(self, user_id: int, *, body: SetAccountPermissions) -> Response[AccessPreview | ErrorEnvelope]:
+        """Generated preview_account_permissions operation."""
+        return cast(Response[AccessPreview | ErrorEnvelope], await self._owner.async_call_generated('preview_account_permissions', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
+
     async def preview_account_server_access(self, user_id: int, *, body: SetServerAccess) -> AccessPreview | ErrorEnvelope | None:
         """Generated preview_account_server_access operation."""
         return cast(AccessPreview | ErrorEnvelope | None, await self._owner.async_call_generated('preview_account_server_access', parameters={'user_id': user_id}, body=body, authenticated=True, typed=True))
@@ -1303,6 +1321,14 @@ class RestClient:
     async def send_command_detailed(self, server_name: str, *, body: CommandPayload) -> Response[ErrorEnvelope | SendCommandResponse]:
         """Generated send_command operation."""
         return cast(Response[ErrorEnvelope | SendCommandResponse], await self._owner.async_call_generated('send_command', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def set_account_permissions(self, user_id: int, *, body: SetAccountPermissions) -> AccountPermissionsInfo | ErrorEnvelope | None:
+        """Generated set_account_permissions operation."""
+        return cast(AccountPermissionsInfo | ErrorEnvelope | None, await self._owner.async_call_generated('set_account_permissions', parameters={'user_id': user_id}, body=body, authenticated=True, typed=True))
+
+    async def set_account_permissions_detailed(self, user_id: int, *, body: SetAccountPermissions) -> Response[AccountPermissionsInfo | ErrorEnvelope]:
+        """Generated set_account_permissions operation."""
+        return cast(Response[AccountPermissionsInfo | ErrorEnvelope], await self._owner.async_call_generated('set_account_permissions', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
 
     async def set_account_server_access(self, user_id: int, *, body: SetServerAccess) -> AccountServerAccessInfo | ErrorEnvelope | None:
         """Generated set_account_server_access operation."""

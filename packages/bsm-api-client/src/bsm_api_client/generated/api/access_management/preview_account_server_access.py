@@ -137,7 +137,7 @@ def sync_detailed(
 ) -> Response[AccessPreview | ErrorEnvelope]:
     """Preview Server Access
     
-     Explain proposed grants against the target account's current role ceiling.
+     Explain proposed grants against the target account's effective permissions.
     
     :param user_id: Value supplied to the operation.
     :param body: Value supplied to the operation.
@@ -169,7 +169,7 @@ def sync(
 ) -> AccessPreview | ErrorEnvelope | None:
     """Preview Server Access
     
-     Explain proposed grants against the target account's current role ceiling.
+     Explain proposed grants against the target account's effective permissions.
     
     :param user_id: Value supplied to the operation.
     :param body: Value supplied to the operation.
@@ -196,7 +196,7 @@ async def asyncio_detailed(
 ) -> Response[AccessPreview | ErrorEnvelope]:
     """Preview Server Access
     
-     Explain proposed grants against the target account's current role ceiling.
+     Explain proposed grants against the target account's effective permissions.
     
     :param user_id: Value supplied to the operation.
     :param body: Value supplied to the operation.
@@ -228,7 +228,7 @@ async def asyncio(
 ) -> AccessPreview | ErrorEnvelope | None:
     """Preview Server Access
     
-     Explain proposed grants against the target account's current role ceiling.
+     Explain proposed grants against the target account's effective permissions.
     
     :param user_id: Value supplied to the operation.
     :param body: Value supplied to the operation.

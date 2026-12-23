@@ -137,7 +137,7 @@ def sync_detailed(
     
      Generates a new registration token.
     
-    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token.
+    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token. :ivar permission_mode: Whether the invited account inherits role grants or uses custom permissions. :ivar permissions: Explicit permissions granted when ``permission_mode`` is ``"custom"``.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -166,7 +166,7 @@ def sync(
     
      Generates a new registration token.
     
-    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token.
+    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token. :ivar permission_mode: Whether the invited account inherits role grants or uses custom permissions. :ivar permissions: Explicit permissions granted when ``permission_mode`` is ``"custom"``.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -190,7 +190,7 @@ async def asyncio_detailed(
     
      Generates a new registration token.
     
-    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token.
+    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token. :ivar permission_mode: Whether the invited account inherits role grants or uses custom permissions. :ivar permissions: Explicit permissions granted when ``permission_mode`` is ``"custom"``.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -219,7 +219,7 @@ async def asyncio(
     
      Generates a new registration token.
     
-    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token.
+    :param body: Request payload for generating a registration token. :ivar role: The role to assign to the user registering with this token. :ivar permission_mode: Whether the invited account inherits role grants or uses custom permissions. :ivar permissions: Explicit permissions granted when ``permission_mode`` is ``"custom"``.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
