@@ -19,6 +19,7 @@ from ..models import (
     SetupStatusResponse,
     ShutdownResponse,
     ThemeListResponse,
+    ThemeUploadResponse,
     TokenResponse,
     UserLoginPayload,
 )
@@ -116,6 +117,56 @@ class ApplicationService(Service):
             "list_themes", authenticated=True, typed=True
         )
         return cast(ThemeListResponse, parse_response(ThemeListResponse, result))
+
+    async def async_upload_theme(
+        self, file_path: str | Path, *, overwrite: bool = False
+    ) -> ThemeUploadResponse:
+        """Upload a custom CSS theme to the global themes directory.
+
+        :param file_path: Local path to the ``.css`` theme file to upload.
+        :param overwrite: Whether to replace an existing custom theme with the same name.
+        :returns: `ThemeUploadResponse`.
+        """
+        from ..exceptions import NotFoundError
+
+        dynamic = self._owner
+        await dynamic.async_discover_api()
+        if "upload_theme" not in dynamic.operations:
+            raise NotFoundError(
+                "This server does not advertise an upload_theme operation in OpenAPI."
+            )
+        path = Path(file_path)
+        _LOGGER.info(
+            "Uploading custom theme '%s' (overwrite=%s).", path.name, overwrite
+        )
+        with path.open("rb") as handle:
+            response = await dynamic.async_call_operation(
+                "upload_theme",
+                query={"overwrite": overwrite},
+                files={"file": (path.name, handle, "text/css")},
+            )
+        return cast(
+            ThemeUploadResponse,
+            parse_response(ThemeUploadResponse, response),
+        )
+
+    async def async_delete_theme(self, theme_name: str) -> BaseApiResponse:
+        """Delete a custom CSS theme from the global themes directory.
+
+        :param theme_name: Name of the custom theme (without ``.css``).
+        :returns: `BaseApiResponse`.
+        :raises ValueError: If theme_name is empty.
+        """
+        if not theme_name:
+            raise ValueError("Theme name cannot be empty.")
+        _LOGGER.info("Deleting custom theme '%s'.", theme_name)
+        response = await self.async_call_generated(
+            "delete_theme",
+            parameters={"theme_name": theme_name},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(BaseApiResponse, parse_response(BaseApiResponse, response))
 
     async def async_get_all_settings(self) -> GetAllGlobalSettingsResponse:
         """Retrieve all global application settings.

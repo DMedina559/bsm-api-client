@@ -268,64 +268,59 @@
       },
       "AddPlayersManuallyResponse": {
         "additionalProperties": false,
+        "description": "Batch response for adding or updating global players.",
         "properties": {
-          "count": {
-            "minimum": 0.0,
-            "title": "Count",
-            "type": "integer"
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
           },
           "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "parsed_count": {
-            "minimum": 0.0,
-            "title": "Parsed Count",
-            "type": "integer"
-          },
-          "status": {
-            "const": "success",
-            "default": "success",
-            "title": "Status",
+            "title": "Message",
             "type": "string"
           },
-          "submitted_count": {
-            "minimum": 0.0,
-            "title": "Submitted Count",
-            "type": "integer"
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
           },
-          "unique_count": {
-            "minimum": 0.0,
-            "title": "Unique Count",
-            "type": "integer"
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
-          "count",
-          "submitted_count",
-          "parsed_count",
-          "unique_count"
+          "message"
         ],
         "title": "AddPlayersManuallyResponse",
         "type": "object"
       },
       "AddPlayersPayload": {
         "additionalProperties": false,
-        "description": "Request model for manually adding players to the database.\n\nEach string in the 'players' list should be in the format \"gamertag:xuid\".",
+        "description": "Request model for manually adding or updating players in the database.",
         "properties": {
           "players": {
-            "description": "List of player strings, e.g., [\"PlayerOne:123xuid\", \"PlayerTwo:456xuid\"]",
+            "description": "List of players to add or update in the global player database.",
             "items": {
-              "minLength": 1,
-              "pattern": ".*\\S.*",
-              "type": "string"
+              "$ref": "#/components/schemas/PlayerPayload"
             },
             "minItems": 1,
             "title": "Players",
@@ -388,8 +383,8 @@
           }
         },
         "required": [
-          "server_name",
-          "message"
+          "message",
+          "server_name"
         ],
         "title": "AddServerBanResponse",
         "type": "object"
@@ -444,8 +439,8 @@
           }
         },
         "required": [
-          "server_name",
-          "message"
+          "message",
+          "server_name"
         ],
         "title": "AddToAllowlistResponse",
         "type": "object"
@@ -705,8 +700,12 @@
           "xuid": {
             "anyOf": [
               {
+                "examples": [
+                  "2535412345678901"
+                ],
+                "maxLength": 20,
                 "minLength": 1,
-                "pattern": ".*\\S.*",
+                "pattern": "^\\d{1,20}$",
                 "type": "string"
               },
               {
@@ -1689,8 +1688,12 @@
             "title": "Reason"
           },
           "xuid": {
+            "examples": [
+              "2535412345678901"
+            ],
+            "maxLength": 20,
             "minLength": 1,
-            "pattern": ".*\\S.*",
+            "pattern": "^\\d{1,20}$",
             "title": "Xuid",
             "type": "string"
           }
@@ -1896,6 +1899,36 @@
           "file"
         ],
         "title": "Body_upload_custom_zip",
+        "type": "object"
+      },
+      "Body_upload_plugin": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_plugin",
+        "type": "object"
+      },
+      "Body_upload_theme": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_theme",
         "type": "object"
       },
       "ChangePasswordPayload": {
@@ -2638,6 +2671,41 @@
           "custom_zips"
         ],
         "title": "CustomZipsResponse",
+        "type": "object"
+      },
+      "DeletePluginResponse": {
+        "additionalProperties": false,
+        "description": "Response model for deleting a user-installed plugin or override.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "plugin_name": {
+            "title": "Plugin Name",
+            "type": "string"
+          },
+          "reverted_to_builtin": {
+            "default": false,
+            "title": "Reverted To Builtin",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "skipped",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "plugin_name"
+        ],
+        "title": "DeletePluginResponse",
         "type": "object"
       },
       "DestinationCleanupPayload": {
@@ -5893,6 +5961,34 @@
         "title": "ListInstalledAddonsResponse",
         "type": "object"
       },
+      "ListLogFilesResponse": {
+        "description": "Inventory of available log files for an application or server scope.",
+        "properties": {
+          "active_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Filename"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/LogFileInfo"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "ListLogFilesResponse",
+        "type": "object"
+      },
       "ListSchedulesResponse": {
         "additionalProperties": false,
         "properties": {
@@ -6079,6 +6175,203 @@
         "title": "ListenerRecord",
         "type": "object"
       },
+      "LogEntriesPageResponse": {
+        "description": "Filtered, paginated structured application log entries with facet counts.",
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LogEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "file_id": {
+            "title": "File Id",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "level_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Level Counts",
+            "type": "object"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "loggers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Loggers",
+            "type": "array"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "servers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Servers",
+            "type": "array"
+          },
+          "total_entries": {
+            "title": "Total Entries",
+            "type": "integer"
+          },
+          "total_matched": {
+            "title": "Total Matched",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename",
+          "file_id",
+          "entries",
+          "total_entries",
+          "total_matched",
+          "offset",
+          "limit",
+          "has_more",
+          "level_counts",
+          "loggers",
+          "servers"
+        ],
+        "title": "LogEntriesPageResponse",
+        "type": "object"
+      },
+      "LogEntry": {
+        "description": "One structured application log record with optional multiline traceback.",
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "line_number": {
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "logger": {
+            "title": "Logger",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "server_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Name"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "traceback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traceback"
+          }
+        },
+        "required": [
+          "line_number",
+          "level",
+          "logger",
+          "message"
+        ],
+        "title": "LogEntry",
+        "type": "object"
+      },
+      "LogFileInfo": {
+        "description": "Metadata for a single discoverable application or server log file.",
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "is_active": {
+            "default": false,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_rotated": {
+            "default": false,
+            "title": "Is Rotated",
+            "type": "boolean"
+          },
+          "modified_at": {
+            "title": "Modified At",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "app",
+              "server"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "server_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Name"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "scope",
+          "size_bytes",
+          "modified_at"
+        ],
+        "title": "LogFileInfo",
+        "type": "object"
+      },
       "LogHistoryPage": {
         "properties": {
           "data": {
@@ -6110,6 +6403,112 @@
           "has_more"
         ],
         "title": "LogHistoryPage",
+        "type": "object"
+      },
+      "LogRawSearchMatch": {
+        "description": "One matching line from a raw log text search.",
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_number": {
+            "title": "Line Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_number",
+          "line"
+        ],
+        "title": "LogRawSearchMatch",
+        "type": "object"
+      },
+      "LogRawSearchResponse": {
+        "description": "Bounded text search matches for a raw or server log file.",
+        "properties": {
+          "file_id": {
+            "title": "File Id",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/LogRawSearchMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "total_matched": {
+            "title": "Total Matched",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename",
+          "file_id",
+          "matches",
+          "total_matched"
+        ],
+        "title": "LogRawSearchResponse",
+        "type": "object"
+      },
+      "LoggingConfigResponse": {
+        "description": "Effective DB-free bootstrap logging configuration.",
+        "properties": {
+          "console_logging_level": {
+            "enum": [
+              "DEBUG",
+              "INFO",
+              "WARNING",
+              "ERROR",
+              "CRITICAL",
+              "NOTSET"
+            ],
+            "title": "Console Logging Level",
+            "type": "string"
+          },
+          "log_backup_count": {
+            "title": "Log Backup Count",
+            "type": "integer"
+          },
+          "log_keep": {
+            "title": "Log Keep",
+            "type": "integer"
+          },
+          "log_max_bytes": {
+            "title": "Log Max Bytes",
+            "type": "integer"
+          },
+          "logging_level": {
+            "enum": [
+              "DEBUG",
+              "INFO",
+              "WARNING",
+              "ERROR",
+              "CRITICAL",
+              "NOTSET"
+            ],
+            "title": "Logging Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "logging_level",
+          "console_logging_level",
+          "log_keep",
+          "log_max_bytes",
+          "log_backup_count"
+        ],
+        "title": "LoggingConfigResponse",
         "type": "object"
       },
       "LoginSessionInfo": {
@@ -6886,6 +7285,28 @@
         "title": "PasskeyOptionsResponse",
         "type": "object"
       },
+      "PermissionsRemovePayload": {
+        "additionalProperties": false,
+        "description": "Request model for removing multiple player permissions by XUID.",
+        "properties": {
+          "players": {
+            "description": "List of player XUIDs to remove from permissions.",
+            "items": {
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Players",
+            "type": "array"
+          }
+        },
+        "required": [
+          "players"
+        ],
+        "title": "PermissionsRemovePayload",
+        "type": "object"
+      },
       "PermissionsSetPayload": {
         "additionalProperties": false,
         "description": "Request model for setting multiple player permissions.",
@@ -7029,6 +7450,34 @@
         "title": "PlayerInfo",
         "type": "object"
       },
+      "PlayerPayload": {
+        "additionalProperties": false,
+        "description": "Single player entry for adding or updating the global player database.",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "title": "Name",
+            "type": "string"
+          },
+          "xuid": {
+            "examples": [
+              "2535412345678901"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^\\d{1,20}$",
+            "title": "Xuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "xuid"
+        ],
+        "title": "PlayerPayload",
+        "type": "object"
+      },
       "PlayerPermission": {
         "additionalProperties": false,
         "properties": {
@@ -7080,8 +7529,12 @@
             "type": "string"
           },
           "xuid": {
+            "examples": [
+              "2535412345678901"
+            ],
+            "maxLength": 20,
             "minLength": 1,
-            "pattern": ".*\\S.*",
+            "pattern": "^\\d{1,20}$",
             "title": "Xuid",
             "type": "string"
           }
@@ -7274,12 +7727,35 @@
             "title": "Has Settings",
             "type": "boolean"
           },
+          "overrides_builtin": {
+            "default": false,
+            "title": "Overrides Builtin",
+            "type": "boolean"
+          },
           "permissions": {
             "items": {
               "type": "string"
             },
             "title": "Permissions",
             "type": "array"
+          },
+          "plugin_type": {
+            "default": "standalone",
+            "enum": [
+              "standalone",
+              "package"
+            ],
+            "title": "Plugin Type",
+            "type": "string"
+          },
+          "source": {
+            "default": "user",
+            "enum": [
+              "builtin",
+              "user"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "status": {
             "default": "UNKNOWN",
@@ -7403,6 +7879,88 @@
           "enabled"
         ],
         "title": "PluginStatusSetPayload",
+        "type": "object"
+      },
+      "PluginUploadResponse": {
+        "additionalProperties": false,
+        "description": "Response model for uploading a standalone or package plugin.",
+        "properties": {
+          "author": {
+            "default": "",
+            "title": "Author",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "overrides_builtin": {
+            "default": false,
+            "title": "Overrides Builtin",
+            "type": "boolean"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "plugin_name": {
+            "title": "Plugin Name",
+            "type": "string"
+          },
+          "plugin_type": {
+            "enum": [
+              "standalone",
+              "package"
+            ],
+            "title": "Plugin Type",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "user",
+              "override"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "const": "success",
+            "default": "success",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plugin_name",
+          "plugin_type",
+          "source",
+          "version"
+        ],
+        "title": "PluginUploadResponse",
         "type": "object"
       },
       "PluginValues": {
@@ -8698,10 +9256,135 @@
           }
         },
         "required": [
-          "server_name",
-          "message"
+          "message",
+          "server_name"
         ],
         "title": "RemoveFromAllowlistResponse",
+        "type": "object"
+      },
+      "RemovePermissionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "server_name": {
+            "examples": [
+              "example"
+            ],
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Server Name",
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "server_name"
+        ],
+        "title": "RemovePermissionsResponse",
+        "type": "object"
+      },
+      "RemovePlayersPayload": {
+        "additionalProperties": false,
+        "description": "Request model for removing players from the global player database by XUID.",
+        "properties": {
+          "players": {
+            "description": "List of player XUIDs to remove from the global player database.",
+            "items": {
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Players",
+            "type": "array"
+          }
+        },
+        "required": [
+          "players"
+        ],
+        "title": "RemovePlayersPayload",
+        "type": "object"
+      },
+      "RemovePlayersResponse": {
+        "additionalProperties": false,
+        "description": "Batch response for removing global players.",
+        "properties": {
+          "applied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "failed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FailureInfo"
+            },
+            "title": "Failed",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "status": {
+            "default": "success",
+            "enum": [
+              "success",
+              "partial",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "RemovePlayersResponse",
         "type": "object"
       },
       "RemoveServerBanResponse": {
@@ -8754,8 +9437,8 @@
           }
         },
         "required": [
-          "server_name",
-          "message"
+          "message",
+          "server_name"
         ],
         "title": "RemoveServerBanResponse",
         "type": "object"
@@ -9967,8 +10650,8 @@
           }
         },
         "required": [
-          "server_name",
-          "message"
+          "message",
+          "server_name"
         ],
         "title": "SetPermissionsResponse",
         "type": "object"
@@ -11177,6 +11860,57 @@
         "title": "ThemeUpdatePayload",
         "type": "object"
       },
+      "ThemeUploadResponse": {
+        "additionalProperties": false,
+        "description": "Response model for uploading a custom CSS theme.",
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "success",
+              "skipped",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "theme_name": {
+            "title": "Theme Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "theme_name",
+          "filename",
+          "size_bytes",
+          "url"
+        ],
+        "title": "ThemeUploadResponse",
+        "type": "object"
+      },
       "TokenResponse": {
         "additionalProperties": false,
         "description": "Response model for successful authentication, providing an access token.",
@@ -11474,6 +12208,150 @@
           "current"
         ],
         "title": "TrustedDeviceInfo",
+        "type": "object"
+      },
+      "UpdateLoggingConfigRequest": {
+        "additionalProperties": false,
+        "description": "Partial update payload for DB-free bootstrap logging settings.",
+        "properties": {
+          "console_logging_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DEBUG",
+                  "INFO",
+                  "WARNING",
+                  "ERROR",
+                  "CRITICAL",
+                  "NOTSET"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Console Logging Level"
+          },
+          "log_backup_count": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Backup Count"
+          },
+          "log_keep": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Keep"
+          },
+          "log_max_bytes": {
+            "anyOf": [
+              {
+                "maximum": 104857600.0,
+                "minimum": 65536.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Max Bytes"
+          },
+          "logging_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DEBUG",
+                  "INFO",
+                  "WARNING",
+                  "ERROR",
+                  "CRITICAL",
+                  "NOTSET"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logging Level"
+          }
+        },
+        "title": "UpdateLoggingConfigRequest",
+        "type": "object"
+      },
+      "UpdatePlayerPayload": {
+        "additionalProperties": false,
+        "description": "Request model for updating an existing player's gamertag or XUID.",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "title": "Name",
+            "type": "string"
+          },
+          "xuid": {
+            "examples": [
+              "2535412345678901"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^\\d{1,20}$",
+            "title": "Xuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "xuid"
+        ],
+        "title": "UpdatePlayerPayload",
+        "type": "object"
+      },
+      "UpdatePlayerResponse": {
+        "additionalProperties": false,
+        "description": "Response model for updating an existing player.",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "player": {
+            "$ref": "#/components/schemas/PlayerInfo"
+          },
+          "status": {
+            "const": "success",
+            "default": "success",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "player"
+        ],
+        "title": "UpdatePlayerResponse",
         "type": "object"
       },
       "UpdateUserRolePayload": {
@@ -22784,16 +23662,16 @@
         }
       }
     },
-    "/api/info/themes": {
+    "/api/logs/config": {
       "get": {
-        "description": "Return a list of available themes (standard and custom).",
-        "operationId": "list_themes",
+        "description": "Return effective DB-free bootstrap logging configuration.",
+        "operationId": "get_logging_config",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ThemeListResponse"
+                  "$ref": "#/components/schemas/LoggingConfigResponse"
                 }
               }
             },
@@ -22890,26 +23768,1464 @@
             "description": "Service Unavailable"
           }
         },
-        "security": [],
-        "summary": "Get Themes",
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "settings:read"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Get Logging Config",
         "tags": [
-          "Appearance"
+          "Logs"
         ],
         "x-bsm-access": {
           "additional_checks": [],
-          "allowed_roles": [],
-          "authentication": "none",
-          "classification": "public",
-          "credential_alternatives": [],
-          "integration_tokens": "unsupported",
-          "required_permissions": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "settings:read"
+          ],
           "resource_scope": "global",
+          "version": 1
+        }
+      },
+      "put": {
+        "description": "Persist DB-free bootstrap logging settings and apply active handler levels live.",
+        "operationId": "update_logging_config",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLoggingConfigRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoggingConfigResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "settings:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Update Logging Config",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "recent-interactive-verification"
+          ],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "credential_alternatives": [],
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "settings:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/logs/files": {
+      "get": {
+        "description": "List available application or server log files (active, historical, and rotated).",
+        "operationId": "list_log_files",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "app",
+              "enum": [
+                "app",
+                "server"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Server Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListLogFilesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "servers:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          },
+          {
+            "OAuth2PasswordBearer": [
+              "application:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "List Log Files",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "application-log-admin",
+            "topic-server-access"
+          ],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "custom",
+          "credential_alternatives": [
+            {
+              "condition": "scope=server",
+              "permissions": [
+                "servers:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            },
+            {
+              "condition": "scope=app",
+              "permissions": [
+                "application:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            }
+          ],
+          "integration_tokens": "supported",
+          "required_permissions": [],
+          "resource_scope": "collection",
+          "version": 1
+        }
+      }
+    },
+    "/api/logs/files/{filename}/content": {
+      "get": {
+        "description": "Read a bounded raw UTF-8 byte page from a specific log file.",
+        "operationId": "get_log_file_content",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "app",
+              "enum": [
+                "app",
+                "server"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Server Name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "file_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogHistoryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "servers:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          },
+          {
+            "OAuth2PasswordBearer": [
+              "application:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Get Log File Content",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "application-log-admin",
+            "topic-server-access"
+          ],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "custom",
+          "credential_alternatives": [
+            {
+              "condition": "scope=server",
+              "permissions": [
+                "servers:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            },
+            {
+              "condition": "scope=app",
+              "permissions": [
+                "application:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            }
+          ],
+          "integration_tokens": "supported",
+          "required_permissions": [],
+          "resource_scope": "collection",
+          "version": 1
+        }
+      }
+    },
+    "/api/logs/files/{filename}/download": {
+      "get": {
+        "description": "Download an entire application or server log file as UTF-8 plain text.",
+        "operationId": "download_log_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "app",
+              "enum": [
+                "app",
+                "server"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Server Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "servers:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          },
+          {
+            "OAuth2PasswordBearer": [
+              "application:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Download Log File",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "application-log-admin",
+            "topic-server-access"
+          ],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "custom",
+          "credential_alternatives": [
+            {
+              "condition": "scope=server",
+              "permissions": [
+                "servers:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            },
+            {
+              "condition": "scope=app",
+              "permissions": [
+                "application:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            }
+          ],
+          "integration_tokens": "supported",
+          "required_permissions": [],
+          "resource_scope": "collection",
+          "version": 1
+        }
+      }
+    },
+    "/api/logs/files/{filename}/entries": {
+      "get": {
+        "description": "Parse and filter structured entries from a specific log file.",
+        "operationId": "get_log_file_entries",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "app",
+              "enum": [
+                "app",
+                "server"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Server Name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "levels",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Levels"
+            }
+          },
+          {
+            "in": "query",
+            "name": "logger",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Logger"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entry_server",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entry Server"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "desc",
+                "asc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogEntriesPageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "servers:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          },
+          {
+            "OAuth2PasswordBearer": [
+              "application:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Get Log File Entries",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "application-log-admin",
+            "topic-server-access"
+          ],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "custom",
+          "credential_alternatives": [
+            {
+              "condition": "scope=server",
+              "permissions": [
+                "servers:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            },
+            {
+              "condition": "scope=app",
+              "permissions": [
+                "application:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            }
+          ],
+          "integration_tokens": "supported",
+          "required_permissions": [],
+          "resource_scope": "collection",
+          "version": 1
+        }
+      }
+    },
+    "/api/logs/files/{filename}/search": {
+      "get": {
+        "description": "Search a raw application or server log file case-insensitively.",
+        "operationId": "search_log_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "server",
+              "enum": [
+                "app",
+                "server"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "server_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Server Name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_matches",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Max Matches",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogRawSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "servers:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          },
+          {
+            "OAuth2PasswordBearer": [
+              "application:logs"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Search Log File",
+        "tags": [
+          "Logs"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "application-log-admin",
+            "topic-server-access"
+          ],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "custom",
+          "credential_alternatives": [
+            {
+              "condition": "scope=server",
+              "permissions": [
+                "servers:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            },
+            {
+              "condition": "scope=app",
+              "permissions": [
+                "application:logs"
+              ],
+              "schemes": [
+                "OAuth2PasswordBearer",
+                "APIKeyCookie",
+                "IntegrationToken"
+              ]
+            }
+          ],
+          "integration_tokens": "supported",
+          "required_permissions": [],
+          "resource_scope": "collection",
           "version": 1
         }
       }
     },
     "/api/logs/history": {
       "get": {
+        "description": "Return a bounded trailing page for an active live log topic.",
         "operationId": "get_log_history",
         "parameters": [
           {
@@ -23698,6 +26014,156 @@
         }
       }
     },
+    "/api/players/remove": {
+      "delete": {
+        "description": "Remove one or more players from the central player database by XUID.",
+        "operationId": "remove_players",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovePlayersPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovePlayersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "players:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Delete Remove Players",
+        "tags": [
+          "Player Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "players:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
     "/api/players/scan": {
       "put": {
         "description": "Scans all server logs to discover and update the central player database.",
@@ -23818,6 +26284,167 @@
           }
         ],
         "summary": "Put Scan Players",
+        "tags": [
+          "Player Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "players:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/players/{xuid}": {
+      "put": {
+        "description": "Update an existing player's gamertag and/or XUID in the central player database.",
+        "operationId": "update_player",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "xuid",
+            "required": true,
+            "schema": {
+              "title": "Xuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlayerPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatePlayerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "players:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Put Update Player",
         "tags": [
           "Player Management"
         ],
@@ -24406,7 +27033,318 @@
         }
       }
     },
+    "/api/plugins/upload": {
+      "post": {
+        "description": "Upload, validate, and install a standalone ``.py`` or package ``.zip`` plugin.",
+        "operationId": "upload_plugin",
+        "parameters": [
+          {
+            "description": "Overwrite an existing user plugin with the same name.",
+            "in": "query",
+            "name": "overwrite",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Overwrite an existing user plugin with the same name.",
+              "title": "Overwrite",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_plugin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "plugins:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Post Upload Plugin",
+        "tags": [
+          "Plugin Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "plugins:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
     "/api/plugins/{plugin_name}": {
+      "delete": {
+        "description": "Delete a user-installed plugin or revert a built-in plugin override.",
+        "operationId": "delete_plugin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_name",
+            "required": true,
+            "schema": {
+              "title": "Plugin Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePluginResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "plugins:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Delete Plugin",
+        "tags": [
+          "Plugin Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "plugins:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      },
       "post": {
         "description": "Set the enabled or disabled status for a specific plugin.",
         "operationId": "set_plugin_status",
@@ -32168,6 +35106,167 @@
         }
       }
     },
+    "/api/server/{server_name}/permissions/remove": {
+      "delete": {
+        "operationId": "remove_permissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "server_name",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "The name of the server",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionsRemovePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovePermissionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "permissions:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Delete Permissions Remove",
+        "tags": [
+          "Server Access"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "permissions:manage"
+          ],
+          "resource_scope": "server",
+          "version": 1
+        }
+      }
+    },
     "/api/server/{server_name}/permissions/set": {
       "post": {
         "operationId": "set_permissions",
@@ -36395,6 +39494,443 @@
           "integration_tokens": "supported",
           "required_permissions": [
             "tasks:read"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/themes": {
+      "get": {
+        "description": "Return a list of available themes (standard and custom).",
+        "operationId": "list_themes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Get Themes",
+        "tags": [
+          "Appearance"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [],
+          "authentication": "none",
+          "classification": "public",
+          "credential_alternatives": [],
+          "integration_tokens": "unsupported",
+          "required_permissions": [],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/themes/upload": {
+      "post": {
+        "description": "Upload and validate a custom CSS theme into the global themes directory.",
+        "operationId": "upload_theme",
+        "parameters": [
+          {
+            "description": "Overwrite an existing custom theme with the same name.",
+            "in": "query",
+            "name": "overwrite",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Overwrite an existing custom theme with the same name.",
+              "title": "Overwrite",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_theme"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "settings:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Post Upload Theme",
+        "tags": [
+          "Appearance"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "settings:manage"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/themes/{theme_name}": {
+      "delete": {
+        "description": "Delete a custom CSS theme from the global themes directory.",
+        "operationId": "delete_theme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "theme_name",
+            "required": true,
+            "schema": {
+              "title": "Theme Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseApiResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "settings:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Delete Theme",
+        "tags": [
+          "Appearance"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "settings:manage"
           ],
           "resource_scope": "global",
           "version": 1

@@ -26,6 +26,8 @@ from .models.body_import_server_snapshot import BodyImportServerSnapshot
 from .models.body_login import BodyLogin
 from .models.body_upload_content_file import BodyUploadContentFile
 from .models.body_upload_custom_zip import BodyUploadCustomZip
+from .models.body_upload_plugin import BodyUploadPlugin
+from .models.body_upload_theme import BodyUploadTheme
 from .models.change_password_payload import ChangePasswordPayload
 from .models.command_payload import CommandPayload
 from .models.compare_diagnostic_snapshots_request import CompareDiagnosticSnapshotsRequest
@@ -39,8 +41,10 @@ from .models.current_account_response import CurrentAccountResponse
 from .models.custom_zip_upload_response import CustomZipUploadResponse
 from .models.custom_zips_response import CustomZipsResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
+from .models.delete_plugin_response import DeletePluginResponse
 from .models.destination_cleanup_payload import DestinationCleanupPayload
 from .models.download_content_file_category import DownloadContentFileCategory
+from .models.download_log_file_scope import DownloadLogFileScope
 from .models.error_envelope import ErrorEnvelope
 from .models.event_catalog import EventCatalog
 from .models.event_diagnostics import EventDiagnostics
@@ -67,6 +71,9 @@ from .models.get_diagnostic_runs_response import GetDiagnosticRunsResponse
 from .models.get_diagnostic_trace_response import GetDiagnosticTraceResponse
 from .models.get_event_activity_phase_type_0 import GetEventActivityPhaseType0
 from .models.get_event_activity_status_type_0 import GetEventActivityStatusType0
+from .models.get_log_file_content_scope import GetLogFileContentScope
+from .models.get_log_file_entries_order import GetLogFileEntriesOrder
+from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
 from .models.get_plugin_settings_scope import GetPluginSettingsScope
@@ -86,19 +93,26 @@ from .models.list_available_addons_response import ListAvailableAddonsResponse
 from .models.list_available_worlds_response import ListAvailableWorldsResponse
 from .models.list_installed_addons_response import ListInstalledAddonsResponse
 from .models.list_integration_tokens_status import ListIntegrationTokensStatus
+from .models.list_log_files_response import ListLogFilesResponse
+from .models.list_log_files_scope import ListLogFilesScope
 from .models.list_schedules_response import ListSchedulesResponse
 from .models.list_snapshots_response import ListSnapshotsResponse
+from .models.log_entries_page_response import LogEntriesPageResponse
 from .models.log_history_page import LogHistoryPage
+from .models.log_raw_search_response import LogRawSearchResponse
+from .models.logging_config_response import LoggingConfigResponse
 from .models.login_session_info import LoginSessionInfo
 from .models.manage_snapshot_response import ManageSnapshotResponse
 from .models.passkey_info import PasskeyInfo
 from .models.passkey_login_options_request import PasskeyLoginOptionsRequest
 from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
 from .models.passkey_options_response import PasskeyOptionsResponse
+from .models.permissions_remove_payload import PermissionsRemovePayload
 from .models.permissions_set_payload import PermissionsSetPayload
 from .models.plugin_pages_response import PluginPagesResponse
 from .models.plugin_settings_payload import PluginSettingsPayload
 from .models.plugin_status_set_payload import PluginStatusSetPayload
+from .models.plugin_upload_response import PluginUploadResponse
 from .models.profile_update_payload import ProfileUpdatePayload
 from .models.properties_payload import PropertiesPayload
 from .models.prune_download_cache_response import PruneDownloadCacheResponse
@@ -110,6 +124,9 @@ from .models.reload_global_settings_response import ReloadGlobalSettingsResponse
 from .models.reload_plugins_response import ReloadPluginsResponse
 from .models.reload_single_plugin_response import ReloadSinglePluginResponse
 from .models.remove_from_allowlist_response import RemoveFromAllowlistResponse
+from .models.remove_permissions_response import RemovePermissionsResponse
+from .models.remove_players_payload import RemovePlayersPayload
+from .models.remove_players_response import RemovePlayersResponse
 from .models.remove_server_ban_response import RemoveServerBanResponse
 from .models.rename_passkey import RenamePasskey
 from .models.rename_session import RenameSession
@@ -120,6 +137,7 @@ from .models.revoke_trusted_devices import RevokeTrustedDevices
 from .models.runtime_status import RuntimeStatus
 from .models.scan_and_update_player_db_response import ScanAndUpdatePlayerDbResponse
 from .models.scheduled_task import ScheduledTask
+from .models.search_log_file_scope import SearchLogFileScope
 from .models.security_event_info import SecurityEventInfo
 from .models.security_status import SecurityStatus
 from .models.send_command_response import SendCommandResponse
@@ -150,10 +168,14 @@ from .models.task_accepted_response import TaskAcceptedResponse
 from .models.task_snapshot import TaskSnapshot
 from .models.theme_list_response import ThemeListResponse
 from .models.theme_update_payload import ThemeUpdatePayload
+from .models.theme_upload_response import ThemeUploadResponse
 from .models.token_response import TokenResponse
 from .models.trigger_event_payload import TriggerEventPayload
 from .models.trigger_external_app_event_response import TriggerExternalAppEventResponse
 from .models.trusted_device_info import TrustedDeviceInfo
+from .models.update_logging_config_request import UpdateLoggingConfigRequest
+from .models.update_player_payload import UpdatePlayerPayload
+from .models.update_player_response import UpdatePlayerResponse
 from .models.update_user_role_payload import UpdateUserRolePayload
 from .models.user_login_payload import UserLoginPayload
 from .models.user_response import UserResponse
@@ -314,6 +336,14 @@ class RestClient:
         """Generated delete_custom_zip operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_custom_zip', parameters={'filename': filename}, body=None, authenticated=True, detailed=True))
 
+    async def delete_plugin(self, plugin_name: str) -> DeletePluginResponse | ErrorEnvelope | None:
+        """Generated delete_plugin operation."""
+        return cast(DeletePluginResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, typed=True))
+
+    async def delete_plugin_detailed(self, plugin_name: str) -> Response[DeletePluginResponse | ErrorEnvelope]:
+        """Generated delete_plugin operation."""
+        return cast(Response[DeletePluginResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, detailed=True))
+
     async def delete_schedule(self, schedule_id: str) -> ErrorEnvelope | SuccessResponse | None:
         """Generated delete_schedule operation."""
         return cast(ErrorEnvelope | SuccessResponse | None, await self._owner.async_call_generated('delete_schedule', parameters={'schedule_id': schedule_id}, body=None, authenticated=True, typed=True))
@@ -337,6 +367,14 @@ class RestClient:
     async def delete_server_snapshot_detailed(self, server_name: str, backup_id: str) -> Response[ErrorEnvelope | ManageSnapshotResponse]:
         """Generated delete_server_snapshot operation."""
         return cast(Response[ErrorEnvelope | ManageSnapshotResponse], await self._owner.async_call_generated('delete_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=None, authenticated=True, detailed=True))
+
+    async def delete_theme(self, theme_name: str) -> BaseApiResponse | ErrorEnvelope | None:
+        """Generated delete_theme operation."""
+        return cast(BaseApiResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_theme', parameters={'theme_name': theme_name}, body=None, authenticated=True, typed=True))
+
+    async def delete_theme_detailed(self, theme_name: str) -> Response[BaseApiResponse | ErrorEnvelope]:
+        """Generated delete_theme operation."""
+        return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_theme', parameters={'theme_name': theme_name}, body=None, authenticated=True, detailed=True))
 
     async def delete_user(self, user_id: int) -> BaseApiResponse | ErrorEnvelope | None:
         """Generated delete_user operation."""
@@ -393,6 +431,14 @@ class RestClient:
     async def download_content_file_detailed(self, category: DownloadContentFileCategory, filename: str) -> Response[ErrorEnvelope | File]:
         """Generated download_content_file operation."""
         return cast(Response[ErrorEnvelope | File], await self._owner.async_call_generated('download_content_file', parameters={'category': category, 'filename': filename}, body=None, authenticated=True, detailed=True))
+
+    async def download_log_file(self, filename: str, *, scope: DownloadLogFileScope | Unset=DownloadLogFileScope.APP, server_name: None | str | Unset=UNSET) -> Any | ErrorEnvelope | None:
+        """Generated download_log_file operation."""
+        return cast(Any | ErrorEnvelope | None, await self._owner.async_call_generated('download_log_file', parameters={'filename': filename, 'scope': scope, 'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def download_log_file_detailed(self, filename: str, *, scope: DownloadLogFileScope | Unset=DownloadLogFileScope.APP, server_name: None | str | Unset=UNSET) -> Response[Any | ErrorEnvelope]:
+        """Generated download_log_file operation."""
+        return cast(Response[Any | ErrorEnvelope], await self._owner.async_call_generated('download_log_file', parameters={'filename': filename, 'scope': scope, 'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
     async def download_server_snapshot(self, server_name: str, backup_id: str) -> ErrorEnvelope | File | None:
         """Generated download_server_snapshot operation."""
@@ -586,6 +632,22 @@ class RestClient:
         """Generated get_event_activity operation."""
         return cast(Response[ErrorEnvelope | EventDiagnostics], await self._owner.async_call_generated('get_event_activity', parameters={'operation_id': operation_id, 'sequence_id': sequence_id, 'operation_name': operation_name, 'server_name': server_name, 'source': source, 'phase': phase, 'name': name, 'owner': owner, 'correlation_id': correlation_id, 'status': status, 'limit': limit}, body=None, authenticated=True, detailed=True))
 
+    async def get_log_file_content(self, filename: str, *, scope: GetLogFileContentScope | Unset=GetLogFileContentScope.APP, server_name: None | str | Unset=UNSET, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> ErrorEnvelope | LogHistoryPage | None:
+        """Generated get_log_file_content operation."""
+        return cast(ErrorEnvelope | LogHistoryPage | None, await self._owner.async_call_generated('get_log_file_content', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'before': before, 'file_id': file_id}, body=None, authenticated=True, typed=True))
+
+    async def get_log_file_content_detailed(self, filename: str, *, scope: GetLogFileContentScope | Unset=GetLogFileContentScope.APP, server_name: None | str | Unset=UNSET, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> Response[ErrorEnvelope | LogHistoryPage]:
+        """Generated get_log_file_content operation."""
+        return cast(Response[ErrorEnvelope | LogHistoryPage], await self._owner.async_call_generated('get_log_file_content', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'before': before, 'file_id': file_id}, body=None, authenticated=True, detailed=True))
+
+    async def get_log_file_entries(self, filename: str, *, scope: GetLogFileEntriesScope | Unset=GetLogFileEntriesScope.APP, server_name: None | str | Unset=UNSET, levels: list[str] | None | Unset=UNSET, logger: None | str | Unset=UNSET, entry_server: None | str | Unset=UNSET, search: None | str | Unset=UNSET, since: None | str | Unset=UNSET, until: None | str | Unset=UNSET, order: GetLogFileEntriesOrder | Unset=GetLogFileEntriesOrder.DESC, offset: int | Unset=0, limit: int | Unset=200) -> ErrorEnvelope | LogEntriesPageResponse | None:
+        """Generated get_log_file_entries operation."""
+        return cast(ErrorEnvelope | LogEntriesPageResponse | None, await self._owner.async_call_generated('get_log_file_entries', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'levels': levels, 'logger': logger, 'entry_server': entry_server, 'search': search, 'since': since, 'until': until, 'order': order, 'offset': offset, 'limit': limit}, body=None, authenticated=True, typed=True))
+
+    async def get_log_file_entries_detailed(self, filename: str, *, scope: GetLogFileEntriesScope | Unset=GetLogFileEntriesScope.APP, server_name: None | str | Unset=UNSET, levels: list[str] | None | Unset=UNSET, logger: None | str | Unset=UNSET, entry_server: None | str | Unset=UNSET, search: None | str | Unset=UNSET, since: None | str | Unset=UNSET, until: None | str | Unset=UNSET, order: GetLogFileEntriesOrder | Unset=GetLogFileEntriesOrder.DESC, offset: int | Unset=0, limit: int | Unset=200) -> Response[ErrorEnvelope | LogEntriesPageResponse]:
+        """Generated get_log_file_entries operation."""
+        return cast(Response[ErrorEnvelope | LogEntriesPageResponse], await self._owner.async_call_generated('get_log_file_entries', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'levels': levels, 'logger': logger, 'entry_server': entry_server, 'search': search, 'since': since, 'until': until, 'order': order, 'offset': offset, 'limit': limit}, body=None, authenticated=True, detailed=True))
+
     async def get_log_history(self, *, topic: str, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> ErrorEnvelope | LogHistoryPage | None:
         """Generated get_log_history operation."""
         return cast(ErrorEnvelope | LogHistoryPage | None, await self._owner.async_call_generated('get_log_history', parameters={'topic': topic, 'before': before, 'file_id': file_id}, body=None, authenticated=True, typed=True))
@@ -593,6 +655,14 @@ class RestClient:
     async def get_log_history_detailed(self, *, topic: str, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> Response[ErrorEnvelope | LogHistoryPage]:
         """Generated get_log_history operation."""
         return cast(Response[ErrorEnvelope | LogHistoryPage], await self._owner.async_call_generated('get_log_history', parameters={'topic': topic, 'before': before, 'file_id': file_id}, body=None, authenticated=True, detailed=True))
+
+    async def get_logging_config(self) -> ErrorEnvelope | LoggingConfigResponse | None:
+        """Generated get_logging_config operation."""
+        return cast(ErrorEnvelope | LoggingConfigResponse | None, await self._owner.async_call_generated('get_logging_config', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def get_logging_config_detailed(self) -> Response[ErrorEnvelope | LoggingConfigResponse]:
+        """Generated get_logging_config operation."""
+        return cast(Response[ErrorEnvelope | LoggingConfigResponse], await self._owner.async_call_generated('get_logging_config', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def get_panorama(self) -> ErrorEnvelope | File | None:
         """Generated get_panorama operation."""
@@ -890,6 +960,14 @@ class RestClient:
         """Generated list_integration_tokens operation."""
         return cast(Response[ErrorEnvelope | list[IntegrationTokenInfo]], await self._owner.async_call_generated('list_integration_tokens', parameters={'limit': limit, 'offset': offset, 'status': status}, body=None, authenticated=True, detailed=True))
 
+    async def list_log_files(self, *, scope: ListLogFilesScope | Unset=ListLogFilesScope.APP, server_name: None | str | Unset=UNSET) -> ErrorEnvelope | ListLogFilesResponse | None:
+        """Generated list_log_files operation."""
+        return cast(ErrorEnvelope | ListLogFilesResponse | None, await self._owner.async_call_generated('list_log_files', parameters={'scope': scope, 'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def list_log_files_detailed(self, *, scope: ListLogFilesScope | Unset=ListLogFilesScope.APP, server_name: None | str | Unset=UNSET) -> Response[ErrorEnvelope | ListLogFilesResponse]:
+        """Generated list_log_files operation."""
+        return cast(Response[ErrorEnvelope | ListLogFilesResponse], await self._owner.async_call_generated('list_log_files', parameters={'scope': scope, 'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def list_login_sessions(self) -> ErrorEnvelope | list[LoginSessionInfo] | None:
         """Generated list_login_sessions operation."""
         return cast(ErrorEnvelope | list[LoginSessionInfo] | None, await self._owner.async_call_generated('list_login_sessions', parameters={}, body=None, authenticated=True, typed=True))
@@ -1130,6 +1208,22 @@ class RestClient:
         """Generated remove_allowlist_players operation."""
         return cast(Response[ErrorEnvelope | RemoveFromAllowlistResponse], await self._owner.async_call_generated('remove_allowlist_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
+    async def remove_permissions(self, server_name: str, *, body: PermissionsRemovePayload) -> ErrorEnvelope | RemovePermissionsResponse | None:
+        """Generated remove_permissions operation."""
+        return cast(ErrorEnvelope | RemovePermissionsResponse | None, await self._owner.async_call_generated('remove_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def remove_permissions_detailed(self, server_name: str, *, body: PermissionsRemovePayload) -> Response[ErrorEnvelope | RemovePermissionsResponse]:
+        """Generated remove_permissions operation."""
+        return cast(Response[ErrorEnvelope | RemovePermissionsResponse], await self._owner.async_call_generated('remove_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def remove_players(self, *, body: RemovePlayersPayload) -> ErrorEnvelope | RemovePlayersResponse | None:
+        """Generated remove_players operation."""
+        return cast(ErrorEnvelope | RemovePlayersResponse | None, await self._owner.async_call_generated('remove_players', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def remove_players_detailed(self, *, body: RemovePlayersPayload) -> Response[ErrorEnvelope | RemovePlayersResponse]:
+        """Generated remove_players operation."""
+        return cast(Response[ErrorEnvelope | RemovePlayersResponse], await self._owner.async_call_generated('remove_players', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def remove_server_ban(self, server_name: str, *, body: BanRemoveRequest) -> ErrorEnvelope | RemoveServerBanResponse | None:
         """Generated remove_server_ban operation."""
         return cast(ErrorEnvelope | RemoveServerBanResponse | None, await self._owner.async_call_generated('remove_server_ban', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
@@ -1314,6 +1408,14 @@ class RestClient:
         """Generated scan_players operation."""
         return cast(Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse], await self._owner.async_call_generated('scan_players', parameters={}, body=None, authenticated=True, detailed=True))
 
+    async def search_log_file(self, filename: str, *, search: str, scope: SearchLogFileScope | Unset=SearchLogFileScope.SERVER, server_name: None | str | Unset=UNSET, max_matches: int | Unset=500) -> ErrorEnvelope | LogRawSearchResponse | None:
+        """Generated search_log_file operation."""
+        return cast(ErrorEnvelope | LogRawSearchResponse | None, await self._owner.async_call_generated('search_log_file', parameters={'filename': filename, 'search': search, 'scope': scope, 'server_name': server_name, 'max_matches': max_matches}, body=None, authenticated=True, typed=True))
+
+    async def search_log_file_detailed(self, filename: str, *, search: str, scope: SearchLogFileScope | Unset=SearchLogFileScope.SERVER, server_name: None | str | Unset=UNSET, max_matches: int | Unset=500) -> Response[ErrorEnvelope | LogRawSearchResponse]:
+        """Generated search_log_file operation."""
+        return cast(Response[ErrorEnvelope | LogRawSearchResponse], await self._owner.async_call_generated('search_log_file', parameters={'filename': filename, 'search': search, 'scope': scope, 'server_name': server_name, 'max_matches': max_matches}, body=None, authenticated=True, detailed=True))
+
     async def send_command(self, server_name: str, *, body: CommandPayload) -> ErrorEnvelope | SendCommandResponse | None:
         """Generated send_command operation."""
         return cast(ErrorEnvelope | SendCommandResponse | None, await self._owner.async_call_generated('send_command', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
@@ -1442,6 +1544,22 @@ class RestClient:
         """Generated update_addon_subpack operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('update_addon_subpack', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
+    async def update_logging_config(self, *, body: UpdateLoggingConfigRequest) -> ErrorEnvelope | LoggingConfigResponse | None:
+        """Generated update_logging_config operation."""
+        return cast(ErrorEnvelope | LoggingConfigResponse | None, await self._owner.async_call_generated('update_logging_config', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def update_logging_config_detailed(self, *, body: UpdateLoggingConfigRequest) -> Response[ErrorEnvelope | LoggingConfigResponse]:
+        """Generated update_logging_config operation."""
+        return cast(Response[ErrorEnvelope | LoggingConfigResponse], await self._owner.async_call_generated('update_logging_config', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def update_player(self, xuid: str, *, body: UpdatePlayerPayload) -> ErrorEnvelope | UpdatePlayerResponse | None:
+        """Generated update_player operation."""
+        return cast(ErrorEnvelope | UpdatePlayerResponse | None, await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, typed=True))
+
+    async def update_player_detailed(self, xuid: str, *, body: UpdatePlayerPayload) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
+        """Generated update_player operation."""
+        return cast(Response[ErrorEnvelope | UpdatePlayerResponse], await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, detailed=True))
+
     async def update_plugin_settings(self, plugin_name: str, *, body: PluginSettingsPayload) -> ErrorEnvelope | SetPluginSettingResponse | None:
         """Generated update_plugin_settings operation."""
         return cast(ErrorEnvelope | SetPluginSettingResponse | None, await self._owner.async_call_generated('update_plugin_settings', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
@@ -1481,6 +1599,22 @@ class RestClient:
     async def upload_custom_zip_detailed(self, *, body: BodyUploadCustomZip, overwrite: bool | Unset=False) -> Response[CustomZipUploadResponse | ErrorEnvelope]:
         """Generated upload_custom_zip operation."""
         return cast(Response[CustomZipUploadResponse | ErrorEnvelope], await self._owner.async_call_generated('upload_custom_zip', parameters={'overwrite': overwrite}, body=body, authenticated=True, detailed=True))
+
+    async def upload_plugin(self, *, body: BodyUploadPlugin, overwrite: bool | Unset=False) -> ErrorEnvelope | PluginUploadResponse | None:
+        """Generated upload_plugin operation."""
+        return cast(ErrorEnvelope | PluginUploadResponse | None, await self._owner.async_call_generated('upload_plugin', parameters={'overwrite': overwrite}, body=body, authenticated=True, typed=True))
+
+    async def upload_plugin_detailed(self, *, body: BodyUploadPlugin, overwrite: bool | Unset=False) -> Response[ErrorEnvelope | PluginUploadResponse]:
+        """Generated upload_plugin operation."""
+        return cast(Response[ErrorEnvelope | PluginUploadResponse], await self._owner.async_call_generated('upload_plugin', parameters={'overwrite': overwrite}, body=body, authenticated=True, detailed=True))
+
+    async def upload_theme(self, *, body: BodyUploadTheme, overwrite: bool | Unset=False) -> ErrorEnvelope | ThemeUploadResponse | None:
+        """Generated upload_theme operation."""
+        return cast(ErrorEnvelope | ThemeUploadResponse | None, await self._owner.async_call_generated('upload_theme', parameters={'overwrite': overwrite}, body=body, authenticated=True, typed=True))
+
+    async def upload_theme_detailed(self, *, body: BodyUploadTheme, overwrite: bool | Unset=False) -> Response[ErrorEnvelope | ThemeUploadResponse]:
+        """Generated upload_theme operation."""
+        return cast(Response[ErrorEnvelope | ThemeUploadResponse], await self._owner.async_call_generated('upload_theme', parameters={'overwrite': overwrite}, body=body, authenticated=True, detailed=True))
 
     async def validate_registration_token(self, token: str) -> BaseApiResponse | ErrorEnvelope | None:
         """Generated validate_registration_token operation."""

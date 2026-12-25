@@ -1,12 +1,15 @@
 import logging
+from pathlib import Path
 from typing import Literal, cast
 
 from ..generated.models.get_plugin_settings_scope import GetPluginSettingsScope
 from ..models import (
+    DeletePluginResponse,
     GetPluginSettingsResponse,
     GetPluginStatusesResponse,
     PluginSettingsPayload,
     PluginStatusSetPayload,
+    PluginUploadResponse,
     ReloadPluginsResponse,
     SetPluginSettingResponse,
     SetPluginStatusResponse,
@@ -88,6 +91,59 @@ class PluginsService(Service):
         )
         return cast(
             ReloadPluginsResponse, parse_response(ReloadPluginsResponse, response)
+        )
+
+    async def async_upload_plugin(
+        self, file_path: str | Path, *, overwrite: bool = False
+    ) -> PluginUploadResponse:
+        """Upload a standalone ``.py`` or package ``.zip`` plugin.
+
+        :param file_path: Local path to the ``.py`` or ``.zip`` plugin file.
+        :param overwrite: Whether to replace an existing user plugin with the same name.
+        :returns: `PluginUploadResponse`.
+        """
+        from ..exceptions import NotFoundError
+
+        dynamic = self._owner
+        await dynamic.async_discover_api()
+        if "upload_plugin" not in dynamic.operations:
+            raise NotFoundError(
+                "This server does not advertise an upload_plugin operation in OpenAPI."
+            )
+        path = Path(file_path)
+        content_type = (
+            "application/zip" if path.suffix.lower() == ".zip" else "text/x-python"
+        )
+        _LOGGER.info("Uploading plugin '%s' (overwrite=%s).", path.name, overwrite)
+        with path.open("rb") as handle:
+            response = await dynamic.async_call_operation(
+                "upload_plugin",
+                query={"overwrite": overwrite},
+                files={"file": (path.name, handle, content_type)},
+            )
+        return cast(
+            PluginUploadResponse,
+            parse_response(PluginUploadResponse, response),
+        )
+
+    async def async_delete_plugin(self, plugin_name: str) -> DeletePluginResponse:
+        """Delete a user-installed plugin or revert a built-in plugin override.
+
+        :param plugin_name: The name of the plugin to delete.
+        :returns: `DeletePluginResponse`.
+        :raises ValueError: If plugin_name is empty.
+        """
+        if not plugin_name:
+            raise ValueError("Plugin name cannot be empty.")
+        _LOGGER.info("Deleting user plugin '%s'.", plugin_name)
+        response = await self.async_call_generated(
+            "delete_plugin",
+            parameters={"plugin_name": plugin_name},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            DeletePluginResponse, parse_response(DeletePluginResponse, response)
         )
 
     async def async_trigger_plugin_event(

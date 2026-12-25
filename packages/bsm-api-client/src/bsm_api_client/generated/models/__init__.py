@@ -25,6 +25,8 @@ from .body_import_server_snapshot import BodyImportServerSnapshot
 from .body_login import BodyLogin
 from .body_upload_content_file import BodyUploadContentFile
 from .body_upload_custom_zip import BodyUploadCustomZip
+from .body_upload_plugin import BodyUploadPlugin
+from .body_upload_theme import BodyUploadTheme
 from .change_password_payload import ChangePasswordPayload
 from .command_payload import CommandPayload
 from .compare_diagnostic_snapshots_request import CompareDiagnosticSnapshotsRequest
@@ -38,8 +40,10 @@ from .current_account_response import CurrentAccountResponse
 from .custom_zip_upload_response import CustomZipUploadResponse
 from .custom_zips_response import CustomZipsResponse
 from .delete_content_file_category import DeleteContentFileCategory
+from .delete_plugin_response import DeletePluginResponse
 from .destination_cleanup_payload import DestinationCleanupPayload
 from .download_content_file_category import DownloadContentFileCategory
+from .download_log_file_scope import DownloadLogFileScope
 from .error_envelope import ErrorEnvelope
 from .event_catalog import EventCatalog
 from .event_diagnostics import EventDiagnostics
@@ -66,6 +70,9 @@ from .get_diagnostic_runs_response import GetDiagnosticRunsResponse
 from .get_diagnostic_trace_response import GetDiagnosticTraceResponse
 from .get_event_activity_phase_type_0 import GetEventActivityPhaseType0
 from .get_event_activity_status_type_0 import GetEventActivityStatusType0
+from .get_log_file_content_scope import GetLogFileContentScope
+from .get_log_file_entries_order import GetLogFileEntriesOrder
+from .get_log_file_entries_scope import GetLogFileEntriesScope
 from .get_permissions_response import GetPermissionsResponse
 from .get_plugin_settings_response import GetPluginSettingsResponse
 from .get_plugin_settings_scope import GetPluginSettingsScope
@@ -85,19 +92,26 @@ from .list_available_addons_response import ListAvailableAddonsResponse
 from .list_available_worlds_response import ListAvailableWorldsResponse
 from .list_installed_addons_response import ListInstalledAddonsResponse
 from .list_integration_tokens_status import ListIntegrationTokensStatus
+from .list_log_files_response import ListLogFilesResponse
+from .list_log_files_scope import ListLogFilesScope
 from .list_schedules_response import ListSchedulesResponse
 from .list_snapshots_response import ListSnapshotsResponse
+from .log_entries_page_response import LogEntriesPageResponse
 from .log_history_page import LogHistoryPage
+from .log_raw_search_response import LogRawSearchResponse
+from .logging_config_response import LoggingConfigResponse
 from .login_session_info import LoginSessionInfo
 from .manage_snapshot_response import ManageSnapshotResponse
 from .passkey_info import PasskeyInfo
 from .passkey_login_options_request import PasskeyLoginOptionsRequest
 from .passkey_login_verify_request import PasskeyLoginVerifyRequest
 from .passkey_options_response import PasskeyOptionsResponse
+from .permissions_remove_payload import PermissionsRemovePayload
 from .permissions_set_payload import PermissionsSetPayload
 from .plugin_pages_response import PluginPagesResponse
 from .plugin_settings_payload import PluginSettingsPayload
 from .plugin_status_set_payload import PluginStatusSetPayload
+from .plugin_upload_response import PluginUploadResponse
 from .profile_update_payload import ProfileUpdatePayload
 from .properties_payload import PropertiesPayload
 from .prune_download_cache_response import PruneDownloadCacheResponse
@@ -109,6 +123,9 @@ from .reload_global_settings_response import ReloadGlobalSettingsResponse
 from .reload_plugins_response import ReloadPluginsResponse
 from .reload_single_plugin_response import ReloadSinglePluginResponse
 from .remove_from_allowlist_response import RemoveFromAllowlistResponse
+from .remove_permissions_response import RemovePermissionsResponse
+from .remove_players_payload import RemovePlayersPayload
+from .remove_players_response import RemovePlayersResponse
 from .remove_server_ban_response import RemoveServerBanResponse
 from .rename_passkey import RenamePasskey
 from .rename_session import RenameSession
@@ -119,6 +136,7 @@ from .revoke_trusted_devices import RevokeTrustedDevices
 from .runtime_status import RuntimeStatus
 from .scan_and_update_player_db_response import ScanAndUpdatePlayerDbResponse
 from .scheduled_task import ScheduledTask
+from .search_log_file_scope import SearchLogFileScope
 from .security_event_info import SecurityEventInfo
 from .security_status import SecurityStatus
 from .send_command_response import SendCommandResponse
@@ -149,14 +167,18 @@ from .task_accepted_response import TaskAcceptedResponse
 from .task_snapshot import TaskSnapshot
 from .theme_list_response import ThemeListResponse
 from .theme_update_payload import ThemeUpdatePayload
+from .theme_upload_response import ThemeUploadResponse
 from .token_response import TokenResponse
 from .trigger_event_payload import TriggerEventPayload
 from .trigger_external_app_event_response import TriggerExternalAppEventResponse
 from .trusted_device_info import TrustedDeviceInfo
+from .update_logging_config_request import UpdateLoggingConfigRequest
+from .update_player_payload import UpdatePlayerPayload
+from .update_player_response import UpdatePlayerResponse
 from .update_user_role_payload import UpdateUserRolePayload
 from .user_login_payload import UserLoginPayload
 from .user_response import UserResponse
 from .verified_security import VerifiedSecurity
 from .verify_passkey_assertion import VerifyPasskeyAssertion
 from .verify_security import VerifySecurity
-__all__ = ['AccessPolicyInfo', 'AccessPreview', 'AccessServerInfo', 'AccountPermissionsInfo', 'AccountServerAccessInfo', 'AddPlayersManuallyResponse', 'AddPlayersPayload', 'AddServerBanResponse', 'AddToAllowlistResponse', 'AddonBatchActionPayload', 'AddonInstallPayload', 'AddonReorderPayload', 'AddonSubpackPayload', 'AllowlistAddPayload', 'AllowlistRemovePayload', 'AuditLogResponse', 'BackupHealthResponse', 'BackupKeyInfo', 'BackupKeysInfo', 'BanAddRequest', 'BanRemoveRequest', 'BaseApiResponse', 'BodyImportServerSnapshot', 'BodyLogin', 'BodyUploadContentFile', 'BodyUploadCustomZip', 'ChangePasswordPayload', 'CommandPayload', 'CompareDiagnosticSnapshotsRequest', 'CompareDiagnosticSnapshotsResponse', 'CompletePasskeyRegistration', 'ContentUploadResponse', 'ControlSchedulePayload', 'CreateIntegrationToken', 'CreatedIntegrationToken', 'CurrentAccountResponse', 'CustomZipUploadResponse', 'CustomZipsResponse', 'DeleteContentFileCategory', 'DestinationCleanupPayload', 'DownloadContentFileCategory', 'ErrorEnvelope', 'EventCatalog', 'EventDiagnostics', 'FactorCode', 'FactorEnrollment', 'FileNamePayload', 'GenerateTokenPayload', 'GetAllGlobalSettingsResponse', 'GetAllKnownPlayersResponse', 'GetAllServerSettingsResponse', 'GetAllServersDataResponse', 'GetAllowlistResponse', 'GetApplicationDiagnosticsResponse', 'GetApplicationHealthResponse', 'GetApplicationMetricsResponse', 'GetBedrockProcessInfoResponse', 'GetDiagnosticActivityPhaseType0', 'GetDiagnosticActivityResponse', 'GetDiagnosticActivityStatusType0', 'GetDiagnosticHistoryOutcomeType0', 'GetDiagnosticHistoryResponse', 'GetDiagnosticReportResponse', 'GetDiagnosticRunsResponse', 'GetDiagnosticTraceResponse', 'GetEventActivityPhaseType0', 'GetEventActivityStatusType0', 'GetPermissionsResponse', 'GetPluginSettingsResponse', 'GetPluginSettingsScope', 'GetPluginStatusesResponse', 'GetPropertiesResponse', 'GetRawPropertiesResponse', 'GetServerBansResponse', 'GetServerProcessResponse', 'GetServerRunningStatusResponse', 'GetSystemAndAppInfoResponse', 'InstallConfirmationResponse', 'InstallServerPayload', 'InstallationAcceptedResponse', 'IntegrationTokenInfo', 'ListAccountIntegrationTokensStatus', 'ListAvailableAddonsResponse', 'ListAvailableWorldsResponse', 'ListInstalledAddonsResponse', 'ListIntegrationTokensStatus', 'ListSchedulesResponse', 'ListSnapshotsResponse', 'LogHistoryPage', 'LoginSessionInfo', 'ManageSnapshotResponse', 'PasskeyInfo', 'PasskeyLoginOptionsRequest', 'PasskeyLoginVerifyRequest', 'PasskeyOptionsResponse', 'PermissionsSetPayload', 'PluginPagesResponse', 'PluginSettingsPayload', 'PluginStatusSetPayload', 'ProfileUpdatePayload', 'PropertiesPayload', 'PruneDownloadCacheResponse', 'PruneDownloadsPayload', 'RecoveryCodes', 'RecoveryReportResponse', 'RegistrationResponse', 'ReloadGlobalSettingsResponse', 'ReloadPluginsResponse', 'ReloadSinglePluginResponse', 'RemoveFromAllowlistResponse', 'RemoveServerBanResponse', 'RenamePasskey', 'RenameSession', 'RestartServerResponse', 'RestoreRecoveryResponse', 'RevokeSessions', 'RevokeTrustedDevices', 'RuntimeStatus', 'ScanAndUpdatePlayerDbResponse', 'ScheduledTask', 'SecurityEventInfo', 'SecurityStatus', 'SendCommandResponse', 'ServerSettingItemPayload', 'ServerSummary', 'SetAccountPermissions', 'SetGlobalSettingResponse', 'SetPermissionsResponse', 'SetPluginSettingResponse', 'SetPluginStatusResponse', 'SetPropertiesResponse', 'SetServerAccess', 'SetServerSettingResponse', 'SettingItemPayload', 'SetupStatusResponse', 'ShutdownRequest', 'ShutdownResponse', 'SnapshotCopyPayload', 'SnapshotCreatePayload', 'SnapshotInspectPayload', 'SnapshotManagePayload', 'SnapshotPlanPayload', 'SnapshotRestorePayload', 'StartServerResponse', 'StopServerResponse', 'SuccessResponse', 'TaskAcceptedResponse', 'TaskSnapshot', 'ThemeListResponse', 'ThemeUpdatePayload', 'TokenResponse', 'TriggerEventPayload', 'TriggerExternalAppEventResponse', 'TrustedDeviceInfo', 'UpdateUserRolePayload', 'UserLoginPayload', 'UserResponse', 'VerifiedSecurity', 'VerifyPasskeyAssertion', 'VerifySecurity']
+__all__ = ['AccessPolicyInfo', 'AccessPreview', 'AccessServerInfo', 'AccountPermissionsInfo', 'AccountServerAccessInfo', 'AddPlayersManuallyResponse', 'AddPlayersPayload', 'AddServerBanResponse', 'AddToAllowlistResponse', 'AddonBatchActionPayload', 'AddonInstallPayload', 'AddonReorderPayload', 'AddonSubpackPayload', 'AllowlistAddPayload', 'AllowlistRemovePayload', 'AuditLogResponse', 'BackupHealthResponse', 'BackupKeyInfo', 'BackupKeysInfo', 'BanAddRequest', 'BanRemoveRequest', 'BaseApiResponse', 'BodyImportServerSnapshot', 'BodyLogin', 'BodyUploadContentFile', 'BodyUploadCustomZip', 'BodyUploadPlugin', 'BodyUploadTheme', 'ChangePasswordPayload', 'CommandPayload', 'CompareDiagnosticSnapshotsRequest', 'CompareDiagnosticSnapshotsResponse', 'CompletePasskeyRegistration', 'ContentUploadResponse', 'ControlSchedulePayload', 'CreateIntegrationToken', 'CreatedIntegrationToken', 'CurrentAccountResponse', 'CustomZipUploadResponse', 'CustomZipsResponse', 'DeleteContentFileCategory', 'DeletePluginResponse', 'DestinationCleanupPayload', 'DownloadContentFileCategory', 'DownloadLogFileScope', 'ErrorEnvelope', 'EventCatalog', 'EventDiagnostics', 'FactorCode', 'FactorEnrollment', 'FileNamePayload', 'GenerateTokenPayload', 'GetAllGlobalSettingsResponse', 'GetAllKnownPlayersResponse', 'GetAllServerSettingsResponse', 'GetAllServersDataResponse', 'GetAllowlistResponse', 'GetApplicationDiagnosticsResponse', 'GetApplicationHealthResponse', 'GetApplicationMetricsResponse', 'GetBedrockProcessInfoResponse', 'GetDiagnosticActivityPhaseType0', 'GetDiagnosticActivityResponse', 'GetDiagnosticActivityStatusType0', 'GetDiagnosticHistoryOutcomeType0', 'GetDiagnosticHistoryResponse', 'GetDiagnosticReportResponse', 'GetDiagnosticRunsResponse', 'GetDiagnosticTraceResponse', 'GetEventActivityPhaseType0', 'GetEventActivityStatusType0', 'GetLogFileContentScope', 'GetLogFileEntriesOrder', 'GetLogFileEntriesScope', 'GetPermissionsResponse', 'GetPluginSettingsResponse', 'GetPluginSettingsScope', 'GetPluginStatusesResponse', 'GetPropertiesResponse', 'GetRawPropertiesResponse', 'GetServerBansResponse', 'GetServerProcessResponse', 'GetServerRunningStatusResponse', 'GetSystemAndAppInfoResponse', 'InstallConfirmationResponse', 'InstallServerPayload', 'InstallationAcceptedResponse', 'IntegrationTokenInfo', 'ListAccountIntegrationTokensStatus', 'ListAvailableAddonsResponse', 'ListAvailableWorldsResponse', 'ListInstalledAddonsResponse', 'ListIntegrationTokensStatus', 'ListLogFilesResponse', 'ListLogFilesScope', 'ListSchedulesResponse', 'ListSnapshotsResponse', 'LogEntriesPageResponse', 'LogHistoryPage', 'LogRawSearchResponse', 'LoggingConfigResponse', 'LoginSessionInfo', 'ManageSnapshotResponse', 'PasskeyInfo', 'PasskeyLoginOptionsRequest', 'PasskeyLoginVerifyRequest', 'PasskeyOptionsResponse', 'PermissionsRemovePayload', 'PermissionsSetPayload', 'PluginPagesResponse', 'PluginSettingsPayload', 'PluginStatusSetPayload', 'PluginUploadResponse', 'ProfileUpdatePayload', 'PropertiesPayload', 'PruneDownloadCacheResponse', 'PruneDownloadsPayload', 'RecoveryCodes', 'RecoveryReportResponse', 'RegistrationResponse', 'ReloadGlobalSettingsResponse', 'ReloadPluginsResponse', 'ReloadSinglePluginResponse', 'RemoveFromAllowlistResponse', 'RemovePermissionsResponse', 'RemovePlayersPayload', 'RemovePlayersResponse', 'RemoveServerBanResponse', 'RenamePasskey', 'RenameSession', 'RestartServerResponse', 'RestoreRecoveryResponse', 'RevokeSessions', 'RevokeTrustedDevices', 'RuntimeStatus', 'ScanAndUpdatePlayerDbResponse', 'ScheduledTask', 'SearchLogFileScope', 'SecurityEventInfo', 'SecurityStatus', 'SendCommandResponse', 'ServerSettingItemPayload', 'ServerSummary', 'SetAccountPermissions', 'SetGlobalSettingResponse', 'SetPermissionsResponse', 'SetPluginSettingResponse', 'SetPluginStatusResponse', 'SetPropertiesResponse', 'SetServerAccess', 'SetServerSettingResponse', 'SettingItemPayload', 'SetupStatusResponse', 'ShutdownRequest', 'ShutdownResponse', 'SnapshotCopyPayload', 'SnapshotCreatePayload', 'SnapshotInspectPayload', 'SnapshotManagePayload', 'SnapshotPlanPayload', 'SnapshotRestorePayload', 'StartServerResponse', 'StopServerResponse', 'SuccessResponse', 'TaskAcceptedResponse', 'TaskSnapshot', 'ThemeListResponse', 'ThemeUpdatePayload', 'ThemeUploadResponse', 'TokenResponse', 'TriggerEventPayload', 'TriggerExternalAppEventResponse', 'TrustedDeviceInfo', 'UpdateLoggingConfigRequest', 'UpdatePlayerPayload', 'UpdatePlayerResponse', 'UpdateUserRolePayload', 'UserLoginPayload', 'UserResponse', 'VerifiedSecurity', 'VerifyPasskeyAssertion', 'VerifySecurity']

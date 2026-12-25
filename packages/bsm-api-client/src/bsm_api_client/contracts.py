@@ -53,35 +53,6 @@ class AccountPermissionsInfo(ContractModel):
     user_id: int = Field(..., title="User Id")
 
 
-class AddPlayersManuallyResponse(ContractModel):
-    """Validate and serialize the AddPlayersManuallyResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    count: int = Field(..., ge=0, title="Count")
-    message: str | None = Field(None, title="Message")
-    parsed_count: int = Field(..., ge=0, title="Parsed Count")
-    status: Literal["success"] = Field("success", title="Status")
-    submitted_count: int = Field(..., ge=0, title="Submitted Count")
-    unique_count: int = Field(..., ge=0, title="Unique Count")
-
-
-Player = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
-
-
-class AddPlayersPayload(ContractModel):
-    """Request model for manually adding players to the database.
-
-    Each string in the 'players' list should be in the format "gamertag:xuid"."""
-
-    model_config = ConfigDict(extra="forbid")
-    players: list[Player] = Field(
-        ...,
-        description='List of player strings, e.g., ["PlayerOne:123xuid", "PlayerTwo:456xuid"]',
-        min_length=1,
-        title="Players",
-    )
-
-
 class AddonActionItem(ContractModel):
     """Identifies one installed addon pack for a batch action."""
 
@@ -220,7 +191,16 @@ class AllowlistPlayer(ContractModel):
     xuid: str | None = Field(None, title="Xuid")
 
 
-Xuid = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Xuid")]
+Xuid = Annotated[
+    str,
+    Field(
+        examples=["2535412345678901"],
+        max_length=20,
+        min_length=1,
+        pattern="^\\d{1,20}$",
+        title="Xuid",
+    ),
+]
 
 
 class AllowlistPlayerPayload(ContractModel):
@@ -230,6 +210,9 @@ class AllowlistPlayerPayload(ContractModel):
     ignoresPlayerLimit: bool | None = Field(False, title="Ignoresplayerlimit")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
     xuid: Xuid | None = Field(None, title="Xuid")
+
+
+Player = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
 
 
 class AllowlistRemovePayload(ContractModel):
@@ -405,7 +388,14 @@ class BanPlayerPayload(ContractModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
     reason: str | None = Field(None, title="Reason")
-    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
+    xuid: str = Field(
+        ...,
+        examples=["2535412345678901"],
+        max_length=20,
+        min_length=1,
+        pattern="^\\d{1,20}$",
+        title="Xuid",
+    )
 
 
 class BanRemoveRequest(ContractModel):
@@ -459,6 +449,22 @@ class BodyUploadContentFile(ContractModel):
 
 
 class BodyUploadCustomZip(ContractModel):
+    file: bytes = Field(
+        ...,
+        json_schema_extra={"contentMediaType": "application/octet-stream"},
+        title="File",
+    )
+
+
+class BodyUploadPlugin(ContractModel):
+    file: bytes = Field(
+        ...,
+        json_schema_extra={"contentMediaType": "application/octet-stream"},
+        title="File",
+    )
+
+
+class BodyUploadTheme(ContractModel):
     file: bytes = Field(
         ...,
         json_schema_extra={"contentMediaType": "application/octet-stream"},
@@ -632,6 +638,18 @@ class CustomZipsResponse(ContractModel):
     items: list[CustomZipInfo] | None = Field(None, title="Items")
     message: str | None = Field(None, title="Message")
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+
+
+class DeletePluginResponse(ContractModel):
+    """Response model for deleting a user-installed plugin or override."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    plugin_name: str = Field(..., title="Plugin Name")
+    reverted_to_builtin: bool | None = Field(False, title="Reverted To Builtin")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
 
 
 class DestinationCleanupPayload(ContractModel):
@@ -1074,6 +1092,30 @@ class ListenerRecord(ContractModel):
     subscription_id: str = Field(..., title="Subscription Id")
 
 
+class LogEntry(ContractModel):
+    """One structured application log record with optional multiline traceback."""
+
+    level: str = Field(..., title="Level")
+    line_number: int = Field(..., title="Line Number")
+    logger: str = Field(..., title="Logger")
+    message: str = Field(..., title="Message")
+    server_name: str | None = Field(None, title="Server Name")
+    timestamp: str | None = Field(None, title="Timestamp")
+    traceback: str | None = Field(None, title="Traceback")
+
+
+class LogFileInfo(ContractModel):
+    """Metadata for a single discoverable application or server log file."""
+
+    filename: str = Field(..., title="Filename")
+    is_active: bool | None = Field(False, title="Is Active")
+    is_rotated: bool | None = Field(False, title="Is Rotated")
+    modified_at: str = Field(..., title="Modified At")
+    scope: Literal["app", "server"] = Field(..., title="Scope")
+    server_name: str | None = Field(None, title="Server Name")
+    size_bytes: int = Field(..., title="Size Bytes")
+
+
 class LogHistoryPage(ContractModel):
     """Validate and serialize the LogHistoryPage contract."""
 
@@ -1082,6 +1124,37 @@ class LogHistoryPage(ContractModel):
     file_id: str = Field(..., title="File Id")
     has_more: bool = Field(..., title="Has More")
     start: int = Field(..., title="Start")
+
+
+class LogRawSearchMatch(ContractModel):
+    """One matching line from a raw log text search."""
+
+    line: str = Field(..., title="Line")
+    line_number: int = Field(..., title="Line Number")
+
+
+class LogRawSearchResponse(ContractModel):
+    """Bounded text search matches for a raw or server log file."""
+
+    file_id: str = Field(..., title="File Id")
+    filename: str = Field(..., title="Filename")
+    matches: list[LogRawSearchMatch] = Field(..., title="Matches")
+    total_matched: int = Field(..., title="Total Matched")
+    truncated: bool | None = Field(False, title="Truncated")
+
+
+class LoggingConfigResponse(ContractModel):
+    """Effective DB-free bootstrap logging configuration."""
+
+    console_logging_level: Literal[
+        "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "NOTSET"
+    ] = Field(..., title="Console Logging Level")
+    log_backup_count: int = Field(..., title="Log Backup Count")
+    log_keep: int = Field(..., title="Log Keep")
+    log_max_bytes: int = Field(..., title="Log Max Bytes")
+    logging_level: Literal[
+        "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "NOTSET"
+    ] = Field(..., title="Logging Level")
 
 
 class LoginSessionInfo(ContractModel):
@@ -1222,6 +1295,18 @@ class PasskeyOptionsResponse(ContractModel):
     public_key: dict[str, Any] = Field(..., title="Public Key")
 
 
+class PermissionsRemovePayload(ContractModel):
+    """Request model for removing multiple player permissions by XUID."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[Player] = Field(
+        ...,
+        description="List of player XUIDs to remove from permissions.",
+        min_length=1,
+        title="Players",
+    )
+
+
 class PersistenceDiagnostics(ContractModel):
     """Validate and serialize the PersistenceDiagnostics contract."""
 
@@ -1251,6 +1336,21 @@ class PlayerInfo(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
+class PlayerPayload(ContractModel):
+    """Single player entry for adding or updating the global player database."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
+    xuid: str = Field(
+        ...,
+        examples=["2535412345678901"],
+        max_length=20,
+        min_length=1,
+        pattern="^\\d{1,20}$",
+        title="Xuid",
+    )
+
+
 class PlayerPermission(ContractModel):
     """Validate and serialize the PlayerPermission contract."""
 
@@ -1271,7 +1371,14 @@ class PlayerPermissionPayload(ContractModel):
     permission: Literal["visitor", "member", "operator"] = Field(
         ..., title="Permission"
     )
-    xuid: str = Field(..., min_length=1, pattern=".*\\S.*", title="Xuid")
+    xuid: str = Field(
+        ...,
+        examples=["2535412345678901"],
+        max_length=20,
+        min_length=1,
+        pattern="^\\d{1,20}$",
+        title="Xuid",
+    )
 
 
 class PluginDiagnostic(ContractModel):
@@ -1304,7 +1411,12 @@ class PluginInfo(ContractModel):
     has_global_settings: bool | None = Field(False, title="Has Global Settings")
     has_server_settings: bool | None = Field(False, title="Has Server Settings")
     has_settings: bool | None = Field(False, title="Has Settings")
+    overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
     permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_type: Literal["standalone", "package"] | None = Field(
+        "standalone", title="Plugin Type"
+    )
+    source: Literal["builtin", "user"] | None = Field("user", title="Source")
     status: str | None = Field("UNKNOWN", title="Status")
     version: str | None = Field("N/A", title="Version")
 
@@ -1347,6 +1459,23 @@ class PluginStatusSetPayload(ContractModel):
         description="Set to true to enable the plugin, false to disable.",
         title="Enabled",
     )
+
+
+class PluginUploadResponse(ContractModel):
+    """Response model for uploading a standalone or package plugin."""
+
+    model_config = ConfigDict(extra="forbid")
+    author: str | None = Field("", title="Author")
+    description: str | None = Field("", title="Description")
+    enabled: bool | None = Field(False, title="Enabled")
+    message: str | None = Field(None, title="Message")
+    overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
+    permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_name: str = Field(..., title="Plugin Name")
+    plugin_type: Literal["standalone", "package"] = Field(..., title="Plugin Type")
+    source: Literal["user", "override"] = Field(..., title="Source")
+    status: Literal["success"] = Field("success", title="Status")
+    version: str = Field(..., title="Version")
 
 
 class PluginValues(ContractModel):
@@ -1652,6 +1781,18 @@ class ReloadSinglePluginResponse(ContractModel):
     message: str = Field(..., title="Message")
     status: Literal["success", "skipped", "partial"] | None = Field(
         "success", title="Status"
+    )
+
+
+class RemovePlayersPayload(ContractModel):
+    """Request model for removing players from the global player database by XUID."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[Player] = Field(
+        ...,
+        description="List of player XUIDs to remove from the global player database.",
+        min_length=1,
+        title="Players",
     )
 
 
@@ -2325,6 +2466,18 @@ class ThemeUpdatePayload(ContractModel):
     theme: str = Field(..., title="Theme")
 
 
+class ThemeUploadResponse(ContractModel):
+    """Response model for uploading a custom CSS theme."""
+
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(..., title="Filename")
+    message: str | None = Field(None, title="Message")
+    size_bytes: int = Field(..., title="Size Bytes")
+    status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+    theme_name: str = Field(..., title="Theme Name")
+    url: str = Field(..., title="Url")
+
+
 class TokenResponse(ContractModel):
     """Response model for successful authentication, providing an access token."""
 
@@ -2404,6 +2557,50 @@ class TrustedDeviceInfo(ContractModel):
         ..., title="Status"
     )
     user_agent: str = Field(..., title="User Agent")
+
+
+LogBackupCount = Annotated[int, Field(ge=0, le=50, title="Log Backup Count")]
+LogKeep = Annotated[int, Field(ge=1, le=100, title="Log Keep")]
+LogMaxBytes = Annotated[int, Field(ge=65536, le=104857600, title="Log Max Bytes")]
+
+
+class UpdateLoggingConfigRequest(ContractModel):
+    """Partial update payload for DB-free bootstrap logging settings."""
+
+    model_config = ConfigDict(extra="forbid")
+    console_logging_level: (
+        Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "NOTSET"] | None
+    ) = Field(None, title="Console Logging Level")
+    log_backup_count: LogBackupCount | None = Field(None, title="Log Backup Count")
+    log_keep: LogKeep | None = Field(None, title="Log Keep")
+    log_max_bytes: LogMaxBytes | None = Field(None, title="Log Max Bytes")
+    logging_level: (
+        Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "NOTSET"] | None
+    ) = Field(None, title="Logging Level")
+
+
+class UpdatePlayerPayload(ContractModel):
+    """Request model for updating an existing player's gamertag or XUID."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
+    xuid: str = Field(
+        ...,
+        examples=["2535412345678901"],
+        max_length=20,
+        min_length=1,
+        pattern="^\\d{1,20}$",
+        title="Xuid",
+    )
+
+
+class UpdatePlayerResponse(ContractModel):
+    """Response model for updating an existing player."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: PlayerInfo
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class UpdateUserRolePayload(ContractModel):
@@ -2506,6 +2703,18 @@ class AccountServerAccessInfo(ContractModel):
     mode: Literal["all", "assigned"] = Field(..., title="Mode")
     policy_revision: str = Field(..., title="Policy Revision")
     user_id: int = Field(..., title="User Id")
+
+
+class AddPlayersPayload(ContractModel):
+    """Request model for manually adding or updating players in the database."""
+
+    model_config = ConfigDict(extra="forbid")
+    players: list[PlayerPayload] = Field(
+        ...,
+        description="List of players to add or update in the global player database.",
+        min_length=1,
+        title="Players",
+    )
 
 
 class AllowlistAddPayload(ContractModel):
@@ -2887,6 +3096,13 @@ class ListInstalledAddonsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class ListLogFilesResponse(ContractModel):
+    """Inventory of available log files for an application or server scope."""
+
+    active_filename: str | None = Field(None, title="Active Filename")
+    files: list[LogFileInfo] = Field(..., title="Files")
+
+
 class ListSchedulesResponse(ContractModel):
     """Validate and serialize the ListSchedulesResponse contract."""
 
@@ -2911,6 +3127,23 @@ class ListSnapshotsResponse(ContractModel):
     backups: list[BackupSummary] = Field(..., title="Backups")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
+
+
+class LogEntriesPageResponse(ContractModel):
+    """Filtered, paginated structured application log entries with facet counts."""
+
+    entries: list[LogEntry] = Field(..., title="Entries")
+    file_id: str = Field(..., title="File Id")
+    filename: str = Field(..., title="Filename")
+    has_more: bool = Field(..., title="Has More")
+    level_counts: dict[str, int] = Field(..., title="Level Counts")
+    limit: int = Field(..., title="Limit")
+    loggers: list[str] = Field(..., title="Loggers")
+    offset: int = Field(..., title="Offset")
+    servers: list[str] = Field(..., title="Servers")
+    total_entries: int = Field(..., title="Total Entries")
+    total_matched: int = Field(..., title="Total Matched")
+    truncated: bool | None = Field(False, title="Truncated")
 
 
 class MetricsSample(ContractModel):
@@ -3020,6 +3253,39 @@ class RemoveFromAllowlistResponse(ContractModel):
     )
 
 
+class RemovePermissionsResponse(ContractModel):
+    """Validate and serialize the RemovePermissionsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class RemovePlayersResponse(ContractModel):
+    """Batch response for removing global players."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class RemoveServerBanResponse(ContractModel):
     """Validate and serialize the RemoveServerBanResponse contract."""
 
@@ -3099,6 +3365,19 @@ class TriggerExternalAppEventResponse(ContractModel):
     details: EventDispatchSummary
     message: str = Field(..., title="Message")
     status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class AddPlayersManuallyResponse(ContractModel):
+    """Batch response for adding or updating global players."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    failed: dict[str, FailureInfo] | None = Field(None, title="Failed")
+    message: str = Field(..., title="Message")
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "failed"] | None = Field(
         "success", title="Status"
     )
 

@@ -137,7 +137,7 @@ def sync_detailed(
     
      Manually adds or updates player entries in the central player database.
     
-    :param body: Request model for manually adding players to the database. Each string in the 'players' list should be in the format "gamertag:xuid".
+    :param body: Request model for manually adding or updating players in the database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -166,7 +166,7 @@ def sync(
     
      Manually adds or updates player entries in the central player database.
     
-    :param body: Request model for manually adding players to the database. Each string in the 'players' list should be in the format "gamertag:xuid".
+    :param body: Request model for manually adding or updating players in the database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -190,7 +190,7 @@ async def asyncio_detailed(
     
      Manually adds or updates player entries in the central player database.
     
-    :param body: Request model for manually adding players to the database. Each string in the 'players' list should be in the format "gamertag:xuid".
+    :param body: Request model for manually adding or updating players in the database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -219,7 +219,7 @@ async def asyncio(
     
      Manually adds or updates player entries in the central player database.
     
-    :param body: Request model for manually adding players to the database. Each string in the 'players' list should be in the format "gamertag:xuid".
+    :param body: Request model for manually adding or updating players in the database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
