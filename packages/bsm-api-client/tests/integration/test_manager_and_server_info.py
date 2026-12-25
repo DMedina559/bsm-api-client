@@ -5,6 +5,7 @@ import pytest
 from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.models import (
     AddPlayersPayload,
+    PlayerPayload,
     PruneDownloadsPayload,
     SettingItemPayload,
 )
@@ -56,13 +57,14 @@ class TestManagerAndServerInfo:
         try:
             unique_name = f"TestPlayer_{int(time.time())}"
             unique_xuid = f"{int(time.time())}"
-            player_string = f"{unique_name}:{unique_xuid}"
 
             players_before_res = await client.players.async_get_players()
             players_before = players_before_res.players
             assert not any(p["name"] == unique_name for p in players_before)
 
-            add_payload = AddPlayersPayload(players=[player_string])
+            add_payload = AddPlayersPayload(
+                players=[PlayerPayload(name=unique_name, xuid=unique_xuid)]
+            )
             add_result = await client.players.async_add_players(add_payload)
             assert add_result.status == "success"
 

@@ -21,9 +21,11 @@ from ..models import (
     GetServerRunningStatusResponse,
     InstallServerPayload,
     InstallServerResponse,
+    PermissionsRemovePayload,
     PermissionsSetPayload,
     PropertiesPayload,
     RemoveFromAllowlistResponse,
+    RemovePermissionsResponse,
     RemoveServerBanResponse,
     RestartServerResponse,
     SendCommandResponse,
@@ -530,6 +532,32 @@ class ServersService(Service):
         return cast(
             SetPermissionsResponse,
             parse_response(SetPermissionsResponse, response),
+        )
+
+    async def async_remove_server_permissions(
+        self, server_name: str, payload: PermissionsRemovePayload
+    ) -> RemovePermissionsResponse:
+        """Removes player permission entries from a server by XUID.
+
+        :param server_name: The name of the server.
+        :param payload: A `PermissionsRemovePayload` object with XUIDs to remove.
+        :returns: `RemovePermissionsResponse`.
+        """
+        _LOGGER.info(
+            "Removing permissions for %d player(s) on server '%s'",
+            len(payload.players),
+            server_name,
+        )
+        response = await self.async_call_generated(
+            "remove_permissions",
+            parameters={"server_name": server_name},
+            body=payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            RemovePermissionsResponse,
+            parse_response(RemovePermissionsResponse, response),
         )
 
     async def async_update_server_properties(

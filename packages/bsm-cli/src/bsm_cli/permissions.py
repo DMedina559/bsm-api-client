@@ -4,10 +4,14 @@ import click
 import questionary
 
 from bsm_api_client.exceptions import NotFoundError
-from bsm_api_client.models import PermissionsSetPayload, PlayerPermissionPayload
+from bsm_api_client.models import (
+    PermissionsRemovePayload,
+    PermissionsSetPayload,
+    PlayerPermissionPayload,
+)
 from bsm_cli.allowlist import _print_batch_summary
 from bsm_cli.completion import complete_server
-from bsm_cli.output import fail, get_client
+from bsm_cli.output import emit, fail, get_client
 
 
 @click.group()
@@ -91,6 +95,72 @@ async def set_perm(
             response,
             applied_label="Updated XUIDs",
             skipped_label="Skipped (unchanged)",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@permissions.command("remove")
+@click.option(
+    "-s",
+    "--server",
+    "server_name",
+    required=True,
+    help="The name of the target server.",
+    shell_complete=complete_server,
+)
+@click.option(
+    "-p",
+    "--player",
+    "players",
+    multiple=True,
+    required=True,
+    help="Player gamertag or XUID to remove from permissions. Use multiple times for batch removal.",
+)
+@click.pass_context
+async def remove_perm(
+    ctx,
+    server_name: str,
+    players: tuple[str, ...],
+):
+    """Removes one or more players from a server's permissions file."""
+    client = get_client(ctx)
+
+    try:
+        xuids: list[str] = []
+        unresolved: list[str] = []
+        for entry in players:
+            cleaned = entry.strip()
+            if cleaned.isdigit():
+                xuids.append(cleaned)
+            else:
+                unresolved.append(cleaned)
+
+        if unresolved:
+            all_players_resp = await client.players.async_get_players()
+            known_by_name = {
+                p.get("name", "").lower(): p.get("xuid")
+                for p in (all_players_resp.players or [])
+                if p.get("name") and p.get("xuid")
+            }
+            for player_name in unresolved:
+                xuid = known_by_name.get(player_name.lower())
+                if not xuid:
+                    raise NotFoundError(
+                        f"Player '{player_name}' not found in the global player database."
+                    )
+                xuids.append(xuid)
+
+        payload = PermissionsRemovePayload(players=xuids)
+        response = await client.servers.async_remove_server_permissions(
+            server_name, payload
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        _print_batch_summary(
+            response,
+            applied_label="Removed XUIDs",
+            skipped_label="Skipped (not found)",
         )
     except Exception as e:
         fail(e)

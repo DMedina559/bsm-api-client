@@ -5,7 +5,11 @@ from ..models import (
     AddPlayersManuallyResponse,
     AddPlayersPayload,
     GetAllKnownPlayersResponse,
+    RemovePlayersPayload,
+    RemovePlayersResponse,
     ScanAndUpdatePlayerDbResponse,
+    UpdatePlayerPayload,
+    UpdatePlayerResponse,
 )
 from ..validation import parse_response
 from .base import Service
@@ -59,4 +63,48 @@ class PlayersService(Service):
         return cast(
             AddPlayersManuallyResponse,
             parse_response(AddPlayersManuallyResponse, response),
+        )
+
+    async def async_update_player(
+        self, xuid: str, payload: UpdatePlayerPayload
+    ) -> UpdatePlayerResponse:
+        """Updates an existing player's gamertag or XUID in the global database.
+
+        :param xuid: The player's current XUID.
+        :param payload: The `UpdatePlayerPayload` request model.
+        :returns: `UpdatePlayerResponse`.
+        """
+        if not xuid:
+            raise ValueError("Player XUID cannot be empty.")
+        _LOGGER.info("Updating global player XUID '%s'", xuid)
+        response = await self.async_call_generated(
+            "update_player",
+            parameters={"xuid": xuid},
+            body=payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            UpdatePlayerResponse,
+            parse_response(UpdatePlayerResponse, response),
+        )
+
+    async def async_remove_players(
+        self, payload: RemovePlayersPayload
+    ) -> RemovePlayersResponse:
+        """Removes one or more players from the global database by XUID.
+
+        :param payload: The `RemovePlayersPayload` request model.
+        :returns: `RemovePlayersResponse`.
+        """
+        _LOGGER.info("Removing global players: %s", payload.players)
+        response = await self.async_call_generated(
+            "remove_players",
+            body=payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            RemovePlayersResponse,
+            parse_response(RemovePlayersResponse, response),
         )
