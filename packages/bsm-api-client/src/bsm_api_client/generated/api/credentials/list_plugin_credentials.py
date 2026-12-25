@@ -9,13 +9,13 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from typing import cast
 
 
 
 def _get_kwargs(
-    key_id: str,
-
+    
 ) -> dict[str, Any]:
     
 
@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/backups/keys/{key_id}/emergency-kit".format(key_id=quote(str(key_id), safe=""),),
+        "url": "/api/credentials/plugins",
     }
 
 
@@ -33,9 +33,12 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | str | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | ListPluginCredentialsResponse | None:
     if response.status_code == 200:
-        response_200 = response.text
+        response_200 = ListPluginCredentialsResponse.from_dict(response.json())
+
+
+
         return response_200
 
     if response.status_code == 400:
@@ -107,7 +110,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | str]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | ListPluginCredentialsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -117,16 +120,13 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
-    key_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | str]:
-    """Emergency Kit
+) -> Response[ErrorEnvelope | ListPluginCredentialsResponse]:
+    """Get All Plugin Credentials
     
-     Export one recovery credential through a dedicated administrative route.
-    
-    :param key_id: Value supplied to the operation.
+     List all plugins declaring ``credentials_model`` with readiness summaries.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -135,8 +135,7 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        key_id=key_id,
-
+        
     )
 
     response = client.get_httpx_client().request(
@@ -146,40 +145,33 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 def sync(
-    key_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | str | None:
-    """Emergency Kit
+) -> ErrorEnvelope | ListPluginCredentialsResponse | None:
+    """Get All Plugin Credentials
     
-     Export one recovery credential through a dedicated administrative route.
-    
-    :param key_id: Value supplied to the operation.
+     List all plugins declaring ``credentials_model`` with readiness summaries.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | str"""
+    :returns: ErrorEnvelope | ListPluginCredentialsResponse"""
 
 
     return sync_detailed(
-        key_id=key_id,
-client=client,
+        client=client,
 
     ).parsed
 
 async def asyncio_detailed(
-    key_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | str]:
-    """Emergency Kit
+) -> Response[ErrorEnvelope | ListPluginCredentialsResponse]:
+    """Get All Plugin Credentials
     
-     Export one recovery credential through a dedicated administrative route.
-    
-    :param key_id: Value supplied to the operation.
+     List all plugins declaring ``credentials_model`` with readiness summaries.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -188,8 +180,7 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        key_id=key_id,
-
+        
     )
 
     response = await client.get_async_httpx_client().request(
@@ -199,25 +190,21 @@ async def asyncio_detailed(
     return _build_response(client=client, response=response)
 
 async def asyncio(
-    key_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | str | None:
-    """Emergency Kit
+) -> ErrorEnvelope | ListPluginCredentialsResponse | None:
+    """Get All Plugin Credentials
     
-     Export one recovery credential through a dedicated administrative route.
-    
-    :param key_id: Value supplied to the operation.
+     List all plugins declaring ``credentials_model`` with readiness summaries.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | str"""
+    :returns: ErrorEnvelope | ListPluginCredentialsResponse"""
 
 
     return (await asyncio_detailed(
-        key_id=key_id,
-client=client,
+        client=client,
 
     )).parsed

@@ -17,8 +17,6 @@ from .models.allowlist_add_payload import AllowlistAddPayload
 from .models.allowlist_remove_payload import AllowlistRemovePayload
 from .models.audit_log_response import AuditLogResponse
 from .models.backup_health_response import BackupHealthResponse
-from .models.backup_key_info import BackupKeyInfo
-from .models.backup_keys_info import BackupKeysInfo
 from .models.ban_add_request import BanAddRequest
 from .models.ban_remove_request import BanRemoveRequest
 from .models.base_api_response import BaseApiResponse
@@ -41,6 +39,7 @@ from .models.current_account_response import CurrentAccountResponse
 from .models.custom_zip_upload_response import CustomZipUploadResponse
 from .models.custom_zips_response import CustomZipsResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
+from .models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
 from .models.delete_plugin_response import DeletePluginResponse
 from .models.destination_cleanup_payload import DestinationCleanupPayload
 from .models.download_content_file_category import DownloadContentFileCategory
@@ -51,6 +50,7 @@ from .models.event_diagnostics import EventDiagnostics
 from .models.factor_code import FactorCode
 from .models.factor_enrollment import FactorEnrollment
 from .models.file_name_payload import FileNamePayload
+from .models.generate_plugin_credentials_response import GeneratePluginCredentialsResponse
 from .models.generate_token_payload import GenerateTokenPayload
 from .models.get_all_global_settings_response import GetAllGlobalSettingsResponse
 from .models.get_all_known_players_response import GetAllKnownPlayersResponse
@@ -75,6 +75,7 @@ from .models.get_log_file_content_scope import GetLogFileContentScope
 from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_permissions_response import GetPermissionsResponse
+from .models.get_plugin_credentials_response import GetPluginCredentialsResponse
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
 from .models.get_plugin_settings_scope import GetPluginSettingsScope
 from .models.get_plugin_statuses_response import GetPluginStatusesResponse
@@ -91,10 +92,12 @@ from .models.integration_token_info import IntegrationTokenInfo
 from .models.list_account_integration_tokens_status import ListAccountIntegrationTokensStatus
 from .models.list_available_addons_response import ListAvailableAddonsResponse
 from .models.list_available_worlds_response import ListAvailableWorldsResponse
+from .models.list_host_credentials_response import ListHostCredentialsResponse
 from .models.list_installed_addons_response import ListInstalledAddonsResponse
 from .models.list_integration_tokens_status import ListIntegrationTokensStatus
 from .models.list_log_files_response import ListLogFilesResponse
 from .models.list_log_files_scope import ListLogFilesScope
+from .models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from .models.list_schedules_response import ListSchedulesResponse
 from .models.list_snapshots_response import ListSnapshotsResponse
 from .models.log_entries_page_response import LogEntriesPageResponse
@@ -109,6 +112,8 @@ from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
 from .models.passkey_options_response import PasskeyOptionsResponse
 from .models.permissions_remove_payload import PermissionsRemovePayload
 from .models.permissions_set_payload import PermissionsSetPayload
+from .models.plugin_credentials_generate_payload import PluginCredentialsGeneratePayload
+from .models.plugin_credentials_update_payload import PluginCredentialsUpdatePayload
 from .models.plugin_pages_response import PluginPagesResponse
 from .models.plugin_settings_payload import PluginSettingsPayload
 from .models.plugin_status_set_payload import PluginStatusSetPayload
@@ -134,6 +139,8 @@ from .models.restart_server_response import RestartServerResponse
 from .models.restore_recovery_response import RestoreRecoveryResponse
 from .models.revoke_sessions import RevokeSessions
 from .models.revoke_trusted_devices import RevokeTrustedDevices
+from .models.rotate_host_credential_credential_kind import RotateHostCredentialCredentialKind
+from .models.rotate_host_credential_response import RotateHostCredentialResponse
 from .models.runtime_status import RuntimeStatus
 from .models.scan_and_update_player_db_response import ScanAndUpdatePlayerDbResponse
 from .models.scheduled_task import ScheduledTask
@@ -176,6 +183,7 @@ from .models.trusted_device_info import TrustedDeviceInfo
 from .models.update_logging_config_request import UpdateLoggingConfigRequest
 from .models.update_player_payload import UpdatePlayerPayload
 from .models.update_player_response import UpdatePlayerResponse
+from .models.update_plugin_credentials_response import UpdatePluginCredentialsResponse
 from .models.update_user_role_payload import UpdateUserRolePayload
 from .models.user_login_payload import UserLoginPayload
 from .models.user_response import UserResponse
@@ -336,13 +344,21 @@ class RestClient:
         """Generated delete_custom_zip operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_custom_zip', parameters={'filename': filename}, body=None, authenticated=True, detailed=True))
 
-    async def delete_plugin(self, plugin_name: str) -> DeletePluginResponse | ErrorEnvelope | None:
+    async def delete_plugin(self, plugin_name: str, *, purge_credentials: bool | Unset=False) -> DeletePluginResponse | ErrorEnvelope | None:
         """Generated delete_plugin operation."""
-        return cast(DeletePluginResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, typed=True))
+        return cast(DeletePluginResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name, 'purge_credentials': purge_credentials}, body=None, authenticated=True, typed=True))
 
-    async def delete_plugin_detailed(self, plugin_name: str) -> Response[DeletePluginResponse | ErrorEnvelope]:
+    async def delete_plugin_detailed(self, plugin_name: str, *, purge_credentials: bool | Unset=False) -> Response[DeletePluginResponse | ErrorEnvelope]:
         """Generated delete_plugin operation."""
-        return cast(Response[DeletePluginResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, detailed=True))
+        return cast(Response[DeletePluginResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin', parameters={'plugin_name': plugin_name, 'purge_credentials': purge_credentials}, body=None, authenticated=True, detailed=True))
+
+    async def delete_plugin_credentials(self, plugin_name: str, *, field: None | str | Unset=UNSET) -> DeletePluginCredentialsResponse | ErrorEnvelope | None:
+        """Generated delete_plugin_credentials operation."""
+        return cast(DeletePluginCredentialsResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_plugin_credentials', parameters={'plugin_name': plugin_name, 'field': field}, body=None, authenticated=True, typed=True))
+
+    async def delete_plugin_credentials_detailed(self, plugin_name: str, *, field: None | str | Unset=UNSET) -> Response[DeletePluginCredentialsResponse | ErrorEnvelope]:
+        """Generated delete_plugin_credentials operation."""
+        return cast(Response[DeletePluginCredentialsResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin_credentials', parameters={'plugin_name': plugin_name, 'field': field}, body=None, authenticated=True, detailed=True))
 
     async def delete_schedule(self, schedule_id: str) -> ErrorEnvelope | SuccessResponse | None:
         """Generated delete_schedule operation."""
@@ -408,14 +424,6 @@ class RestClient:
         """Generated disable_user operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('disable_user', parameters={'user_id': user_id}, body=None, authenticated=True, detailed=True))
 
-    async def download_backup_emergency_kit(self, key_id: str) -> ErrorEnvelope | str | None:
-        """Generated download_backup_emergency_kit operation."""
-        return cast(ErrorEnvelope | str | None, await self._owner.async_call_generated('download_backup_emergency_kit', parameters={'key_id': key_id}, body=None, authenticated=True, typed=True))
-
-    async def download_backup_emergency_kit_detailed(self, key_id: str) -> Response[ErrorEnvelope | str]:
-        """Generated download_backup_emergency_kit operation."""
-        return cast(Response[ErrorEnvelope | str], await self._owner.async_call_generated('download_backup_emergency_kit', parameters={'key_id': key_id}, body=None, authenticated=True, detailed=True))
-
     async def download_backup_recovery_report(self, server_name: str) -> ErrorEnvelope | RecoveryReportResponse | None:
         """Generated download_backup_recovery_report operation."""
         return cast(ErrorEnvelope | RecoveryReportResponse | None, await self._owner.async_call_generated('download_backup_recovery_report', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -431,6 +439,14 @@ class RestClient:
     async def download_content_file_detailed(self, category: DownloadContentFileCategory, filename: str) -> Response[ErrorEnvelope | File]:
         """Generated download_content_file operation."""
         return cast(Response[ErrorEnvelope | File], await self._owner.async_call_generated('download_content_file', parameters={'category': category, 'filename': filename}, body=None, authenticated=True, detailed=True))
+
+    async def download_credential_backup_emergency_kit(self, key_id: str) -> ErrorEnvelope | str | None:
+        """Generated download_credential_backup_emergency_kit operation."""
+        return cast(ErrorEnvelope | str | None, await self._owner.async_call_generated('download_credential_backup_emergency_kit', parameters={'key_id': key_id}, body=None, authenticated=True, typed=True))
+
+    async def download_credential_backup_emergency_kit_detailed(self, key_id: str) -> Response[ErrorEnvelope | str]:
+        """Generated download_credential_backup_emergency_kit operation."""
+        return cast(Response[ErrorEnvelope | str], await self._owner.async_call_generated('download_credential_backup_emergency_kit', parameters={'key_id': key_id}, body=None, authenticated=True, detailed=True))
 
     async def download_log_file(self, filename: str, *, scope: DownloadLogFileScope | Unset=DownloadLogFileScope.APP, server_name: None | str | Unset=UNSET) -> Any | ErrorEnvelope | None:
         """Generated download_log_file operation."""
@@ -495,6 +511,14 @@ class RestClient:
     async def export_world_detailed(self, server_name: str) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated export_world operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('export_world', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def generate_plugin_credentials(self, plugin_name: str, *, body: PluginCredentialsGeneratePayload) -> ErrorEnvelope | GeneratePluginCredentialsResponse | None:
+        """Generated generate_plugin_credentials operation."""
+        return cast(ErrorEnvelope | GeneratePluginCredentialsResponse | None, await self._owner.async_call_generated('generate_plugin_credentials', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
+
+    async def generate_plugin_credentials_detailed(self, plugin_name: str, *, body: PluginCredentialsGeneratePayload) -> Response[ErrorEnvelope | GeneratePluginCredentialsResponse]:
+        """Generated generate_plugin_credentials operation."""
+        return cast(Response[ErrorEnvelope | GeneratePluginCredentialsResponse], await self._owner.async_call_generated('generate_plugin_credentials', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, detailed=True))
 
     async def generate_registration_token(self, *, body: GenerateTokenPayload) -> ErrorEnvelope | RegistrationResponse | None:
         """Generated generate_registration_token operation."""
@@ -679,6 +703,14 @@ class RestClient:
     async def get_permissions_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetPermissionsResponse]:
         """Generated get_permissions operation."""
         return cast(Response[ErrorEnvelope | GetPermissionsResponse], await self._owner.async_call_generated('get_permissions', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def get_plugin_credentials(self, plugin_name: str) -> ErrorEnvelope | GetPluginCredentialsResponse | None:
+        """Generated get_plugin_credentials operation."""
+        return cast(ErrorEnvelope | GetPluginCredentialsResponse | None, await self._owner.async_call_generated('get_plugin_credentials', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, typed=True))
+
+    async def get_plugin_credentials_detailed(self, plugin_name: str) -> Response[ErrorEnvelope | GetPluginCredentialsResponse]:
+        """Generated get_plugin_credentials operation."""
+        return cast(Response[ErrorEnvelope | GetPluginCredentialsResponse], await self._owner.async_call_generated('get_plugin_credentials', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, detailed=True))
 
     async def get_plugin_pages(self) -> ErrorEnvelope | PluginPagesResponse | None:
         """Generated get_plugin_pages operation."""
@@ -936,14 +968,6 @@ class RestClient:
         """Generated list_available_worlds operation."""
         return cast(Response[ErrorEnvelope | ListAvailableWorldsResponse], await self._owner.async_call_generated('list_available_worlds', parameters={}, body=None, authenticated=True, detailed=True))
 
-    async def list_backup_keys(self) -> BackupKeysInfo | ErrorEnvelope | None:
-        """Generated list_backup_keys operation."""
-        return cast(BackupKeysInfo | ErrorEnvelope | None, await self._owner.async_call_generated('list_backup_keys', parameters={}, body=None, authenticated=True, typed=True))
-
-    async def list_backup_keys_detailed(self) -> Response[BackupKeysInfo | ErrorEnvelope]:
-        """Generated list_backup_keys operation."""
-        return cast(Response[BackupKeysInfo | ErrorEnvelope], await self._owner.async_call_generated('list_backup_keys', parameters={}, body=None, authenticated=True, detailed=True))
-
     async def list_downloads(self) -> CustomZipsResponse | ErrorEnvelope | None:
         """Generated list_downloads operation."""
         return cast(CustomZipsResponse | ErrorEnvelope | None, await self._owner.async_call_generated('list_downloads', parameters={}, body=None, authenticated=True, typed=True))
@@ -951,6 +975,14 @@ class RestClient:
     async def list_downloads_detailed(self) -> Response[CustomZipsResponse | ErrorEnvelope]:
         """Generated list_downloads operation."""
         return cast(Response[CustomZipsResponse | ErrorEnvelope], await self._owner.async_call_generated('list_downloads', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def list_host_credentials(self) -> ErrorEnvelope | ListHostCredentialsResponse | None:
+        """Generated list_host_credentials operation."""
+        return cast(ErrorEnvelope | ListHostCredentialsResponse | None, await self._owner.async_call_generated('list_host_credentials', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_host_credentials_detailed(self) -> Response[ErrorEnvelope | ListHostCredentialsResponse]:
+        """Generated list_host_credentials operation."""
+        return cast(Response[ErrorEnvelope | ListHostCredentialsResponse], await self._owner.async_call_generated('list_host_credentials', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_integration_tokens(self, *, limit: int | Unset=100, offset: int | Unset=0, status: ListIntegrationTokensStatus | Unset=ListIntegrationTokensStatus.ALL) -> ErrorEnvelope | list[IntegrationTokenInfo] | None:
         """Generated list_integration_tokens operation."""
@@ -991,6 +1023,14 @@ class RestClient:
     async def list_players_detailed(self) -> Response[ErrorEnvelope | GetAllKnownPlayersResponse]:
         """Generated list_players operation."""
         return cast(Response[ErrorEnvelope | GetAllKnownPlayersResponse], await self._owner.async_call_generated('list_players', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def list_plugin_credentials(self) -> ErrorEnvelope | ListPluginCredentialsResponse | None:
+        """Generated list_plugin_credentials operation."""
+        return cast(ErrorEnvelope | ListPluginCredentialsResponse | None, await self._owner.async_call_generated('list_plugin_credentials', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_plugin_credentials_detailed(self) -> Response[ErrorEnvelope | ListPluginCredentialsResponse]:
+        """Generated list_plugin_credentials operation."""
+        return cast(Response[ErrorEnvelope | ListPluginCredentialsResponse], await self._owner.async_call_generated('list_plugin_credentials', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_plugins(self) -> ErrorEnvelope | GetPluginStatusesResponse | None:
         """Generated list_plugins operation."""
@@ -1376,13 +1416,13 @@ class RestClient:
         """Generated rotate_account_recovery_codes operation."""
         return cast(Response[ErrorEnvelope | RecoveryCodes], await self._owner.async_call_generated('rotate_account_recovery_codes', parameters={}, body=None, authenticated=True, detailed=True))
 
-    async def rotate_backup_key(self) -> BackupKeyInfo | ErrorEnvelope | None:
-        """Generated rotate_backup_key operation."""
-        return cast(BackupKeyInfo | ErrorEnvelope | None, await self._owner.async_call_generated('rotate_backup_key', parameters={}, body=None, authenticated=True, typed=True))
+    async def rotate_host_credential(self, credential_kind: RotateHostCredentialCredentialKind) -> ErrorEnvelope | RotateHostCredentialResponse | None:
+        """Generated rotate_host_credential operation."""
+        return cast(ErrorEnvelope | RotateHostCredentialResponse | None, await self._owner.async_call_generated('rotate_host_credential', parameters={'credential_kind': credential_kind}, body=None, authenticated=True, typed=True))
 
-    async def rotate_backup_key_detailed(self) -> Response[BackupKeyInfo | ErrorEnvelope]:
-        """Generated rotate_backup_key operation."""
-        return cast(Response[BackupKeyInfo | ErrorEnvelope], await self._owner.async_call_generated('rotate_backup_key', parameters={}, body=None, authenticated=True, detailed=True))
+    async def rotate_host_credential_detailed(self, credential_kind: RotateHostCredentialCredentialKind) -> Response[ErrorEnvelope | RotateHostCredentialResponse]:
+        """Generated rotate_host_credential operation."""
+        return cast(Response[ErrorEnvelope | RotateHostCredentialResponse], await self._owner.async_call_generated('rotate_host_credential', parameters={'credential_kind': credential_kind}, body=None, authenticated=True, detailed=True))
 
     async def rotate_integration_token(self, token_id: str) -> CreatedIntegrationToken | ErrorEnvelope | None:
         """Generated rotate_integration_token operation."""
@@ -1559,6 +1599,14 @@ class RestClient:
     async def update_player_detailed(self, xuid: str, *, body: UpdatePlayerPayload) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
         """Generated update_player operation."""
         return cast(Response[ErrorEnvelope | UpdatePlayerResponse], await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, detailed=True))
+
+    async def update_plugin_credentials(self, plugin_name: str, *, body: PluginCredentialsUpdatePayload) -> ErrorEnvelope | UpdatePluginCredentialsResponse | None:
+        """Generated update_plugin_credentials operation."""
+        return cast(ErrorEnvelope | UpdatePluginCredentialsResponse | None, await self._owner.async_call_generated('update_plugin_credentials', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
+
+    async def update_plugin_credentials_detailed(self, plugin_name: str, *, body: PluginCredentialsUpdatePayload) -> Response[ErrorEnvelope | UpdatePluginCredentialsResponse]:
+        """Generated update_plugin_credentials operation."""
+        return cast(Response[ErrorEnvelope | UpdatePluginCredentialsResponse], await self._owner.async_call_generated('update_plugin_credentials', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, detailed=True))
 
     async def update_plugin_settings(self, plugin_name: str, *, body: PluginSettingsPayload) -> ErrorEnvelope | SetPluginSettingResponse | None:
         """Generated update_plugin_settings operation."""
