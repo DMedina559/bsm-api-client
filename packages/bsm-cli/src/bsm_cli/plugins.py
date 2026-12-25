@@ -7,7 +7,7 @@ from bsm_api_client.models import (
     PluginSettingsPayload,
     PluginStatusSetPayload,
 )
-from bsm_cli.output import fail, get_client
+from bsm_cli.output import emit, fail, get_client
 from bsm_cli.presentation import screen_header
 from bsm_cli.settings_editor import edit_settings
 
@@ -24,9 +24,16 @@ def _print_plugin_table(plugins):
 
     rows = []
     for name, config in sorted(plugins.items()):
+        if config.get("overrides_builtin"):
+            origin = "Overrides built-in"
+        elif config.get("source") == "builtin":
+            origin = "Built-in"
+        else:
+            origin = "Custom"
         rows.append(
             (
                 name,
+                origin,
                 "Enabled" if config.get("enabled", False) else "Disabled",
                 config.get("status") or "UNKNOWN",
                 config.get("version") or "N/A",
@@ -35,6 +42,7 @@ def _print_plugin_table(plugins):
         )
     headings = (
         "Plugin Name",
+        "Origin",
         "Configured",
         "Runtime",
         "Version",
@@ -279,6 +287,62 @@ async def reload_plugins(ctx):
             click.secho("Plugins reloaded successfully.", fg="green")
         else:
             click.secho(f"Failed to reload plugins: {response.message}", fg="red")
+    except Exception as e:
+        fail(e)
+
+
+@plugin.command("upload")
+@click.argument("file_path", type=click.Path(exists=True, dir_okay=False))
+@click.option(
+    "--overwrite",
+    is_flag=True,
+    default=False,
+    help="Overwrite an existing user plugin with the same name.",
+)
+@click.pass_context
+async def upload_plugin(ctx, file_path: str, overwrite: bool):
+    """Upload a standalone .py or package .zip plugin."""
+    client = get_client(ctx)
+    try:
+        response = await client.plugins.async_upload_plugin(
+            file_path, overwrite=overwrite
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        origin_note = " (overrides built-in)" if response.overrides_builtin else ""
+        click.secho(
+            f"Uploaded {response.plugin_type} plugin '{response.plugin_name}' "
+            f"v{response.version}{origin_note}.",
+            fg="green",
+        )
+        if not response.enabled:
+            click.secho(
+                f"Plugin '{response.plugin_name}' is currently disabled. "
+                f"Run 'bsm-cli plugin enable {response.plugin_name}' to enable it.",
+                fg="yellow",
+            )
+    except Exception as e:
+        fail(e)
+
+
+@plugin.command("delete")
+@click.argument("plugin_name")
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt.")
+@click.pass_context
+async def delete_plugin(ctx, plugin_name: str, yes: bool):
+    """Delete a user-installed plugin or revert a built-in plugin override."""
+    if not yes and not ctx.obj.get("json_output"):
+        if not click.confirm(
+            f"Delete user plugin '{plugin_name}' (or revert built-in override)?"
+        ):
+            click.echo("Cancelled.")
+            return
+    client = get_client(ctx)
+    try:
+        response = await client.plugins.async_delete_plugin(plugin_name)
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or f"Deleted plugin '{plugin_name}'.", fg="green")
     except Exception as e:
         fail(e)
 

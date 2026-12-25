@@ -32,6 +32,7 @@ from bsm_cli.properties import properties
 from bsm_cli.scheduler import scheduler
 from bsm_cli.server import server
 from bsm_cli.system import system
+from bsm_cli.theme import theme
 from bsm_cli.world import world
 
 
@@ -92,6 +93,7 @@ async def cli_context(ctx):
 
 
 cli.add_command(appearance)
+cli.add_command(theme)
 cli.add_command(diagnostics)
 cli.add_command(api)
 register_plugin_commands(plugin)

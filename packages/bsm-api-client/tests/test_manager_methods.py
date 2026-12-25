@@ -8,9 +8,13 @@ from bsm_api_client.api_client import BedrockServerManagerApi
 from bsm_api_client.models import (
     AddPlayersPayload,
     InstallServerPayload,
+    PermissionsRemovePayload,
+    PlayerPayload,
     PruneDownloadsPayload,
+    RemovePlayersPayload,
     SettingItemPayload,
     SettingItemResponse,
+    UpdatePlayerPayload,
 )
 
 
@@ -92,20 +96,91 @@ async def test_add_players(client):
     with patch.object(
         client, "async_call_generated", new_callable=AsyncMock
     ) as mock_request:
-        payload = AddPlayersPayload(players=["player1:123", "player2:456"])
+        payload = AddPlayersPayload(
+            players=[
+                PlayerPayload(name="player1", xuid="123"),
+                PlayerPayload(name="player2", xuid="456"),
+            ]
+        )
         mock_request.return_value = {
             "status": "success",
             "message": "Players added.",
-            "count": 2,
-            "parsed_count": 2,
-            "submitted_count": 2,
-            "unique_count": 2,
+            "applied": ["123", "456"],
+            "skipped": [],
         }
         result = await client.players.async_add_players(payload)
         mock_request.assert_called_once_with(
             "add_players", body=payload.model_dump(), authenticated=True, typed=True
         )
         assert result.status == "success"
+        assert result.applied == ["123", "456"]
+
+
+@pytest.mark.asyncio
+async def test_update_and_remove_players(client):
+    """Test async_update_player and async_remove_players methods."""
+    with patch.object(
+        client, "async_call_generated", new_callable=AsyncMock
+    ) as mock_request:
+        update_payload = UpdatePlayerPayload(name="SteveNew", xuid="2535412345678901")
+        mock_request.return_value = {
+            "status": "success",
+            "message": "Player updated.",
+            "player": {"name": "SteveNew", "xuid": "2535412345678901"},
+        }
+        updated = await client.players.async_update_player("123", update_payload)
+        assert updated.player.name == "SteveNew"
+        mock_request.assert_called_once_with(
+            "update_player",
+            parameters={"xuid": "123"},
+            body=update_payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
+
+        mock_request.reset_mock()
+        remove_payload = RemovePlayersPayload(players=["2535412345678901"])
+        mock_request.return_value = {
+            "status": "success",
+            "message": "Removed 1 player(s).",
+            "applied": ["2535412345678901"],
+            "skipped": [],
+        }
+        removed = await client.players.async_remove_players(remove_payload)
+        assert removed.applied == ["2535412345678901"]
+        mock_request.assert_called_once_with(
+            "remove_players",
+            body=remove_payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
+
+
+@pytest.mark.asyncio
+async def test_remove_server_permissions(client):
+    """Test async_remove_server_permissions method."""
+    with patch.object(
+        client, "async_call_generated", new_callable=AsyncMock
+    ) as mock_request:
+        payload = PermissionsRemovePayload(players=["2535412345678901"])
+        mock_request.return_value = {
+            "status": "success",
+            "message": "Removed 1 permission(s).",
+            "server_name": "test_server",
+            "applied": ["2535412345678901"],
+            "skipped": [],
+        }
+        result = await client.servers.async_remove_server_permissions(
+            "test_server", payload
+        )
+        assert result.applied == ["2535412345678901"]
+        mock_request.assert_called_once_with(
+            "remove_permissions",
+            parameters={"server_name": "test_server"},
+            body=payload.model_dump(),
+            authenticated=True,
+            typed=True,
+        )
 
 
 @pytest.mark.asyncio

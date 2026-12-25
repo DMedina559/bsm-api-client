@@ -155,6 +155,8 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | LogHistoryPage]:
     """Get Log History
     
+     Return a bounded trailing page for an active live log topic.
+    
     :param topic: Value supplied to the operation.
     :param before: Value supplied to the operation.
     :param file_id: Value supplied to the operation.
@@ -188,6 +190,8 @@ def sync(
 ) -> ErrorEnvelope | LogHistoryPage | None:
     """Get Log History
     
+     Return a bounded trailing page for an active live log topic.
+    
     :param topic: Value supplied to the operation.
     :param before: Value supplied to the operation.
     :param file_id: Value supplied to the operation.
@@ -215,6 +219,8 @@ async def asyncio_detailed(
 
 ) -> Response[ErrorEnvelope | LogHistoryPage]:
     """Get Log History
+    
+     Return a bounded trailing page for an active live log topic.
     
     :param topic: Value supplied to the operation.
     :param before: Value supplied to the operation.
@@ -248,6 +254,8 @@ async def asyncio(
 
 ) -> ErrorEnvelope | LogHistoryPage | None:
     """Get Log History
+    
+     Return a bounded trailing page for an active live log topic.
     
     :param topic: Value supplied to the operation.
     :param before: Value supplied to the operation.
