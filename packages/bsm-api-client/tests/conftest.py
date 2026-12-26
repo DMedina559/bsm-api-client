@@ -163,8 +163,11 @@ async def bedrock_server(server, server_data_dir):
         import zipfile
 
         with zipfile.ZipFile(archive, "a") as package:
-            package.writestr("worlds/Bedrock level/db/", "")
-            package.writestr("worlds/Bedrock level/level.dat", b"test world")
+            existing = set(package.namelist())
+            if "worlds/Bedrock level/db/" not in existing:
+                package.writestr("worlds/Bedrock level/db/", "")
+            if "worlds/Bedrock level/level.dat" not in existing:
+                package.writestr("worlds/Bedrock level/level.dat", b"test world")
         payload = InstallServerPayload(
             server_name=server_name,
             server_version="CUSTOM",
