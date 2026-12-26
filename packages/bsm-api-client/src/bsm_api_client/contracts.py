@@ -1287,6 +1287,7 @@ class MarketplaceItemInfo(ContractModel):
     name: str = Field(..., title="Name")
     permissions: list[str] | None = Field(None, title="Permissions")
     plugin_id: str = Field(..., title="Plugin Id")
+    preview_colors: dict[str, list[str]] | None = Field(None, title="Preview Colors")
     ref: str | None = Field(None, title="Ref")
     release_notes: str | None = Field(None, title="Release Notes")
     repository: str | None = Field(None, title="Repository")
