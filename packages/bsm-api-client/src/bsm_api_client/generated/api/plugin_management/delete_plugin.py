@@ -10,23 +10,33 @@ from ... import errors
 
 from ...models.delete_plugin_response import DeletePluginResponse
 from ...models.error_envelope import ErrorEnvelope
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
     plugin_name: str,
+    *,
+    purge_credentials: bool | Unset = False,
 
 ) -> dict[str, Any]:
     
 
     
 
-    
+    params: dict[str, Any] = {}
+
+    params["purge_credentials"] = purge_credentials
+
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
         "url": "/api/plugins/{plugin_name}".format(plugin_name=quote(str(plugin_name), safe=""),),
+        "params": params,
     }
 
 
@@ -124,6 +134,7 @@ def sync_detailed(
     plugin_name: str,
     *,
     client: AuthenticatedClient,
+    purge_credentials: bool | Unset = False,
 
 ) -> Response[DeletePluginResponse | ErrorEnvelope]:
     """Delete Plugin
@@ -131,6 +142,7 @@ def sync_detailed(
      Delete a user-installed plugin or revert a built-in plugin override.
     
     :param plugin_name: Value supplied to the operation.
+    :param purge_credentials: Also permanently delete stored credentials for this plugin. Default: False.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -140,6 +152,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         plugin_name=plugin_name,
+purge_credentials=purge_credentials,
 
     )
 
@@ -153,6 +166,7 @@ def sync(
     plugin_name: str,
     *,
     client: AuthenticatedClient,
+    purge_credentials: bool | Unset = False,
 
 ) -> DeletePluginResponse | ErrorEnvelope | None:
     """Delete Plugin
@@ -160,6 +174,7 @@ def sync(
      Delete a user-installed plugin or revert a built-in plugin override.
     
     :param plugin_name: Value supplied to the operation.
+    :param purge_credentials: Also permanently delete stored credentials for this plugin. Default: False.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -170,6 +185,7 @@ def sync(
     return sync_detailed(
         plugin_name=plugin_name,
 client=client,
+purge_credentials=purge_credentials,
 
     ).parsed
 
@@ -177,6 +193,7 @@ async def asyncio_detailed(
     plugin_name: str,
     *,
     client: AuthenticatedClient,
+    purge_credentials: bool | Unset = False,
 
 ) -> Response[DeletePluginResponse | ErrorEnvelope]:
     """Delete Plugin
@@ -184,6 +201,7 @@ async def asyncio_detailed(
      Delete a user-installed plugin or revert a built-in plugin override.
     
     :param plugin_name: Value supplied to the operation.
+    :param purge_credentials: Also permanently delete stored credentials for this plugin. Default: False.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -193,6 +211,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         plugin_name=plugin_name,
+purge_credentials=purge_credentials,
 
     )
 
@@ -206,6 +225,7 @@ async def asyncio(
     plugin_name: str,
     *,
     client: AuthenticatedClient,
+    purge_credentials: bool | Unset = False,
 
 ) -> DeletePluginResponse | ErrorEnvelope | None:
     """Delete Plugin
@@ -213,6 +233,7 @@ async def asyncio(
      Delete a user-installed plugin or revert a built-in plugin override.
     
     :param plugin_name: Value supplied to the operation.
+    :param purge_credentials: Also permanently delete stored credentials for this plugin. Default: False.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -223,5 +244,6 @@ async def asyncio(
     return (await asyncio_detailed(
         plugin_name=plugin_name,
 client=client,
+purge_credentials=purge_credentials,
 
     )).parsed
