@@ -9,6 +9,7 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
+from ...models.get_plugin_marketplace_kind_type_0 import GetPluginMarketplaceKindType0
 from ...models.plugin_marketplace_response import PluginMarketplaceResponse
 from ...types import UNSET, Unset
 from typing import cast
@@ -19,6 +20,7 @@ def _get_kwargs(
     *,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
+    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
 
 ) -> dict[str, Any]:
     
@@ -40,6 +42,15 @@ def _get_kwargs(
     else:
         json_search = search
     params["search"] = json_search
+
+    json_kind: None | str | Unset
+    if isinstance(kind, Unset):
+        json_kind = UNSET
+    elif isinstance(kind, GetPluginMarketplaceKindType0):
+        json_kind = kind.value
+    else:
+        json_kind = kind
+    params["kind"] = json_kind
 
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
@@ -147,14 +158,16 @@ def sync_detailed(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
+    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
 
 ) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
     """Get Plugin Marketplace
     
-     Return the aggregated plugin marketplace catalog enriched with install/update status.
+     Return the aggregated marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
+    :param kind: Optional item kind filter ('plugin' or 'theme').
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -165,6 +178,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         source_id=source_id,
 search=search,
+kind=kind,
 
     )
 
@@ -179,14 +193,16 @@ def sync(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
+    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
 
 ) -> ErrorEnvelope | PluginMarketplaceResponse | None:
     """Get Plugin Marketplace
     
-     Return the aggregated plugin marketplace catalog enriched with install/update status.
+     Return the aggregated marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
+    :param kind: Optional item kind filter ('plugin' or 'theme').
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -198,6 +214,7 @@ def sync(
         client=client,
 source_id=source_id,
 search=search,
+kind=kind,
 
     ).parsed
 
@@ -206,14 +223,16 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
+    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
 
 ) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
     """Get Plugin Marketplace
     
-     Return the aggregated plugin marketplace catalog enriched with install/update status.
+     Return the aggregated marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
+    :param kind: Optional item kind filter ('plugin' or 'theme').
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -224,6 +243,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         source_id=source_id,
 search=search,
+kind=kind,
 
     )
 
@@ -238,14 +258,16 @@ async def asyncio(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
+    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
 
 ) -> ErrorEnvelope | PluginMarketplaceResponse | None:
     """Get Plugin Marketplace
     
-     Return the aggregated plugin marketplace catalog enriched with install/update status.
+     Return the aggregated marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
+    :param kind: Optional item kind filter ('plugin' or 'theme').
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -257,5 +279,6 @@ async def asyncio(
         client=client,
 source_id=source_id,
 search=search,
+kind=kind,
 
     )).parsed

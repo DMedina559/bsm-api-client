@@ -1209,10 +1209,10 @@ class ManageSnapshotResponse(ContractModel):
 
 
 class MarketplacePluginInfo(ContractModel):
-    """Plugin entry from a configured source enriched with local install state."""
+    """Marketplace item from a configured source enriched with local install state."""
 
     model_config = ConfigDict(extra="forbid")
-    artifact_type: Literal["py", "zip", "directory"] | None = Field(
+    artifact_type: Literal["py", "zip", "directory", "css"] | None = Field(
         "py", title="Artifact Type"
     )
     author: str | None = Field("", title="Author")
@@ -1228,6 +1228,7 @@ class MarketplacePluginInfo(ContractModel):
         False, title="Installed From This Source"
     )
     installed_version: str | None = Field(None, title="Installed Version")
+    kind: Literal["plugin", "theme"] | None = Field("plugin", title="Kind")
     license: str | None = Field(None, title="License")
     license_url: str | None = Field(None, title="License Url")
     min_bsm_version: str | None = Field(None, title="Min Bsm Version")
@@ -1653,7 +1654,7 @@ class PluginSourceInfo(ContractModel):
 
 
 class PluginSourceInstallPayload(ContractModel):
-    """Request payload for installing a plugin from a configured source."""
+    """Request payload for installing a plugin or theme from a configured source."""
 
     model_config = ConfigDict(extra="forbid")
     enable: bool | None = Field(
@@ -1666,6 +1667,11 @@ class PluginSourceInstallPayload(ContractModel):
         description="Bypass min_bsm_version compatibility warning.",
         title="Force",
     )
+    kind: Literal["plugin", "theme"] | None = Field(
+        None,
+        description="Optional item kind ('plugin' or 'theme') to disambiguate matching IDs.",
+        title="Kind",
+    )
     overwrite: bool | None = Field(
         False,
         description="Overwrite an existing user plugin with the same name.",
@@ -1676,17 +1682,20 @@ class PluginSourceInstallPayload(ContractModel):
 
 
 class PluginSourceInstallResponse(ContractModel):
-    """Response model for installing or upgrading a plugin from a source."""
+    """Response model for installing or upgrading a plugin or theme from a source."""
 
     model_config = ConfigDict(extra="forbid")
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool | None = Field(False, title="Enabled")
+    kind: Literal["plugin", "theme"] | None = Field("plugin", title="Kind")
     message: str | None = Field(None, title="Message")
     overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
     permissions: list[str] | None = Field(None, title="Permissions")
     plugin_name: str = Field(..., title="Plugin Name")
-    plugin_type: Literal["standalone", "package"] = Field(..., title="Plugin Type")
+    plugin_type: Literal["standalone", "package", "theme"] = Field(
+        ..., title="Plugin Type"
+    )
     sha256: str = Field(..., title="Sha256")
     source: Literal["user", "override"] = Field(..., title="Source")
     source_id: str = Field(..., title="Source Id")
@@ -1744,18 +1753,18 @@ class PluginStatusSetPayload(ContractModel):
 
 
 class PluginUpgradePayload(ContractModel):
-    """Request payload for upgrading a tracked plugin from its source."""
+    """Request payload for upgrading a tracked plugin or theme from its source."""
 
     model_config = ConfigDict(extra="forbid")
-    enable: bool | None = Field(
-        False,
-        description="Immediately enable and load the plugin after installation.",
-        title="Enable",
-    )
     force: bool | None = Field(
         False,
         description="Bypass min_bsm_version compatibility warning.",
         title="Force",
+    )
+    kind: Literal["plugin", "theme"] | None = Field(
+        None,
+        description="Optional item kind ('plugin' or 'theme') to upgrade.",
+        title="Kind",
     )
 
 

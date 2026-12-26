@@ -137,7 +137,7 @@ def sync_detailed(
     
      Download, validate, and install a plugin from a configured source.
     
-    :param body: Request payload for installing a plugin from a configured source.
+    :param body: Request payload for installing a plugin or theme from a configured source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -166,7 +166,7 @@ def sync(
     
      Download, validate, and install a plugin from a configured source.
     
-    :param body: Request payload for installing a plugin from a configured source.
+    :param body: Request payload for installing a plugin or theme from a configured source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -190,7 +190,7 @@ async def asyncio_detailed(
     
      Download, validate, and install a plugin from a configured source.
     
-    :param body: Request payload for installing a plugin from a configured source.
+    :param body: Request payload for installing a plugin or theme from a configured source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -219,7 +219,7 @@ async def asyncio(
     
      Download, validate, and install a plugin from a configured source.
     
-    :param body: Request payload for installing a plugin from a configured source.
+    :param body: Request payload for installing a plugin or theme from a configured source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

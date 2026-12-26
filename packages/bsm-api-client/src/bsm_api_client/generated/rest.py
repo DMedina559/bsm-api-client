@@ -77,6 +77,7 @@ from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_plugin_credentials_response import GetPluginCredentialsResponse
+from .models.get_plugin_marketplace_kind_type_0 import GetPluginMarketplaceKindType0
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
 from .models.get_plugin_settings_scope import GetPluginSettingsScope
 from .models.get_plugin_statuses_response import GetPluginStatusesResponse
@@ -739,13 +740,13 @@ class RestClient:
         """Generated get_plugin_credentials operation."""
         return cast(Response[ErrorEnvelope | GetPluginCredentialsResponse], await self._owner.async_call_generated('get_plugin_credentials', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, detailed=True))
 
-    async def get_plugin_marketplace(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET) -> ErrorEnvelope | PluginMarketplaceResponse | None:
+    async def get_plugin_marketplace(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET, kind: GetPluginMarketplaceKindType0 | None | Unset=UNSET) -> ErrorEnvelope | PluginMarketplaceResponse | None:
         """Generated get_plugin_marketplace operation."""
-        return cast(ErrorEnvelope | PluginMarketplaceResponse | None, await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search}, body=None, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | PluginMarketplaceResponse | None, await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, typed=True))
 
-    async def get_plugin_marketplace_detailed(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
+    async def get_plugin_marketplace_detailed(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET, kind: GetPluginMarketplaceKindType0 | None | Unset=UNSET) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
         """Generated get_plugin_marketplace operation."""
-        return cast(Response[ErrorEnvelope | PluginMarketplaceResponse], await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search}, body=None, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | PluginMarketplaceResponse], await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, detailed=True))
 
     async def get_plugin_pages(self) -> ErrorEnvelope | PluginPagesResponse | None:
         """Generated get_plugin_pages operation."""
