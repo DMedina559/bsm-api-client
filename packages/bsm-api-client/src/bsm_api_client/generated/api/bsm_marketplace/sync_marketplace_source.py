@@ -9,13 +9,14 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_sources_list_response import PluginSourcesListResponse
+from ...models.marketplace_source_response import MarketplaceSourceResponse
 from typing import cast
 
 
 
 def _get_kwargs(
-    
+    source_id: str,
+
 ) -> dict[str, Any]:
     
 
@@ -25,7 +26,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/plugins/sources/sync",
+        "url": "/api/marketplace/sources/{source_id}/sync".format(source_id=quote(str(source_id), safe=""),),
     }
 
 
@@ -33,9 +34,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourcesListResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceSourceResponse | None:
     if response.status_code == 200:
-        response_200 = PluginSourcesListResponse.from_dict(response.json())
+        response_200 = MarketplaceSourceResponse.from_dict(response.json())
 
 
 
@@ -110,7 +111,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -120,13 +121,16 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
+    source_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
-    """Post Sync All Plugin Sources
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Post Sync Marketplace Source
     
-     Force-refresh all enabled plugin sources.
+     Force-refresh a single BSM Marketplace source catalog.
+    
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -135,7 +139,8 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        source_id=source_id,
+
     )
 
     response = client.get_httpx_client().request(
@@ -145,33 +150,40 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 def sync(
+    source_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | PluginSourcesListResponse | None:
-    """Post Sync All Plugin Sources
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Post Sync Marketplace Source
     
-     Force-refresh all enabled plugin sources.
+     Force-refresh a single BSM Marketplace source catalog.
+    
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourcesListResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return sync_detailed(
-        client=client,
+        source_id=source_id,
+client=client,
 
     ).parsed
 
 async def asyncio_detailed(
+    source_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
-    """Post Sync All Plugin Sources
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Post Sync Marketplace Source
     
-     Force-refresh all enabled plugin sources.
+     Force-refresh a single BSM Marketplace source catalog.
+    
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -180,7 +192,8 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        source_id=source_id,
+
     )
 
     response = await client.get_async_httpx_client().request(
@@ -190,21 +203,25 @@ async def asyncio_detailed(
     return _build_response(client=client, response=response)
 
 async def asyncio(
+    source_id: str,
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | PluginSourcesListResponse | None:
-    """Post Sync All Plugin Sources
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Post Sync Marketplace Source
     
-     Force-refresh all enabled plugin sources.
+     Force-refresh a single BSM Marketplace source catalog.
+    
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourcesListResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return (await asyncio_detailed(
-        client=client,
+        source_id=source_id,
+client=client,
 
     )).parsed

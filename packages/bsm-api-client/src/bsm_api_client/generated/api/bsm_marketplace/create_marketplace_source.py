@@ -9,17 +9,15 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_source_install_response import PluginSourceInstallResponse
-from ...models.plugin_upgrade_payload import PluginUpgradePayload
-from ...types import UNSET, Unset
+from ...models.marketplace_source_create_payload import MarketplaceSourceCreatePayload
+from ...models.marketplace_source_response import MarketplaceSourceResponse
 from typing import cast
 
 
 
 def _get_kwargs(
-    plugin_name: str,
     *,
-    body: None | PluginUpgradePayload | Unset = UNSET,
+    body: MarketplaceSourceCreatePayload,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -31,14 +29,10 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/plugins/{plugin_name}/upgrade".format(plugin_name=quote(str(plugin_name), safe=""),),
+        "url": "/api/marketplace/sources",
     }
 
-    
-    if isinstance(body, PluginUpgradePayload):
-        _kwargs["json"] = body.to_dict()
-    else:
-        _kwargs["json"] = body
+    _kwargs["json"] = body.to_dict()
 
     headers["Content-Type"] = "application/json"
 
@@ -47,13 +41,13 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourceInstallResponse | None:
-    if response.status_code == 200:
-        response_200 = PluginSourceInstallResponse.from_dict(response.json())
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    if response.status_code == 201:
+        response_201 = MarketplaceSourceResponse.from_dict(response.json())
 
 
 
-        return response_200
+        return response_201
 
     if response.status_code == 400:
         response_400 = ErrorEnvelope.from_dict(response.json())
@@ -124,7 +118,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -134,18 +128,16 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
-    plugin_name: str,
     *,
     client: AuthenticatedClient,
-    body: None | PluginUpgradePayload | Unset = UNSET,
+    body: MarketplaceSourceCreatePayload,
 
-) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
-    """Post Upgrade Plugin
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Post Create Marketplace Source
     
-     Upgrade a tracked plugin from its configured source.
+     Create a new local, GitHub, or HTTP catalog BSM Marketplace source.
     
-    :param plugin_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request payload for creating a new BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -154,8 +146,7 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        plugin_name=plugin_name,
-body=body,
+        body=body,
 
     )
 
@@ -166,45 +157,40 @@ body=body,
     return _build_response(client=client, response=response)
 
 def sync(
-    plugin_name: str,
     *,
     client: AuthenticatedClient,
-    body: None | PluginUpgradePayload | Unset = UNSET,
+    body: MarketplaceSourceCreatePayload,
 
-) -> ErrorEnvelope | PluginSourceInstallResponse | None:
-    """Post Upgrade Plugin
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Post Create Marketplace Source
     
-     Upgrade a tracked plugin from its configured source.
+     Create a new local, GitHub, or HTTP catalog BSM Marketplace source.
     
-    :param plugin_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request payload for creating a new BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceInstallResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return sync_detailed(
-        plugin_name=plugin_name,
-client=client,
+        client=client,
 body=body,
 
     ).parsed
 
 async def asyncio_detailed(
-    plugin_name: str,
     *,
     client: AuthenticatedClient,
-    body: None | PluginUpgradePayload | Unset = UNSET,
+    body: MarketplaceSourceCreatePayload,
 
-) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
-    """Post Upgrade Plugin
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Post Create Marketplace Source
     
-     Upgrade a tracked plugin from its configured source.
+     Create a new local, GitHub, or HTTP catalog BSM Marketplace source.
     
-    :param plugin_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request payload for creating a new BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -213,8 +199,7 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        plugin_name=plugin_name,
-body=body,
+        body=body,
 
     )
 
@@ -225,28 +210,25 @@ body=body,
     return _build_response(client=client, response=response)
 
 async def asyncio(
-    plugin_name: str,
     *,
     client: AuthenticatedClient,
-    body: None | PluginUpgradePayload | Unset = UNSET,
+    body: MarketplaceSourceCreatePayload,
 
-) -> ErrorEnvelope | PluginSourceInstallResponse | None:
-    """Post Upgrade Plugin
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Post Create Marketplace Source
     
-     Upgrade a tracked plugin from its configured source.
+     Create a new local, GitHub, or HTTP catalog BSM Marketplace source.
     
-    :param plugin_name: Value supplied to the operation.
-    :param body: Value supplied to the operation.
+    :param body: Request payload for creating a new BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceInstallResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return (await asyncio_detailed(
-        plugin_name=plugin_name,
-client=client,
+        client=client,
 body=body,
 
     )).parsed

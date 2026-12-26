@@ -9,15 +9,15 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_source_install_payload import PluginSourceInstallPayload
-from ...models.plugin_source_install_response import PluginSourceInstallResponse
+from ...models.marketplace_install_payload import MarketplaceInstallPayload
+from ...models.marketplace_install_response import MarketplaceInstallResponse
 from typing import cast
 
 
 
 def _get_kwargs(
     *,
-    body: PluginSourceInstallPayload,
+    body: MarketplaceInstallPayload,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -29,7 +29,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/plugins/marketplace/install",
+        "url": "/api/marketplace/install",
     }
 
     _kwargs["json"] = body.to_dict()
@@ -41,9 +41,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourceInstallResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceInstallResponse | None:
     if response.status_code == 200:
-        response_200 = PluginSourceInstallResponse.from_dict(response.json())
+        response_200 = MarketplaceInstallResponse.from_dict(response.json())
 
 
 
@@ -118,7 +118,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -130,14 +130,14 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PluginSourceInstallPayload,
+    body: MarketplaceInstallPayload,
 
-) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
-    """Post Install Marketplace Plugin
+) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+    """Post Install Marketplace Item
     
-     Download, validate, and install a plugin from a configured source.
+     Download, validate, and install an item from a configured BSM Marketplace source.
     
-    :param body: Request payload for installing a plugin or theme from a configured source.
+    :param body: Request payload for installing an item from a BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -159,19 +159,19 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PluginSourceInstallPayload,
+    body: MarketplaceInstallPayload,
 
-) -> ErrorEnvelope | PluginSourceInstallResponse | None:
-    """Post Install Marketplace Plugin
+) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+    """Post Install Marketplace Item
     
-     Download, validate, and install a plugin from a configured source.
+     Download, validate, and install an item from a configured BSM Marketplace source.
     
-    :param body: Request payload for installing a plugin or theme from a configured source.
+    :param body: Request payload for installing an item from a BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceInstallResponse"""
+    :returns: ErrorEnvelope | MarketplaceInstallResponse"""
 
 
     return sync_detailed(
@@ -183,14 +183,14 @@ body=body,
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PluginSourceInstallPayload,
+    body: MarketplaceInstallPayload,
 
-) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
-    """Post Install Marketplace Plugin
+) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+    """Post Install Marketplace Item
     
-     Download, validate, and install a plugin from a configured source.
+     Download, validate, and install an item from a configured BSM Marketplace source.
     
-    :param body: Request payload for installing a plugin or theme from a configured source.
+    :param body: Request payload for installing an item from a BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -212,19 +212,19 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PluginSourceInstallPayload,
+    body: MarketplaceInstallPayload,
 
-) -> ErrorEnvelope | PluginSourceInstallResponse | None:
-    """Post Install Marketplace Plugin
+) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+    """Post Install Marketplace Item
     
-     Download, validate, and install a plugin from a configured source.
+     Download, validate, and install an item from a configured BSM Marketplace source.
     
-    :param body: Request payload for installing a plugin or theme from a configured source.
+    :param body: Request payload for installing an item from a BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceInstallResponse"""
+    :returns: ErrorEnvelope | MarketplaceInstallResponse"""
 
 
     return (await asyncio_detailed(

@@ -8,35 +8,43 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.action_response import ActionResponse
 from ...models.error_envelope import ErrorEnvelope
+from ...models.marketplace_source_response import MarketplaceSourceResponse
+from ...models.marketplace_source_update_payload import MarketplaceSourceUpdatePayload
 from typing import cast
 
 
 
 def _get_kwargs(
     source_id: str,
+    *,
+    body: MarketplaceSourceUpdatePayload,
 
 ) -> dict[str, Any]:
-    
+    headers: dict[str, Any] = {}
+
 
     
 
     
 
     _kwargs: dict[str, Any] = {
-        "method": "delete",
-        "url": "/api/plugins/sources/{source_id}".format(source_id=quote(str(source_id), safe=""),),
+        "method": "patch",
+        "url": "/api/marketplace/sources/{source_id}".format(source_id=quote(str(source_id), safe=""),),
     }
 
+    _kwargs["json"] = body.to_dict()
 
+    headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ActionResponse | ErrorEnvelope | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceSourceResponse | None:
     if response.status_code == 200:
-        response_200 = ActionResponse.from_dict(response.json())
+        response_200 = MarketplaceSourceResponse.from_dict(response.json())
 
 
 
@@ -111,7 +119,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ActionResponse | ErrorEnvelope]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -124,13 +132,15 @@ def sync_detailed(
     source_id: str,
     *,
     client: AuthenticatedClient,
+    body: MarketplaceSourceUpdatePayload,
 
-) -> Response[ActionResponse | ErrorEnvelope]:
-    """Delete Plugin Source
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Patch Update Marketplace Source
     
-     Delete a configured plugin source and its stored credentials.
+     Update an existing BSM Marketplace source configuration or credentials.
     
     :param source_id: Value supplied to the operation.
+    :param body: Request payload for updating an existing BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -140,6 +150,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         source_id=source_id,
+body=body,
 
     )
 
@@ -153,23 +164,26 @@ def sync(
     source_id: str,
     *,
     client: AuthenticatedClient,
+    body: MarketplaceSourceUpdatePayload,
 
-) -> ActionResponse | ErrorEnvelope | None:
-    """Delete Plugin Source
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Patch Update Marketplace Source
     
-     Delete a configured plugin source and its stored credentials.
+     Update an existing BSM Marketplace source configuration or credentials.
     
     :param source_id: Value supplied to the operation.
+    :param body: Request payload for updating an existing BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ActionResponse | ErrorEnvelope"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return sync_detailed(
         source_id=source_id,
 client=client,
+body=body,
 
     ).parsed
 
@@ -177,13 +191,15 @@ async def asyncio_detailed(
     source_id: str,
     *,
     client: AuthenticatedClient,
+    body: MarketplaceSourceUpdatePayload,
 
-) -> Response[ActionResponse | ErrorEnvelope]:
-    """Delete Plugin Source
+) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+    """Patch Update Marketplace Source
     
-     Delete a configured plugin source and its stored credentials.
+     Update an existing BSM Marketplace source configuration or credentials.
     
     :param source_id: Value supplied to the operation.
+    :param body: Request payload for updating an existing BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -193,6 +209,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         source_id=source_id,
+body=body,
 
     )
 
@@ -206,22 +223,25 @@ async def asyncio(
     source_id: str,
     *,
     client: AuthenticatedClient,
+    body: MarketplaceSourceUpdatePayload,
 
-) -> ActionResponse | ErrorEnvelope | None:
-    """Delete Plugin Source
+) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+    """Patch Update Marketplace Source
     
-     Delete a configured plugin source and its stored credentials.
+     Update an existing BSM Marketplace source configuration or credentials.
     
     :param source_id: Value supplied to the operation.
+    :param body: Request payload for updating an existing BSM Marketplace source.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ActionResponse | ErrorEnvelope"""
+    :returns: ErrorEnvelope | MarketplaceSourceResponse"""
 
 
     return (await asyncio_detailed(
         source_id=source_id,
 client=client,
+body=body,
 
     )).parsed

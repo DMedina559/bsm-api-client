@@ -8,46 +8,39 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
+from ...models.action_response import ActionResponse
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_source_create_payload import PluginSourceCreatePayload
-from ...models.plugin_source_response import PluginSourceResponse
 from typing import cast
 
 
 
 def _get_kwargs(
-    *,
-    body: PluginSourceCreatePayload,
+    source_id: str,
 
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
-
+    
 
     
 
     
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/api/plugins/sources",
+        "method": "delete",
+        "url": "/api/marketplace/sources/{source_id}".format(source_id=quote(str(source_id), safe=""),),
     }
 
-    _kwargs["json"] = body.to_dict()
 
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourceResponse | None:
-    if response.status_code == 201:
-        response_201 = PluginSourceResponse.from_dict(response.json())
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ActionResponse | ErrorEnvelope | None:
+    if response.status_code == 200:
+        response_200 = ActionResponse.from_dict(response.json())
 
 
 
-        return response_201
+        return response_200
 
     if response.status_code == 400:
         response_400 = ErrorEnvelope.from_dict(response.json())
@@ -118,7 +111,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourceResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ActionResponse | ErrorEnvelope]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -128,16 +121,16 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
+    source_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceCreatePayload,
 
-) -> Response[ErrorEnvelope | PluginSourceResponse]:
-    """Post Create Plugin Source
+) -> Response[ActionResponse | ErrorEnvelope]:
+    """Delete Marketplace Source
     
-     Create a new local or GitHub plugin source.
+     Delete a configured BSM Marketplace source and its stored credentials.
     
-    :param body: Request payload for creating a new plugin marketplace source.
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -146,7 +139,7 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        body=body,
+        source_id=source_id,
 
     )
 
@@ -157,40 +150,40 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 def sync(
+    source_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceCreatePayload,
 
-) -> ErrorEnvelope | PluginSourceResponse | None:
-    """Post Create Plugin Source
+) -> ActionResponse | ErrorEnvelope | None:
+    """Delete Marketplace Source
     
-     Create a new local or GitHub plugin source.
+     Delete a configured BSM Marketplace source and its stored credentials.
     
-    :param body: Request payload for creating a new plugin marketplace source.
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceResponse"""
+    :returns: ActionResponse | ErrorEnvelope"""
 
 
     return sync_detailed(
-        client=client,
-body=body,
+        source_id=source_id,
+client=client,
 
     ).parsed
 
 async def asyncio_detailed(
+    source_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceCreatePayload,
 
-) -> Response[ErrorEnvelope | PluginSourceResponse]:
-    """Post Create Plugin Source
+) -> Response[ActionResponse | ErrorEnvelope]:
+    """Delete Marketplace Source
     
-     Create a new local or GitHub plugin source.
+     Delete a configured BSM Marketplace source and its stored credentials.
     
-    :param body: Request payload for creating a new plugin marketplace source.
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -199,7 +192,7 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        body=body,
+        source_id=source_id,
 
     )
 
@@ -210,25 +203,25 @@ async def asyncio_detailed(
     return _build_response(client=client, response=response)
 
 async def asyncio(
+    source_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceCreatePayload,
 
-) -> ErrorEnvelope | PluginSourceResponse | None:
-    """Post Create Plugin Source
+) -> ActionResponse | ErrorEnvelope | None:
+    """Delete Marketplace Source
     
-     Create a new local or GitHub plugin source.
+     Delete a configured BSM Marketplace source and its stored credentials.
     
-    :param body: Request payload for creating a new plugin marketplace source.
+    :param source_id: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceResponse"""
+    :returns: ActionResponse | ErrorEnvelope"""
 
 
     return (await asyncio_detailed(
-        client=client,
-body=body,
+        source_id=source_id,
+client=client,
 
     )).parsed

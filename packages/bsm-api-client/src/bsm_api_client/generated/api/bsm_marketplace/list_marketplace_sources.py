@@ -9,7 +9,7 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_sources_list_response import PluginSourcesListResponse
+from ...models.marketplace_sources_list_response import MarketplaceSourcesListResponse
 from typing import cast
 
 
@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/plugins/sources",
+        "url": "/api/marketplace/sources",
     }
 
 
@@ -33,9 +33,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourcesListResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceSourcesListResponse | None:
     if response.status_code == 200:
-        response_200 = PluginSourcesListResponse.from_dict(response.json())
+        response_200 = MarketplaceSourcesListResponse.from_dict(response.json())
 
 
 
@@ -110,7 +110,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceSourcesListResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -123,10 +123,10 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
-    """Get Plugin Sources
+) -> Response[ErrorEnvelope | MarketplaceSourcesListResponse]:
+    """Get Marketplace Sources
     
-     List all configured plugin marketplace sources.
+     List all configured BSM Marketplace sources.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -148,15 +148,15 @@ def sync(
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | PluginSourcesListResponse | None:
-    """Get Plugin Sources
+) -> ErrorEnvelope | MarketplaceSourcesListResponse | None:
+    """Get Marketplace Sources
     
-     List all configured plugin marketplace sources.
+     List all configured BSM Marketplace sources.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourcesListResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourcesListResponse"""
 
 
     return sync_detailed(
@@ -168,10 +168,10 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
 
-) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
-    """Get Plugin Sources
+) -> Response[ErrorEnvelope | MarketplaceSourcesListResponse]:
+    """Get Marketplace Sources
     
-     List all configured plugin marketplace sources.
+     List all configured BSM Marketplace sources.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -193,15 +193,15 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
 
-) -> ErrorEnvelope | PluginSourcesListResponse | None:
-    """Get Plugin Sources
+) -> ErrorEnvelope | MarketplaceSourcesListResponse | None:
+    """Get Marketplace Sources
     
-     List all configured plugin marketplace sources.
+     List all configured BSM Marketplace sources.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourcesListResponse"""
+    :returns: ErrorEnvelope | MarketplaceSourcesListResponse"""
 
 
     return (await asyncio_detailed(

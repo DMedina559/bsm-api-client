@@ -1208,8 +1208,60 @@ class ManageSnapshotResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
-class MarketplacePluginInfo(ContractModel):
-    """Marketplace item from a configured source enriched with local install state."""
+class MarketplaceInstallPayload(ContractModel):
+    """Request payload for installing an item from a BSM Marketplace source."""
+
+    model_config = ConfigDict(extra="forbid")
+    enable: bool | None = Field(
+        False,
+        description="Immediately enable and load the plugin after installation.",
+        title="Enable",
+    )
+    force: bool | None = Field(
+        False,
+        description="Bypass min_bsm_version compatibility warning.",
+        title="Force",
+    )
+    kind: Literal["plugin", "theme"] | None = Field(
+        None,
+        description="Optional item kind ('plugin' or 'theme') to disambiguate matching IDs.",
+        title="Kind",
+    )
+    overwrite: bool | None = Field(
+        False,
+        description="Overwrite an existing user item with the same name.",
+        title="Overwrite",
+    )
+    plugin_id: str = Field(..., min_length=1, pattern=".*\\S.*", title="Plugin Id")
+    source_id: str = Field(..., min_length=1, pattern=".*\\S.*", title="Source Id")
+
+
+class MarketplaceInstallResponse(ContractModel):
+    """Response model for installing or upgrading a BSM Marketplace item."""
+
+    model_config = ConfigDict(extra="forbid")
+    author: str | None = Field("", title="Author")
+    description: str | None = Field("", title="Description")
+    enabled: bool | None = Field(False, title="Enabled")
+    kind: Literal["plugin", "theme"] | None = Field("plugin", title="Kind")
+    message: str | None = Field(None, title="Message")
+    overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
+    permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_name: str = Field(..., title="Plugin Name")
+    plugin_type: Literal["standalone", "package", "theme"] = Field(
+        ..., title="Plugin Type"
+    )
+    sha256: str = Field(..., title="Sha256")
+    source: Literal["user", "override"] = Field(..., title="Source")
+    source_id: str = Field(..., title="Source Id")
+    source_name: str = Field(..., title="Source Name")
+    source_plugin_id: str = Field(..., title="Source Plugin Id")
+    status: Literal["success"] = Field("success", title="Status")
+    version: str = Field(..., title="Version")
+
+
+class MarketplaceItemInfo(ContractModel):
+    """BSM Marketplace item from a configured source enriched with local install state."""
 
     model_config = ConfigDict(extra="forbid")
     artifact_type: Literal["py", "zip", "directory", "css"] | None = Field(
@@ -1247,6 +1299,132 @@ class MarketplacePluginInfo(ContractModel):
     tags: list[str] | None = Field(None, title="Tags")
     update_available: bool | None = Field(False, title="Update Available")
     version: str = Field(..., title="Version")
+
+
+class MarketplaceSourceCreatePayload(ContractModel):
+    """Request payload for creating a new BSM Marketplace source."""
+
+    model_config = ConfigDict(extra="forbid")
+    allow_insecure: bool | None = Field(
+        False,
+        description="Allow HTTP and private/LAN network URLs for self-hosted http_catalog sources.",
+        title="Allow Insecure",
+    )
+    enabled: bool | None = Field(
+        True, description="Whether this source is active.", title="Enabled"
+    )
+    location: str = Field(
+        ...,
+        description="Local directory path, GitHub repository ('owner/repo' or URL), or catalog URL.",
+        min_length=1,
+        pattern=".*\\S.*",
+        title="Location",
+    )
+    mode: Literal["catalog", "repo"] | None = Field(
+        "catalog",
+        description="'catalog' for multi-item indexes/directories or 'repo' for single-item repos.",
+        title="Mode",
+    )
+    name: str = Field(
+        ...,
+        description="Unique display name for the source.",
+        min_length=1,
+        pattern=".*\\S.*",
+        title="Name",
+    )
+    ref: str | None = Field(
+        None,
+        description="Optional GitHub branch or tag pin (omit to prefer GitHub Releases).",
+        title="Ref",
+    )
+    source_type: Literal["local", "github", "http_catalog"] = Field(
+        ...,
+        description="Provider type ('local' directory, 'github' repository, or 'http_catalog' URL).",
+        title="Source Type",
+    )
+    sync_immediately: bool | None = Field(
+        True,
+        description="Whether to immediately fetch the source catalog after creation.",
+        title="Sync Immediately",
+    )
+    token: str | None = Field(
+        None,
+        description="Optional authentication token (e.g. GitHub PAT or Bearer token).",
+        title="Token",
+    )
+
+
+class MarketplaceSourceInfo(ContractModel):
+    """Non-secret metadata and sync status for a configured BSM Marketplace source."""
+
+    model_config = ConfigDict(extra="forbid")
+    allow_insecure: bool | None = Field(False, title="Allow Insecure")
+    enabled: bool | None = Field(True, title="Enabled")
+    has_credentials: bool | None = Field(False, title="Has Credentials")
+    id: str = Field(..., title="Id")
+    last_error: str | None = Field(None, title="Last Error")
+    last_synced_at: str | None = Field(None, title="Last Synced At")
+    location: str = Field(..., title="Location")
+    mode: Literal["catalog", "repo"] = Field(..., title="Mode")
+    name: str = Field(..., title="Name")
+    plugin_count: int | None = Field(0, title="Plugin Count")
+    ref: str | None = Field(None, title="Ref")
+    source_type: Literal["local", "github", "http_catalog"] = Field(
+        ..., title="Source Type"
+    )
+
+
+class MarketplaceSourceResponse(ContractModel):
+    """Response model returning a single BSM Marketplace source."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    source: MarketplaceSourceInfo
+    status: Literal["success"] = Field("success", title="Status")
+
+
+Location = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Location")]
+Name1 = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Name")]
+
+
+class MarketplaceSourceUpdatePayload(ContractModel):
+    """Request payload for updating an existing BSM Marketplace source."""
+
+    model_config = ConfigDict(extra="forbid")
+    allow_insecure: bool | None = Field(None, title="Allow Insecure")
+    clear_ref: bool | None = Field(False, title="Clear Ref")
+    clear_token: bool | None = Field(False, title="Clear Token")
+    enabled: bool | None = Field(None, title="Enabled")
+    location: Location | None = Field(None, title="Location")
+    mode: Literal["catalog", "repo"] | None = Field(None, title="Mode")
+    name: Name1 | None = Field(None, title="Name")
+    ref: str | None = Field(None, title="Ref")
+    token: str | None = Field(None, title="Token")
+
+
+class MarketplaceSourcesListResponse(ContractModel):
+    """Response model listing all configured BSM Marketplace sources."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    sources: list[MarketplaceSourceInfo] | None = Field(None, title="Sources")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class MarketplaceUpgradePayload(ContractModel):
+    """Request payload for upgrading a tracked BSM Marketplace item from its source."""
+
+    model_config = ConfigDict(extra="forbid")
+    force: bool | None = Field(
+        False,
+        description="Bypass min_bsm_version compatibility warning.",
+        title="Force",
+    )
+    kind: Literal["plugin", "theme"] | None = Field(
+        None,
+        description="Optional item kind ('plugin' or 'theme') to upgrade.",
+        title="Kind",
+    )
 
 
 class MetricsDiagnostics(ContractModel):
@@ -1434,9 +1612,6 @@ class PlayerPermission(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
-Name1 = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Name")]
-
-
 class PlayerPermissionPayload(ContractModel):
     """Represent a single player's permission entry sent from the client."""
 
@@ -1580,167 +1755,6 @@ class PluginSettingsPayload(ContractModel):
     settings: dict[str, JsonValue] = Field(..., title="Settings")
 
 
-class PluginSourceCreatePayload(ContractModel):
-    """Request payload for creating a new plugin marketplace source."""
-
-    model_config = ConfigDict(extra="forbid")
-    allow_insecure: bool | None = Field(
-        False,
-        description="Allow HTTP and private/LAN network URLs for self-hosted http_catalog sources.",
-        title="Allow Insecure",
-    )
-    enabled: bool | None = Field(
-        True, description="Whether this source is active.", title="Enabled"
-    )
-    location: str = Field(
-        ...,
-        description="Local directory path or GitHub repository ('owner/repo' or HTTPS URL).",
-        min_length=1,
-        pattern=".*\\S.*",
-        title="Location",
-    )
-    mode: Literal["catalog", "repo"] | None = Field(
-        "catalog",
-        description="'catalog' for multi-plugin indexes/directories or 'repo' for single-plugin repos.",
-        title="Mode",
-    )
-    name: str = Field(
-        ...,
-        description="Unique display name for the source.",
-        min_length=1,
-        pattern=".*\\S.*",
-        title="Name",
-    )
-    ref: str | None = Field(
-        None,
-        description="Optional GitHub branch or tag pin (omit to prefer GitHub Releases).",
-        title="Ref",
-    )
-    source_type: Literal["local", "github", "http_catalog"] = Field(
-        ...,
-        description="Provider type ('local' directory, 'github' repository, or 'http_catalog' HTTPS URL).",
-        title="Source Type",
-    )
-    sync_immediately: bool | None = Field(
-        True,
-        description="Whether to immediately fetch the source catalog after creation.",
-        title="Sync Immediately",
-    )
-    token: str | None = Field(
-        None,
-        description="Optional authentication token (e.g. GitHub PAT for private repositories).",
-        title="Token",
-    )
-
-
-class PluginSourceInfo(ContractModel):
-    """Non-secret metadata and sync status for a configured plugin source."""
-
-    model_config = ConfigDict(extra="forbid")
-    allow_insecure: bool | None = Field(False, title="Allow Insecure")
-    enabled: bool | None = Field(True, title="Enabled")
-    has_credentials: bool | None = Field(False, title="Has Credentials")
-    id: str = Field(..., title="Id")
-    last_error: str | None = Field(None, title="Last Error")
-    last_synced_at: str | None = Field(None, title="Last Synced At")
-    location: str = Field(..., title="Location")
-    mode: Literal["catalog", "repo"] = Field(..., title="Mode")
-    name: str = Field(..., title="Name")
-    plugin_count: int | None = Field(0, title="Plugin Count")
-    ref: str | None = Field(None, title="Ref")
-    source_type: Literal["local", "github", "http_catalog"] = Field(
-        ..., title="Source Type"
-    )
-
-
-class PluginSourceInstallPayload(ContractModel):
-    """Request payload for installing a plugin or theme from a configured source."""
-
-    model_config = ConfigDict(extra="forbid")
-    enable: bool | None = Field(
-        False,
-        description="Immediately enable and load the plugin after installation.",
-        title="Enable",
-    )
-    force: bool | None = Field(
-        False,
-        description="Bypass min_bsm_version compatibility warning.",
-        title="Force",
-    )
-    kind: Literal["plugin", "theme"] | None = Field(
-        None,
-        description="Optional item kind ('plugin' or 'theme') to disambiguate matching IDs.",
-        title="Kind",
-    )
-    overwrite: bool | None = Field(
-        False,
-        description="Overwrite an existing user plugin with the same name.",
-        title="Overwrite",
-    )
-    plugin_id: str = Field(..., min_length=1, pattern=".*\\S.*", title="Plugin Id")
-    source_id: str = Field(..., min_length=1, pattern=".*\\S.*", title="Source Id")
-
-
-class PluginSourceInstallResponse(ContractModel):
-    """Response model for installing or upgrading a plugin or theme from a source."""
-
-    model_config = ConfigDict(extra="forbid")
-    author: str | None = Field("", title="Author")
-    description: str | None = Field("", title="Description")
-    enabled: bool | None = Field(False, title="Enabled")
-    kind: Literal["plugin", "theme"] | None = Field("plugin", title="Kind")
-    message: str | None = Field(None, title="Message")
-    overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
-    permissions: list[str] | None = Field(None, title="Permissions")
-    plugin_name: str = Field(..., title="Plugin Name")
-    plugin_type: Literal["standalone", "package", "theme"] = Field(
-        ..., title="Plugin Type"
-    )
-    sha256: str = Field(..., title="Sha256")
-    source: Literal["user", "override"] = Field(..., title="Source")
-    source_id: str = Field(..., title="Source Id")
-    source_name: str = Field(..., title="Source Name")
-    source_plugin_id: str = Field(..., title="Source Plugin Id")
-    status: Literal["success"] = Field("success", title="Status")
-    version: str = Field(..., title="Version")
-
-
-class PluginSourceResponse(ContractModel):
-    """Response model returning a single plugin source."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    source: PluginSourceInfo
-    status: Literal["success"] = Field("success", title="Status")
-
-
-Location = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Location")]
-
-
-class PluginSourceUpdatePayload(ContractModel):
-    """Request payload for updating an existing plugin marketplace source."""
-
-    model_config = ConfigDict(extra="forbid")
-    allow_insecure: bool | None = Field(None, title="Allow Insecure")
-    clear_ref: bool | None = Field(False, title="Clear Ref")
-    clear_token: bool | None = Field(False, title="Clear Token")
-    enabled: bool | None = Field(None, title="Enabled")
-    location: Location | None = Field(None, title="Location")
-    mode: Literal["catalog", "repo"] | None = Field(None, title="Mode")
-    name: Name1 | None = Field(None, title="Name")
-    ref: str | None = Field(None, title="Ref")
-    token: str | None = Field(None, title="Token")
-
-
-class PluginSourcesListResponse(ContractModel):
-    """Response model listing all configured plugin sources."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    sources: list[PluginSourceInfo] | None = Field(None, title="Sources")
-    status: Literal["success"] = Field("success", title="Status")
-
-
 class PluginStatusSetPayload(ContractModel):
     """Request model for setting a plugin's enabled status."""
 
@@ -1749,22 +1763,6 @@ class PluginStatusSetPayload(ContractModel):
         ...,
         description="Set to true to enable the plugin, false to disable.",
         title="Enabled",
-    )
-
-
-class PluginUpgradePayload(ContractModel):
-    """Request payload for upgrading a tracked plugin or theme from its source."""
-
-    model_config = ConfigDict(extra="forbid")
-    force: bool | None = Field(
-        False,
-        description="Bypass min_bsm_version compatibility warning.",
-        title="Force",
-    )
-    kind: Literal["plugin", "theme"] | None = Field(
-        None,
-        description="Optional item kind ('plugin' or 'theme') to upgrade.",
-        title="Kind",
     )
 
 
@@ -3620,6 +3618,17 @@ class LogEntriesPageResponse(ContractModel):
     truncated: bool | None = Field(False, title="Truncated")
 
 
+class MarketplaceCatalogResponse(ContractModel):
+    """Aggregated BSM Marketplace catalog across enabled sources."""
+
+    model_config = ConfigDict(extra="forbid")
+    bsm_version: str = Field(..., title="Bsm Version")
+    message: str | None = Field(None, title="Message")
+    plugins: list[MarketplaceItemInfo] | None = Field(None, title="Plugins")
+    sources: list[MarketplaceSourceInfo] | None = Field(None, title="Sources")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class MetricsSample(ContractModel):
     """Validate and serialize the MetricsSample contract."""
 
@@ -3677,17 +3686,6 @@ class PlayerScanError(ContractModel):
     model_config = ConfigDict(extra="forbid")
     error: FailureInfo
     server: str = Field(..., title="Server")
-
-
-class PluginMarketplaceResponse(ContractModel):
-    """Aggregated marketplace catalog across enabled plugin sources."""
-
-    model_config = ConfigDict(extra="forbid")
-    bsm_version: str = Field(..., title="Bsm Version")
-    message: str | None = Field(None, title="Message")
-    plugins: list[MarketplacePluginInfo] | None = Field(None, title="Plugins")
-    sources: list[PluginSourceInfo] | None = Field(None, title="Sources")
-    status: Literal["success"] = Field("success", title="Status")
 
 
 class RecoveryReportReview(ContractModel):

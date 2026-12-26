@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-class GetPluginMarketplaceKindType0(StrEnum):
+class GetMarketplaceCatalogKindType0(StrEnum):
     PLUGIN = "plugin"
     THEME = "theme"
 

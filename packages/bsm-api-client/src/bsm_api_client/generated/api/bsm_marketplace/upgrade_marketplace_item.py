@@ -9,16 +9,17 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.plugin_source_response import PluginSourceResponse
-from ...models.plugin_source_update_payload import PluginSourceUpdatePayload
+from ...models.marketplace_install_response import MarketplaceInstallResponse
+from ...models.marketplace_upgrade_payload import MarketplaceUpgradePayload
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
-    source_id: str,
+    item_id: str,
     *,
-    body: PluginSourceUpdatePayload,
+    body: MarketplaceUpgradePayload | None | Unset = UNSET,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -29,11 +30,15 @@ def _get_kwargs(
     
 
     _kwargs: dict[str, Any] = {
-        "method": "patch",
-        "url": "/api/plugins/sources/{source_id}".format(source_id=quote(str(source_id), safe=""),),
+        "method": "post",
+        "url": "/api/marketplace/{item_id}/upgrade".format(item_id=quote(str(item_id), safe=""),),
     }
 
-    _kwargs["json"] = body.to_dict()
+    
+    if isinstance(body, MarketplaceUpgradePayload):
+        _kwargs["json"] = body.to_dict()
+    else:
+        _kwargs["json"] = body
 
     headers["Content-Type"] = "application/json"
 
@@ -42,9 +47,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginSourceResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceInstallResponse | None:
     if response.status_code == 200:
-        response_200 = PluginSourceResponse.from_dict(response.json())
+        response_200 = MarketplaceInstallResponse.from_dict(response.json())
 
 
 
@@ -119,7 +124,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginSourceResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -129,18 +134,18 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
-    source_id: str,
+    item_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceUpdatePayload,
+    body: MarketplaceUpgradePayload | None | Unset = UNSET,
 
-) -> Response[ErrorEnvelope | PluginSourceResponse]:
-    """Patch Update Plugin Source
+) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+    """Post Upgrade Marketplace Item
     
-     Update an existing plugin source configuration or credentials.
+     Upgrade a tracked BSM Marketplace item from its configured source.
     
-    :param source_id: Value supplied to the operation.
-    :param body: Request payload for updating an existing plugin marketplace source.
+    :param item_id: Value supplied to the operation.
+    :param body: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -149,7 +154,7 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        source_id=source_id,
+        item_id=item_id,
 body=body,
 
     )
@@ -161,45 +166,45 @@ body=body,
     return _build_response(client=client, response=response)
 
 def sync(
-    source_id: str,
+    item_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceUpdatePayload,
+    body: MarketplaceUpgradePayload | None | Unset = UNSET,
 
-) -> ErrorEnvelope | PluginSourceResponse | None:
-    """Patch Update Plugin Source
+) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+    """Post Upgrade Marketplace Item
     
-     Update an existing plugin source configuration or credentials.
+     Upgrade a tracked BSM Marketplace item from its configured source.
     
-    :param source_id: Value supplied to the operation.
-    :param body: Request payload for updating an existing plugin marketplace source.
+    :param item_id: Value supplied to the operation.
+    :param body: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceResponse"""
+    :returns: ErrorEnvelope | MarketplaceInstallResponse"""
 
 
     return sync_detailed(
-        source_id=source_id,
+        item_id=item_id,
 client=client,
 body=body,
 
     ).parsed
 
 async def asyncio_detailed(
-    source_id: str,
+    item_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceUpdatePayload,
+    body: MarketplaceUpgradePayload | None | Unset = UNSET,
 
-) -> Response[ErrorEnvelope | PluginSourceResponse]:
-    """Patch Update Plugin Source
+) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+    """Post Upgrade Marketplace Item
     
-     Update an existing plugin source configuration or credentials.
+     Upgrade a tracked BSM Marketplace item from its configured source.
     
-    :param source_id: Value supplied to the operation.
-    :param body: Request payload for updating an existing plugin marketplace source.
+    :param item_id: Value supplied to the operation.
+    :param body: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -208,7 +213,7 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        source_id=source_id,
+        item_id=item_id,
 body=body,
 
     )
@@ -220,27 +225,27 @@ body=body,
     return _build_response(client=client, response=response)
 
 async def asyncio(
-    source_id: str,
+    item_id: str,
     *,
     client: AuthenticatedClient,
-    body: PluginSourceUpdatePayload,
+    body: MarketplaceUpgradePayload | None | Unset = UNSET,
 
-) -> ErrorEnvelope | PluginSourceResponse | None:
-    """Patch Update Plugin Source
+) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+    """Post Upgrade Marketplace Item
     
-     Update an existing plugin source configuration or credentials.
+     Upgrade a tracked BSM Marketplace item from its configured source.
     
-    :param source_id: Value supplied to the operation.
-    :param body: Request payload for updating an existing plugin marketplace source.
+    :param item_id: Value supplied to the operation.
+    :param body: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginSourceResponse"""
+    :returns: ErrorEnvelope | MarketplaceInstallResponse"""
 
 
     return (await asyncio_detailed(
-        source_id=source_id,
+        item_id=item_id,
 client=client,
 body=body,
 

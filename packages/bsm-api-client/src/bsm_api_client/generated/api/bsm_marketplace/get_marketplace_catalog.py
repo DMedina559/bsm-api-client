@@ -9,8 +9,8 @@ from ...types import Response, UNSET
 from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
-from ...models.get_plugin_marketplace_kind_type_0 import GetPluginMarketplaceKindType0
-from ...models.plugin_marketplace_response import PluginMarketplaceResponse
+from ...models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
+from ...models.marketplace_catalog_response import MarketplaceCatalogResponse
 from ...types import UNSET, Unset
 from typing import cast
 
@@ -20,7 +20,7 @@ def _get_kwargs(
     *,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
-    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
+    kind: GetMarketplaceCatalogKindType0 | None | Unset = UNSET,
 
 ) -> dict[str, Any]:
     
@@ -46,7 +46,7 @@ def _get_kwargs(
     json_kind: None | str | Unset
     if isinstance(kind, Unset):
         json_kind = UNSET
-    elif isinstance(kind, GetPluginMarketplaceKindType0):
+    elif isinstance(kind, GetMarketplaceCatalogKindType0):
         json_kind = kind.value
     else:
         json_kind = kind
@@ -58,7 +58,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/plugins/marketplace",
+        "url": "/api/marketplace/catalog",
         "params": params,
     }
 
@@ -67,9 +67,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | PluginMarketplaceResponse | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | MarketplaceCatalogResponse | None:
     if response.status_code == 200:
-        response_200 = PluginMarketplaceResponse.from_dict(response.json())
+        response_200 = MarketplaceCatalogResponse.from_dict(response.json())
 
 
 
@@ -144,7 +144,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | MarketplaceCatalogResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -158,12 +158,12 @@ def sync_detailed(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
-    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
+    kind: GetMarketplaceCatalogKindType0 | None | Unset = UNSET,
 
-) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
-    """Get Plugin Marketplace
+) -> Response[ErrorEnvelope | MarketplaceCatalogResponse]:
+    """Get Marketplace Catalog
     
-     Return the aggregated marketplace catalog enriched with install/update status.
+     Return the aggregated BSM Marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
@@ -193,12 +193,12 @@ def sync(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
-    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
+    kind: GetMarketplaceCatalogKindType0 | None | Unset = UNSET,
 
-) -> ErrorEnvelope | PluginMarketplaceResponse | None:
-    """Get Plugin Marketplace
+) -> ErrorEnvelope | MarketplaceCatalogResponse | None:
+    """Get Marketplace Catalog
     
-     Return the aggregated marketplace catalog enriched with install/update status.
+     Return the aggregated BSM Marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
@@ -207,7 +207,7 @@ def sync(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginMarketplaceResponse"""
+    :returns: ErrorEnvelope | MarketplaceCatalogResponse"""
 
 
     return sync_detailed(
@@ -223,12 +223,12 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
-    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
+    kind: GetMarketplaceCatalogKindType0 | None | Unset = UNSET,
 
-) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
-    """Get Plugin Marketplace
+) -> Response[ErrorEnvelope | MarketplaceCatalogResponse]:
+    """Get Marketplace Catalog
     
-     Return the aggregated marketplace catalog enriched with install/update status.
+     Return the aggregated BSM Marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
@@ -258,12 +258,12 @@ async def asyncio(
     client: AuthenticatedClient,
     source_id: None | str | Unset = UNSET,
     search: None | str | Unset = UNSET,
-    kind: GetPluginMarketplaceKindType0 | None | Unset = UNSET,
+    kind: GetMarketplaceCatalogKindType0 | None | Unset = UNSET,
 
-) -> ErrorEnvelope | PluginMarketplaceResponse | None:
-    """Get Plugin Marketplace
+) -> ErrorEnvelope | MarketplaceCatalogResponse | None:
+    """Get Marketplace Catalog
     
-     Return the aggregated marketplace catalog enriched with install/update status.
+     Return the aggregated BSM Marketplace catalog enriched with install/update status.
     
     :param source_id: Optional source ID to filter marketplace entries.
     :param search: Optional text search across name, author, description, and tags.
@@ -272,7 +272,7 @@ async def asyncio(
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: ErrorEnvelope | PluginMarketplaceResponse"""
+    :returns: ErrorEnvelope | MarketplaceCatalogResponse"""
 
 
     return (await asyncio_detailed(
