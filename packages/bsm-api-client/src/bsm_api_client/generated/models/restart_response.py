@@ -1,3 +1,3 @@
 """Canonical OpenAPI contract; generated import compatibility."""
 
-from ...contracts import BackupKeyInfo as BackupKeyInfo
+from ...contracts import RestartResponse as RestartResponse

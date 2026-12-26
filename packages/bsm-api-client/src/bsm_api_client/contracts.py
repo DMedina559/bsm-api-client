@@ -240,6 +240,24 @@ class BackupCopy(ContractModel):
     )
 
 
+class BackupCredentialKeyEntry(ContractModel):
+    """Non-secret metadata for one backup key in the host keyring."""
+
+    created_at: str = Field(..., title="Created At")
+    key_id: str = Field(..., title="Key Id")
+
+
+class BackupCredentialStatus(ContractModel):
+    """Non-secret status metadata for the host backup encryption keyring."""
+
+    active_key_id: str | None = Field(None, title="Active Key Id")
+    configured: bool = Field(..., title="Configured")
+    error: str | None = Field(None, title="Error")
+    key_count: int | None = Field(0, title="Key Count")
+    keys: list[BackupCredentialKeyEntry] | None = Field(None, title="Keys")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class BackupFile(ContractModel):
     """Validate and serialize the BackupFile contract."""
 
@@ -261,22 +279,6 @@ class BackupFile(ContractModel):
     path: str = Field(..., title="Path")
     sha256: str = Field(..., pattern="^[a-f0-9]{64}$", title="Sha256")
     size: int = Field(..., ge=0, title="Size")
-
-
-class BackupKeyInfo(ContractModel):
-    """Validate and serialize the BackupKeyInfo contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    created_at: str = Field(..., title="Created At")
-    key_id: str = Field(..., title="Key Id")
-
-
-class BackupKeysInfo(ContractModel):
-    """Validate and serialize the BackupKeysInfo contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    active: str | None = Field(..., title="Active")
-    keys: list[BackupKeyInfo] = Field(..., title="Keys")
 
 
 class BackupManifest(ContractModel):
@@ -644,6 +646,7 @@ class DeletePluginResponse(ContractModel):
     """Response model for deleting a user-installed plugin or override."""
 
     model_config = ConfigDict(extra="forbid")
+    credentials_purged: bool | None = Field(False, title="Credentials Purged")
     message: str = Field(..., title="Message")
     plugin_name: str = Field(..., title="Plugin Name")
     reverted_to_builtin: bool | None = Field(False, title="Reverted To Builtin")
@@ -1045,6 +1048,16 @@ class IntegrationTokenInfo(ContractModel):
     server_ids: list[ServerId] | None = Field(None, title="Server Ids")
 
 
+class JwtCredentialStatus(ContractModel):
+    """Non-secret status metadata for the host JWT signing key."""
+
+    active_sessions_count: int | None = Field(0, title="Active Sessions Count")
+    configured: bool = Field(..., title="Configured")
+    error: str | None = Field(None, title="Error")
+    fingerprint: str | None = Field(None, title="Fingerprint")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class ListAvailableAddonsResponse(ContractModel):
     """Validate and serialize the ListAvailableAddonsResponse contract."""
 
@@ -1227,6 +1240,16 @@ ThreadCount = Annotated[int, Field(ge=0, title="Thread Count")]
 UptimeSeconds = Annotated[float, Field(ge=0.0, title="Uptime Seconds")]
 
 
+class MfaCredentialStatus(ContractModel):
+    """Non-secret status metadata for the host MFA encryption key."""
+
+    configured: bool = Field(..., title="Configured")
+    enrolled_accounts_count: int | None = Field(0, title="Enrolled Accounts Count")
+    error: str | None = Field(None, title="Error")
+    fingerprint: str | None = Field(None, title="Fingerprint")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class OperationSnapshot(ContractModel):
     """Immutable coordination metadata; response bodies and secrets are excluded."""
 
@@ -1381,6 +1404,57 @@ class PlayerPermissionPayload(ContractModel):
     )
 
 
+class PluginCredentialFieldStatus(ContractModel):
+    """Per-field metadata for one declared plugin credential field."""
+
+    auto_init: bool | None = Field(False, title="Auto Init")
+    configured: bool = Field(..., title="Configured")
+    generatable: bool | None = Field(False, title="Generatable")
+    generator_kind: str | None = Field(None, title="Generator Kind")
+    required: bool = Field(..., title="Required")
+    reveal_once: bool | None = Field(False, title="Reveal Once")
+
+
+FieldModel = Annotated[str, Field(min_length=1, pattern=".*\\S.*")]
+
+
+class PluginCredentialsGeneratePayload(ContractModel):
+    """HTTP payload for generating or regenerating declarative plugin credentials."""
+
+    model_config = ConfigDict(extra="forbid")
+    fields: list[FieldModel] | None = Field(None, title="Fields")
+    force: bool | None = Field(False, title="Force")
+
+
+class PluginCredentialsSummaryItem(ContractModel):
+    """Summary metadata for one plugin declaring ``credentials_model``."""
+
+    configured: bool = Field(..., title="Configured")
+    error: str | None = Field(None, title="Error")
+    fields: dict[str, PluginCredentialFieldStatus] | None = Field(None, title="Fields")
+    plugin_id: str = Field(..., title="Plugin Id")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
+class PluginCredentialsUpdatePayload(ContractModel):
+    """HTTP payload for writing or replacing a plugin's managed credentials."""
+
+    model_config = ConfigDict(extra="forbid")
+    credentials: dict[str, JsonValue] = Field(
+        ...,
+        description="Credential field values to write; secret values are never returned.",
+        title="Credentials",
+    )
+    replace: bool | None = Field(
+        False,
+        description="When true, replace all stored credentials instead of merging with existing fields.",
+        title="Replace",
+    )
+
+
 class PluginDiagnostic(ContractModel):
     """Validate and serialize the PluginDiagnostic contract."""
 
@@ -1408,6 +1482,7 @@ class PluginInfo(ContractModel):
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool = Field(..., title="Enabled")
+    has_credentials: bool | None = Field(False, title="Has Credentials")
     has_global_settings: bool | None = Field(False, title="Has Global Settings")
     has_server_settings: bool | None = Field(False, title="Has Server Settings")
     has_settings: bool | None = Field(False, title="Has Settings")
@@ -1814,6 +1889,38 @@ class RenameSession(ContractModel):
     )
 
 
+class RestartRequest(ContractModel):
+    """Validate and serialize the RestartRequest contract."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class RestartResponse(ContractModel):
+    """Validate and serialize the RestartResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    debug: bool | None = Field(False, title="Debug")
+    hosting_mode: (
+        Literal["direct", "detached", "windows_service", "external_asgi"] | None
+    ) = Field("direct", title="Hosting Mode")
+    instance_id: str = Field(..., title="Instance Id")
+    phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
+        ..., title="LifecyclePhase"
+    )
+    pid: int = Field(..., title="Pid")
+    reload_enabled: bool | None = Field(False, title="Reload Enabled")
+    restart_reason: (
+        Literal["administrator", "local_cli", "service", "signal"] | None
+    ) = Field(None, title="Restart Reason")
+    restart_requested: bool | None = Field(False, title="Restart Requested")
+    restart_supported: bool | None = Field(False, title="Restart Supported")
+    shutdown_reason: (
+        Literal["administrator", "local_cli", "service", "signal"] | None
+    ) = Field(None, title="Shutdown Reason")
+    shutdown_requested: bool = Field(..., title="Shutdown Requested")
+    status: Literal["accepted"] = Field("accepted", title="Status")
+
+
 class RestartServerResponse(ContractModel):
     """Validate and serialize the RestartServerResponse contract."""
 
@@ -1863,11 +1970,31 @@ class RevokeTrustedDevices(ContractModel):
     mode: Literal["others", "all"] = Field(..., title="Mode")
 
 
+class RotateHostCredentialResponse(ContractModel):
+    """Response model returned after safely rotating a host credential."""
+
+    model_config = ConfigDict(extra="forbid")
+    active_key_id: str | None = Field(None, title="Active Key Id")
+    configured: bool = Field(..., title="Configured")
+    fingerprint: str | None = Field(None, title="Fingerprint")
+    key_count: int | None = Field(None, title="Key Count")
+    kind: Literal["jwt", "mfa", "backup"] = Field(..., title="Kind")
+    message: str = Field(..., title="Message")
+    reencrypted_accounts: int | None = Field(None, title="Reencrypted Accounts")
+    sessions_revoked: int | None = Field(None, title="Sessions Revoked")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class RuntimeDiagnostics(ContractModel):
     """Validate and serialize the RuntimeDiagnostics contract."""
 
     model_config = ConfigDict(extra="forbid")
+    debug: bool | None = Field(None, title="Debug")
     draining_workers: int | None = Field(0, title="Draining Workers")
+    hosting_mode: str | None = Field(None, title="Hosting Mode")
     kind: Literal["runtime"] = Field("runtime", title="Kind")
     oldest_draining_worker_seconds: float | None = Field(
         None, title="Oldest Draining Worker Seconds"
@@ -1880,6 +2007,10 @@ class RuntimeDiagnostics(ContractModel):
     python_version: str = Field(..., title="Python Version")
     queued_workers: int | None = Field(0, title="Queued Workers")
     ready: bool | None = Field(False, title="Ready")
+    reload_enabled: bool | None = Field(None, title="Reload Enabled")
+    restart_reason: str | None = Field(None, title="Restart Reason")
+    restart_requested: bool | None = Field(None, title="Restart Requested")
+    restart_supported: bool | None = Field(None, title="Restart Supported")
     running_workers: int | None = Field(0, title="Running Workers")
     shutdown_reason: str | None = Field(None, title="Shutdown Reason")
     shutdown_requested: bool | None = Field(None, title="Shutdown Requested")
@@ -1895,11 +2026,21 @@ class RuntimeStatus(ContractModel):
     """Validate and serialize the RuntimeStatus contract."""
 
     model_config = ConfigDict(extra="forbid")
+    debug: bool | None = Field(False, title="Debug")
+    hosting_mode: (
+        Literal["direct", "detached", "windows_service", "external_asgi"] | None
+    ) = Field("direct", title="Hosting Mode")
     instance_id: str = Field(..., title="Instance Id")
     phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
         ..., title="LifecyclePhase"
     )
     pid: int = Field(..., title="Pid")
+    reload_enabled: bool | None = Field(False, title="Reload Enabled")
+    restart_reason: (
+        Literal["administrator", "local_cli", "service", "signal"] | None
+    ) = Field(None, title="Restart Reason")
+    restart_requested: bool | None = Field(False, title="Restart Requested")
+    restart_supported: bool | None = Field(False, title="Restart Supported")
     shutdown_reason: (
         Literal["administrator", "local_cli", "service", "signal"] | None
     ) = Field(None, title="Shutdown Reason")
@@ -2196,11 +2337,21 @@ class ShutdownResponse(ContractModel):
     """Validate and serialize the ShutdownResponse contract."""
 
     model_config = ConfigDict(extra="forbid")
+    debug: bool | None = Field(False, title="Debug")
+    hosting_mode: (
+        Literal["direct", "detached", "windows_service", "external_asgi"] | None
+    ) = Field("direct", title="Hosting Mode")
     instance_id: str = Field(..., title="Instance Id")
     phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
         ..., title="LifecyclePhase"
     )
     pid: int = Field(..., title="Pid")
+    reload_enabled: bool | None = Field(False, title="Reload Enabled")
+    restart_reason: (
+        Literal["administrator", "local_cli", "service", "signal"] | None
+    ) = Field(None, title="Restart Reason")
+    restart_requested: bool | None = Field(False, title="Restart Requested")
+    restart_supported: bool | None = Field(False, title="Restart Supported")
     shutdown_reason: (
         Literal["administrator", "local_cli", "service", "signal"] | None
     ) = Field(None, title="Shutdown Reason")
@@ -2603,6 +2754,22 @@ class UpdatePlayerResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class UpdatePluginCredentialsResponse(ContractModel):
+    """Write-only response model returned after updating plugin credentials."""
+
+    model_config = ConfigDict(extra="forbid")
+    configured: bool = Field(..., title="Configured")
+    fields: dict[str, PluginCredentialFieldStatus] | None = Field(None, title="Fields")
+    message: str = Field(..., title="Message")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class UpdateUserRolePayload(ContractModel):
     """Request payload for updating a user's role.
 
@@ -2833,6 +3000,23 @@ class CreatedIntegrationToken(ContractModel):
     token: str = Field(..., title="Token")
 
 
+class DeletePluginCredentialsResponse(ContractModel):
+    """Response model returned after deleting plugin credentials."""
+
+    model_config = ConfigDict(extra="forbid")
+    configured: bool = Field(..., title="Configured")
+    deleted: bool | None = Field(False, title="Deleted")
+    fields: dict[str, PluginCredentialFieldStatus] | None = Field(None, title="Fields")
+    message: str = Field(..., title="Message")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class DiagnosticFinding(ContractModel):
     """Validate and serialize the DiagnosticFinding contract."""
 
@@ -2965,6 +3149,27 @@ class FailureInfo(ContractModel):
     message: str = Field(..., title="Message")
 
 
+class GeneratePluginCredentialsResponse(ContractModel):
+    """Response model returned after generating declarative plugin credentials.
+
+    ``revealed`` only contains plaintext values for fields explicitly marked
+    ``reveal_once=True`` and is returned once at generation time."""
+
+    model_config = ConfigDict(extra="forbid")
+    configured: bool = Field(..., title="Configured")
+    fields: dict[str, PluginCredentialFieldStatus] | None = Field(None, title="Fields")
+    generated_fields: list[str] | None = Field(None, title="Generated Fields")
+    message: str = Field(..., title="Message")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    revealed: dict[str, str] | None = Field(None, title="Revealed")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class GetAllGlobalSettingsResponse(ContractModel):
     """Validate and serialize the GetAllGlobalSettingsResponse contract."""
 
@@ -3030,6 +3235,23 @@ class GetPermissionsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class GetPluginCredentialsResponse(ContractModel):
+    """Response model containing a plugin's readiness status and sanitized schema."""
+
+    model_config = ConfigDict(extra="forbid")
+    configured: bool = Field(..., title="Configured")
+    credentials_schema: dict[str, JsonValue] | None = Field(
+        None, title="Credentials Schema"
+    )
+    fields: dict[str, PluginCredentialFieldStatus] | None = Field(None, title="Fields")
+    message: str | None = Field(None, title="Message")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    status: Literal["success"] = Field("success", title="Status")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
 class GetPluginSettingsResponse(ContractModel):
     """Validate and serialize the GetPluginSettingsResponse contract."""
 
@@ -3087,6 +3309,17 @@ class InstalledAddons(ContractModel):
     resource_packs: list[InstalledAddon] | None = Field(None, title="Resource Packs")
 
 
+class ListHostCredentialsResponse(ContractModel):
+    """Response model containing non-secret host credential status metadata."""
+
+    model_config = ConfigDict(extra="forbid")
+    backup: BackupCredentialStatus
+    jwt: JwtCredentialStatus
+    message: str | None = Field(None, title="Message")
+    mfa: MfaCredentialStatus
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class ListInstalledAddonsResponse(ContractModel):
     """Validate and serialize the ListInstalledAddonsResponse contract."""
 
@@ -3101,6 +3334,15 @@ class ListLogFilesResponse(ContractModel):
 
     active_filename: str | None = Field(None, title="Active Filename")
     files: list[LogFileInfo] = Field(..., title="Files")
+
+
+class ListPluginCredentialsResponse(ContractModel):
+    """Response model listing all plugins declaring ``credentials_model``."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    plugins: list[PluginCredentialsSummaryItem] | None = Field(None, title="Plugins")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class ListSchedulesResponse(ContractModel):

@@ -49,6 +49,34 @@ SCHEMA = {
                 },
             }
         },
+        "/api/runtime/restart": {
+            "post": {
+                "operationId": "restart_web_runtime",
+                "tags": ["Runtime"],
+                "summary": "Restart runtime",
+                "requestBody": {
+                    "required": True,
+                    "content": {
+                        "application/json": {
+                            "schema": {"$ref": "#/components/schemas/EmptyRequest"}
+                        }
+                    },
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {"status": {"type": "string"}},
+                                }
+                            }
+                        },
+                    }
+                },
+            }
+        },
         "/api/rows": {
             "get": {
                 "operationId": "rows",
@@ -118,6 +146,12 @@ SCHEMA = {
     },
     "components": {
         "schemas": {
+            "EmptyRequest": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+                "title": "EmptyRequest",
+            },
             "Fixture": {
                 "type": "object",
                 "required": ["enabled"],
@@ -126,7 +160,7 @@ SCHEMA = {
                     "enabled": {"type": "boolean"},
                     "password": {"type": "string", "writeOnly": True},
                 },
-            }
+            },
         }
     },
 }
@@ -158,6 +192,8 @@ def transport(monkeypatch):
                     "content-disposition": 'attachment; filename="world.mcworld"',
                 },
             )
+        if request.url.path == "/api/runtime/restart":
+            return httpx.Response(202, json={"status": "accepted"})
         return httpx.Response(
             201, json={"enabled": False}, headers={"x-test": "metadata"}
         )
@@ -478,3 +514,47 @@ def test_api_download_streams_binary_payload(transport, tmp_path):
     data = json.loads(result.stdout)
     assert data["bytes"] == len(b"binary-content-payload")
     assert target.read_bytes() == b"binary-content-payload"
+
+
+def test_api_call_defaults_required_empty_object_body(transport):
+    result = run("--json", "api", "call", "restart_web_runtime")
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout) == {"status": "accepted"}
+    assert len(transport) == 1
+    assert transport[0].url.path == "/api/runtime/restart"
+    assert json.loads(transport[0].content) == {}
+
+    missing = run("api", "call", "fixture_action", "--param", "name=demo")
+    assert missing.exit_code != 0
+    assert "requires --json or --form" in missing.output
+
+
+def test_api_explore_skips_body_prompt_for_empty_object_schema(transport, monkeypatch):
+    class Answer:
+        def __init__(self, value):
+            self.value = value
+
+        async def ask_async(self):
+            return self.value
+
+    selections = iter(
+        [
+            "Operations",
+            "restart_web_runtime",
+            "Build request",
+            "Execute",
+            "Back",
+            "Back",
+            "Back",
+        ]
+    )
+    monkeypatch.setattr(
+        "bsm_cli.api_explorer.questionary.select",
+        lambda *a, **k: Answer(next(selections)),
+    )
+    result = run("api", "explore")
+    assert result.exit_code == 0, result.output
+    assert any(
+        req.url.path == "/api/runtime/restart" and json.loads(req.content) == {}
+        for req in transport
+    )

@@ -50,7 +50,12 @@ def _add_runtime_routes(app, seen):
                 "instance_id": "test-instance",
                 "pid": 123,
                 "phase": "ready",
+                "hosting_mode": "detached",
+                "debug": False,
+                "reload_enabled": False,
+                "restart_supported": True,
                 "shutdown_requested": False,
+                "restart_requested": False,
             }
         )
 
@@ -62,8 +67,33 @@ def _add_runtime_routes(app, seen):
                 "instance_id": "test-instance",
                 "pid": 123,
                 "phase": "stopping",
+                "hosting_mode": "detached",
+                "debug": False,
+                "reload_enabled": False,
+                "restart_supported": True,
                 "shutdown_requested": True,
                 "shutdown_reason": "administrator",
+                "restart_requested": False,
+                "status": "accepted",
+            },
+            status=202,
+        )
+
+    async def restart(request):
+        body = await request.json()
+        seen.append(("restart", body, request.headers.get("X-BSM-Restart-Token")))
+        return web.json_response(
+            {
+                "instance_id": "test-instance",
+                "pid": 123,
+                "phase": "stopping",
+                "hosting_mode": "detached",
+                "debug": False,
+                "reload_enabled": False,
+                "restart_supported": True,
+                "shutdown_requested": False,
+                "restart_requested": True,
+                "restart_reason": "administrator",
                 "status": "accepted",
             },
             status=202,
@@ -89,6 +119,7 @@ def _add_runtime_routes(app, seen):
 
     app.router.add_get("/api/runtime", runtime)
     app.router.add_post("/api/runtime/shutdown", shutdown)
+    app.router.add_post("/api/runtime/restart", restart)
     app.router.add_get("/api/events", events)
     app.router.add_get("/api/events/activity", activity)
 
@@ -643,6 +674,7 @@ async def test_event_catalog_filters_and_shutdown_receipt_use_generated_contract
     from bsm_api_client.models import (
         EventCatalog,
         EventDiagnostics,
+        RestartResponse,
         RuntimeStatus,
         ShutdownResponse,
     )
@@ -662,12 +694,47 @@ async def test_event_catalog_filters_and_shutdown_receipt_use_generated_contract
             "limit": "5",
         },
     ) in seen
-    assert isinstance(await client.application.async_get_web_runtime(), RuntimeStatus)
+    runtime = await client.application.async_get_web_runtime()
+    assert isinstance(runtime, RuntimeStatus)
+    assert runtime.hosting_mode == "detached"
+    assert runtime.restart_supported is True
+    assert runtime.debug is False
+    assert runtime.reload_enabled is False
+    assert runtime.restart_requested is False
     receipt = await client.application.async_shutdown_web_runtime()
     assert isinstance(receipt, ShutdownResponse)
     assert receipt.status == "accepted" and receipt.phase == "stopping"
     assert ("shutdown", {}, None) in seen
     assert not hasattr(receipt, "task_id")
+    restart_receipt = await client.application.async_restart_web_runtime()
+    assert isinstance(restart_receipt, RestartResponse)
+    assert restart_receipt.status == "accepted" and restart_receipt.phase == "stopping"
+    assert restart_receipt.restart_requested is True
+    assert restart_receipt.restart_reason == "administrator"
+    assert ("restart", {}, None) in seen
+
+
+@pytest.mark.asyncio
+async def test_runtime_restart_rate_limit_surfaces_429():
+    import httpx
+
+    from bsm_api_client.exceptions import APIError
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/runtime/restart"
+        return httpx.Response(
+            429,
+            json={"detail": "Web runtime restart limit reached; retry after 30s"},
+            headers={"Retry-After": "30"},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        async with BedrockServerManagerApi(
+            "http://localhost", jwt_token="token", http_client=transport
+        ) as client:
+            with pytest.raises(APIError) as error:
+                await client.application.async_restart_web_runtime()
+            assert error.value.status_code == 429
 
 
 @pytest.mark.asyncio

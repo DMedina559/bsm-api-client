@@ -267,6 +267,10 @@ async def _prompt_form_body(document, operation, form_spec):
 
 
 async def _prompt_json_body(document, operation, spec):
+    from bsm_cli.api import is_empty_object_schema
+
+    if is_empty_object_schema(document, spec):
+        return "{}"
     mode = await _answer(
         questionary.select(
             "Request body",

@@ -8,8 +8,8 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.backup_keys_info import BackupKeysInfo
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_host_credentials_response import ListHostCredentialsResponse
 from typing import cast
 
 
@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/backups/keys",
+        "url": "/api/credentials/host",
     }
 
 
@@ -33,9 +33,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> BackupKeysInfo | ErrorEnvelope | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> ErrorEnvelope | ListHostCredentialsResponse | None:
     if response.status_code == 200:
-        response_200 = BackupKeysInfo.from_dict(response.json())
+        response_200 = ListHostCredentialsResponse.from_dict(response.json())
 
 
 
@@ -110,7 +110,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[BackupKeysInfo | ErrorEnvelope]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[ErrorEnvelope | ListHostCredentialsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -123,10 +123,10 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
 
-) -> Response[BackupKeysInfo | ErrorEnvelope]:
-    """List Keys
+) -> Response[ErrorEnvelope | ListHostCredentialsResponse]:
+    """Get Host Credentials
     
-     List key identifiers without exposing recovery credentials.
+     Return non-secret health and status metadata for host credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -148,15 +148,15 @@ def sync(
     *,
     client: AuthenticatedClient,
 
-) -> BackupKeysInfo | ErrorEnvelope | None:
-    """List Keys
+) -> ErrorEnvelope | ListHostCredentialsResponse | None:
+    """Get Host Credentials
     
-     List key identifiers without exposing recovery credentials.
+     Return non-secret health and status metadata for host credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: BackupKeysInfo | ErrorEnvelope"""
+    :returns: ErrorEnvelope | ListHostCredentialsResponse"""
 
 
     return sync_detailed(
@@ -168,10 +168,10 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
 
-) -> Response[BackupKeysInfo | ErrorEnvelope]:
-    """List Keys
+) -> Response[ErrorEnvelope | ListHostCredentialsResponse]:
+    """Get Host Credentials
     
-     List key identifiers without exposing recovery credentials.
+     Return non-secret health and status metadata for host credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -193,15 +193,15 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
 
-) -> BackupKeysInfo | ErrorEnvelope | None:
-    """List Keys
+) -> ErrorEnvelope | ListHostCredentialsResponse | None:
+    """Get Host Credentials
     
-     List key identifiers without exposing recovery credentials.
+     Return non-secret health and status metadata for host credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: BackupKeysInfo | ErrorEnvelope"""
+    :returns: ErrorEnvelope | ListHostCredentialsResponse"""
 
 
     return (await asyncio_detailed(

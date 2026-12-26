@@ -188,7 +188,7 @@ async def invoke(
     locations = operation_arguments(client.schema, operation, param)
     if file and json_body is not None:
         raise click.BadParameter("Choose --json or --file/--form.")
-    body = request_body(operation, json_body, form or file)
+    body = request_body(operation, json_body, form or file, schema=client.schema)
     from bsm_cli.api_explorer import preview_request, validate_request
 
     validate_request(client.schema, operation, locations, body)
@@ -282,7 +282,38 @@ def operation_arguments(schema, operation, param):
     return locations
 
 
-def request_body(operation, json_body, form):
+def is_empty_object_schema(schema, contract) -> bool:
+    """Return True when a JSON schema only accepts an empty object ``{}``."""
+    if schema is None or not contract:
+        return False
+    resolved = resolve(schema, contract)
+    return (
+        resolved.get("type") == "object"
+        and resolved.get("additionalProperties") is False
+        and not resolved.get("properties")
+        and not resolved.get("required")
+        and not any(key in resolved for key in ("anyOf", "oneOf", "allOf"))
+    )
+
+
+def _default_empty_json_body(schema, operation) -> dict[str, Any] | None:
+    if schema is None:
+        return None
+    media = operation.request_body.get("content", {})
+    contract = next(
+        (
+            item.get("schema", {})
+            for kind, item in media.items()
+            if kind == "application/json" or kind.endswith("+json")
+        ),
+        None,
+    )
+    if contract is not None and is_empty_object_schema(schema, contract):
+        return {}
+    return None
+
+
+def request_body(operation, json_body, form, schema=None):
     if json_body is not None and form:
         raise click.BadParameter("Choose --json or --form.")
     body = None
@@ -292,6 +323,9 @@ def request_body(operation, json_body, form):
         except ValueError as exc:
             raise click.BadParameter(f"Invalid JSON: {exc}") from exc
     if operation.request_body.get("required") and json_body is None and not form:
+        default_body = _default_empty_json_body(schema, operation)
+        if default_body is not None:
+            return default_body
         raise click.BadParameter("This operation requires --json or --form.")
     return body
 

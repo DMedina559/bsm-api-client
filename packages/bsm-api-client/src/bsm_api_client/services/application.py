@@ -13,6 +13,7 @@ from ..models import (
     PruneDownloadCacheResponse,
     PruneDownloadsPayload,
     ReloadGlobalSettingsResponse,
+    RestartResponse,
     RuntimeStatus,
     SetGlobalSettingResponse,
     SettingItemPayload,
@@ -313,5 +314,14 @@ class ApplicationService(Service):
             ShutdownResponse,
             await self.async_call_generated(
                 "shutdown_web_runtime", body={}, authenticated=True, typed=True
+            ),
+        )
+
+    async def async_restart_web_runtime(self) -> RestartResponse:
+        """Request graceful host restart; acceptance does not confirm completion."""
+        return parse_response(
+            RestartResponse,
+            await self.async_call_generated(
+                "restart_web_runtime", body={}, authenticated=True, typed=True
             ),
         )

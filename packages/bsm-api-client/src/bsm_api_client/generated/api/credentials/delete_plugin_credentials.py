@@ -8,24 +8,40 @@ from ...client import AuthenticatedClient, Client
 from ...types import Response, UNSET
 from ... import errors
 
-from ...models.backup_key_info import BackupKeyInfo
+from ...models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
 from ...models.error_envelope import ErrorEnvelope
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
-    
+    plugin_name: str,
+    *,
+    field: None | str | Unset = UNSET,
+
 ) -> dict[str, Any]:
     
 
     
 
-    
+    params: dict[str, Any] = {}
+
+    json_field: None | str | Unset
+    if isinstance(field, Unset):
+        json_field = UNSET
+    else:
+        json_field = field
+    params["field"] = json_field
+
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/api/backups/keys",
+        "method": "delete",
+        "url": "/api/credentials/plugins/{plugin_name}".format(plugin_name=quote(str(plugin_name), safe=""),),
+        "params": params,
     }
 
 
@@ -33,9 +49,9 @@ def _get_kwargs(
 
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> BackupKeyInfo | ErrorEnvelope | None:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> DeletePluginCredentialsResponse | ErrorEnvelope | None:
     if response.status_code == 200:
-        response_200 = BackupKeyInfo.from_dict(response.json())
+        response_200 = DeletePluginCredentialsResponse.from_dict(response.json())
 
 
 
@@ -110,7 +126,7 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Res
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[BackupKeyInfo | ErrorEnvelope]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[DeletePluginCredentialsResponse | ErrorEnvelope]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -120,13 +136,18 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
+    plugin_name: str,
     *,
     client: AuthenticatedClient,
+    field: None | str | Unset = UNSET,
 
-) -> Response[BackupKeyInfo | ErrorEnvelope]:
-    """Rotate Key
+) -> Response[DeletePluginCredentialsResponse | ErrorEnvelope]:
+    """Delete Plugin Credentials
     
-     Generate a new active key and retain all previous keys.
+     Delete all managed credentials or a single credential field for a plugin.
+    
+    :param plugin_name: Value supplied to the operation.
+    :param field: Optional single credential field to remove; omit to delete all managed credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -135,7 +156,9 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        plugin_name=plugin_name,
+field=field,
+
     )
 
     response = client.get_httpx_client().request(
@@ -145,33 +168,45 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 def sync(
+    plugin_name: str,
     *,
     client: AuthenticatedClient,
+    field: None | str | Unset = UNSET,
 
-) -> BackupKeyInfo | ErrorEnvelope | None:
-    """Rotate Key
+) -> DeletePluginCredentialsResponse | ErrorEnvelope | None:
+    """Delete Plugin Credentials
     
-     Generate a new active key and retain all previous keys.
+     Delete all managed credentials or a single credential field for a plugin.
+    
+    :param plugin_name: Value supplied to the operation.
+    :param field: Optional single credential field to remove; omit to delete all managed credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: BackupKeyInfo | ErrorEnvelope"""
+    :returns: DeletePluginCredentialsResponse | ErrorEnvelope"""
 
 
     return sync_detailed(
-        client=client,
+        plugin_name=plugin_name,
+client=client,
+field=field,
 
     ).parsed
 
 async def asyncio_detailed(
+    plugin_name: str,
     *,
     client: AuthenticatedClient,
+    field: None | str | Unset = UNSET,
 
-) -> Response[BackupKeyInfo | ErrorEnvelope]:
-    """Rotate Key
+) -> Response[DeletePluginCredentialsResponse | ErrorEnvelope]:
+    """Delete Plugin Credentials
     
-     Generate a new active key and retain all previous keys.
+     Delete all managed credentials or a single credential field for a plugin.
+    
+    :param plugin_name: Value supplied to the operation.
+    :param field: Optional single credential field to remove; omit to delete all managed credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -180,7 +215,9 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        plugin_name=plugin_name,
+field=field,
+
     )
 
     response = await client.get_async_httpx_client().request(
@@ -190,21 +227,28 @@ async def asyncio_detailed(
     return _build_response(client=client, response=response)
 
 async def asyncio(
+    plugin_name: str,
     *,
     client: AuthenticatedClient,
+    field: None | str | Unset = UNSET,
 
-) -> BackupKeyInfo | ErrorEnvelope | None:
-    """Rotate Key
+) -> DeletePluginCredentialsResponse | ErrorEnvelope | None:
+    """Delete Plugin Credentials
     
-     Generate a new active key and retain all previous keys.
+     Delete all managed credentials or a single credential field for a plugin.
+    
+    :param plugin_name: Value supplied to the operation.
+    :param field: Optional single credential field to remove; omit to delete all managed credentials.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
     
-    :returns: BackupKeyInfo | ErrorEnvelope"""
+    :returns: DeletePluginCredentialsResponse | ErrorEnvelope"""
 
 
     return (await asyncio_detailed(
-        client=client,
+        plugin_name=plugin_name,
+client=client,
+field=field,
 
     )).parsed
