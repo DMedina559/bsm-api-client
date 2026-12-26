@@ -14543,6 +14543,7 @@
               "application:logs": "Read application logs across the installation",
               "audit:read": "Read installation-wide administrative audit history",
               "backups:create": "Create backups of authorized servers",
+              "backups:delete": "Delete unprotected local server backup archives",
               "backups:destinations": "Prepare server copies and clean up external backup destinations",
               "backups:export": "Export decrypted backup contents",
               "backups:manage": "Import, verify, drill and pin server backups",
@@ -14551,20 +14552,27 @@
               "backups:restore": "Plan and restore server data; restores may stop a running server",
               "bans:manage": "Ban or unban players on a server",
               "bans:read": "Read server player bans",
-              "content:manage": "Upload or delete shared world and add-on template files",
+              "content:delete": "Delete shared world and add-on template files",
+              "content:manage": "Upload shared world and add-on template files",
               "content:read": "Read shared world and add-on template libraries",
-              "credentials:manage": "Rotate host encryption and signing keys and manage plugin credentials",
+              "credentials:delete": "Delete stored plugin credentials",
+              "credentials:manage": "Rotate host encryption and signing keys and write or generate plugin credentials",
               "credentials:read": "Inspect host and plugin credential status metadata without reading secret values",
               "diagnostics:read": "Inspect runtime, event and activity diagnostics",
-              "downloads:manage": "Upload or delete custom server installer archives",
+              "downloads:delete": "Delete custom server installer archives",
+              "downloads:manage": "Upload custom server installer archives",
               "downloads:prune": "Prune cached server download archives",
               "downloads:read": "Read cached custom server download archives",
               "health:read": "Check application health and readiness",
+              "marketplace:delete": "Delete configured BSM Marketplace sources and their stored credentials",
+              "marketplace:manage": "Add, edit, and synchronize BSM Marketplace sources",
+              "marketplace:read": "List configured BSM Marketplace sources and browse marketplace catalogs",
               "permissions:manage": "Change Minecraft player permission levels, including operator access",
               "permissions:read": "Read Minecraft player permission levels",
               "players:manage": "Scan all server logs or edit the global player directory",
               "players:read": "Read the global known-player directory",
-              "plugins:manage": "Configure, enable or reload plugins and trigger plugin events",
+              "plugins:delete": "Delete user-installed plugins or revert built-in plugin overrides",
+              "plugins:manage": "Upload, install, configure, enable or reload plugins and trigger plugin events",
               "plugins:pages": "Discover registered plugin UI pages",
               "plugins:read": "Read plugin status and metadata",
               "properties:manage": "Edit server.properties configuration",
@@ -14573,6 +14581,7 @@
               "runtime:read": "Inspect the hosting web runtime",
               "runtime:restart": "Restart the hosting web runtime",
               "runtime:shutdown": "Shut down the hosting web runtime",
+              "scheduler:delete": "Delete installation-wide scheduled automation jobs",
               "scheduler:manage": "Configure and run installation-wide automation, including commands, updates, world resets and maintenance; jobs run as the application",
               "scheduler:read": "Read global schedules and run history",
               "servers:command": "Send interactive console commands to running servers",
@@ -14588,7 +14597,10 @@
               "settings:manage": "Change installation-wide application settings",
               "settings:read": "Read installation-wide application settings",
               "tasks:read": "Read your background tasks within current credential and server access",
+              "themes:delete": "Delete custom Web UI themes",
+              "themes:manage": "Upload, install, or upgrade custom Web UI themes",
               "tokens:manage": "Manage your integration credentials",
+              "users:delete": "Delete application user accounts",
               "users:manage": "Create invitations and administer application accounts and roles",
               "users:read": "Read application user accounts",
               "worlds:manage": "Import or export Minecraft server worlds",
@@ -22103,7 +22115,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "content:manage"
+              "content:delete"
             ]
           },
           {
@@ -22126,7 +22138,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "content:manage"
+            "content:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -23012,7 +23024,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "credentials:manage"
+              "credentials:delete"
             ]
           },
           {
@@ -23034,7 +23046,7 @@
           "classification": "permission",
           "integration_tokens": "unsupported",
           "required_permissions": [
-            "credentials:manage"
+            "credentials:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -25309,7 +25321,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "downloads:manage"
+              "downloads:delete"
             ]
           },
           {
@@ -25332,7 +25344,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "downloads:manage"
+            "downloads:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -28332,7 +28344,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:read"
+              "marketplace:read"
             ]
           },
           {
@@ -28355,7 +28367,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:read"
+            "marketplace:read"
           ],
           "resource_scope": "global",
           "version": 1
@@ -28492,7 +28504,7 @@
           },
           {
             "OAuth2PasswordBearer": [
-              "settings:manage"
+              "themes:manage"
             ]
           },
           {
@@ -28530,7 +28542,7 @@
             {
               "condition": "kind=theme",
               "permissions": [
-                "settings:manage"
+                "themes:manage"
               ],
               "schemes": [
                 "OAuth2PasswordBearer",
@@ -28655,7 +28667,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:read"
+              "marketplace:read"
             ]
           },
           {
@@ -28678,7 +28690,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:read"
+            "marketplace:read"
           ],
           "resource_scope": "global",
           "version": 1
@@ -28802,7 +28814,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "marketplace:manage"
             ]
           },
           {
@@ -28825,7 +28837,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "marketplace:manage"
           ],
           "resource_scope": "global",
           "version": 1
@@ -28941,7 +28953,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "marketplace:manage"
             ]
           },
           {
@@ -28964,7 +28976,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "marketplace:manage"
           ],
           "resource_scope": "global",
           "version": 1
@@ -29091,7 +29103,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "marketplace:delete"
             ]
           },
           {
@@ -29114,7 +29126,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "marketplace:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -29249,7 +29261,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "marketplace:manage"
             ]
           },
           {
@@ -29272,7 +29284,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "marketplace:manage"
           ],
           "resource_scope": "global",
           "version": 1
@@ -29399,7 +29411,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "marketplace:manage"
             ]
           },
           {
@@ -29422,7 +29434,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "marketplace:manage"
           ],
           "resource_scope": "global",
           "version": 1
@@ -29577,7 +29589,7 @@
           },
           {
             "OAuth2PasswordBearer": [
-              "settings:manage"
+              "themes:manage"
             ]
           },
           {
@@ -29615,7 +29627,7 @@
             {
               "condition": "kind=theme",
               "permissions": [
-                "settings:manage"
+                "themes:manage"
               ],
               "schemes": [
                 "OAuth2PasswordBearer",
@@ -31513,7 +31525,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "plugins:manage"
+              "plugins:delete"
             ]
           },
           {
@@ -31528,15 +31540,18 @@
           "Plugin Management"
         ],
         "x-bsm-access": {
-          "additional_checks": [],
+          "additional_checks": [
+            "purge-credentials-permission"
+          ],
           "allowed_roles": [
             "admin"
           ],
           "authentication": "required",
           "classification": "permission",
+          "credential_alternatives": [],
           "integration_tokens": "supported",
           "required_permissions": [
-            "plugins:manage"
+            "plugins:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -33496,7 +33511,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "scheduler:manage"
+              "scheduler:delete"
             ]
           },
           {
@@ -33519,7 +33534,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "scheduler:manage"
+            "scheduler:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -37304,7 +37319,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "backups:manage"
+              "backups:delete"
             ]
           },
           {
@@ -37328,7 +37343,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "backups:manage"
+            "backups:delete"
           ],
           "resource_scope": "server",
           "version": 1
@@ -44125,7 +44140,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "settings:manage"
+              "themes:manage"
             ]
           },
           {
@@ -44148,7 +44163,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "settings:manage"
+            "themes:manage"
           ],
           "resource_scope": "global",
           "version": 1
@@ -44275,7 +44290,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "settings:manage"
+              "themes:delete"
             ]
           },
           {
@@ -44298,7 +44313,7 @@
           "classification": "permission",
           "integration_tokens": "supported",
           "required_permissions": [
-            "settings:manage"
+            "themes:delete"
           ],
           "resource_scope": "global",
           "version": 1
@@ -44569,7 +44584,7 @@
         "security": [
           {
             "OAuth2PasswordBearer": [
-              "users:manage"
+              "users:delete"
             ]
           },
           {
@@ -44591,7 +44606,7 @@
           "classification": "permission",
           "integration_tokens": "unsupported",
           "required_permissions": [
-            "users:manage"
+            "users:delete"
           ],
           "resource_scope": "global",
           "version": 1
