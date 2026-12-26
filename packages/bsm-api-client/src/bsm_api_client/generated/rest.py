@@ -5,6 +5,7 @@ from .models.access_preview import AccessPreview
 from .models.access_server_info import AccessServerInfo
 from .models.account_permissions_info import AccountPermissionsInfo
 from .models.account_server_access_info import AccountServerAccessInfo
+from .models.action_response import ActionResponse
 from .models.add_players_manually_response import AddPlayersManuallyResponse
 from .models.add_players_payload import AddPlayersPayload
 from .models.add_server_ban_response import AddServerBanResponse
@@ -114,9 +115,17 @@ from .models.permissions_remove_payload import PermissionsRemovePayload
 from .models.permissions_set_payload import PermissionsSetPayload
 from .models.plugin_credentials_generate_payload import PluginCredentialsGeneratePayload
 from .models.plugin_credentials_update_payload import PluginCredentialsUpdatePayload
+from .models.plugin_marketplace_response import PluginMarketplaceResponse
 from .models.plugin_pages_response import PluginPagesResponse
 from .models.plugin_settings_payload import PluginSettingsPayload
+from .models.plugin_source_create_payload import PluginSourceCreatePayload
+from .models.plugin_source_install_payload import PluginSourceInstallPayload
+from .models.plugin_source_install_response import PluginSourceInstallResponse
+from .models.plugin_source_response import PluginSourceResponse
+from .models.plugin_source_update_payload import PluginSourceUpdatePayload
+from .models.plugin_sources_list_response import PluginSourcesListResponse
 from .models.plugin_status_set_payload import PluginStatusSetPayload
+from .models.plugin_upgrade_payload import PluginUpgradePayload
 from .models.plugin_upload_response import PluginUploadResponse
 from .models.profile_update_payload import ProfileUpdatePayload
 from .models.properties_payload import PropertiesPayload
@@ -322,6 +331,14 @@ class RestClient:
         """Generated create_integration_token operation."""
         return cast(Response[CreatedIntegrationToken | ErrorEnvelope], await self._owner.async_call_generated('create_integration_token', parameters={}, body=body, authenticated=True, detailed=True))
 
+    async def create_plugin_source(self, *, body: PluginSourceCreatePayload) -> ErrorEnvelope | PluginSourceResponse | None:
+        """Generated create_plugin_source operation."""
+        return cast(ErrorEnvelope | PluginSourceResponse | None, await self._owner.async_call_generated('create_plugin_source', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def create_plugin_source_detailed(self, *, body: PluginSourceCreatePayload) -> Response[ErrorEnvelope | PluginSourceResponse]:
+        """Generated create_plugin_source operation."""
+        return cast(Response[ErrorEnvelope | PluginSourceResponse], await self._owner.async_call_generated('create_plugin_source', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def create_server_snapshot(self, server_name: str, *, body: SnapshotCreatePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated create_server_snapshot operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('create_server_snapshot', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
@@ -361,6 +378,14 @@ class RestClient:
     async def delete_plugin_credentials_detailed(self, plugin_name: str, *, field: None | str | Unset=UNSET) -> Response[DeletePluginCredentialsResponse | ErrorEnvelope]:
         """Generated delete_plugin_credentials operation."""
         return cast(Response[DeletePluginCredentialsResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin_credentials', parameters={'plugin_name': plugin_name, 'field': field}, body=None, authenticated=True, detailed=True))
+
+    async def delete_plugin_source(self, source_id: str) -> ActionResponse | ErrorEnvelope | None:
+        """Generated delete_plugin_source operation."""
+        return cast(ActionResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_plugin_source', parameters={'source_id': source_id}, body=None, authenticated=True, typed=True))
+
+    async def delete_plugin_source_detailed(self, source_id: str) -> Response[ActionResponse | ErrorEnvelope]:
+        """Generated delete_plugin_source operation."""
+        return cast(Response[ActionResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_plugin_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
 
     async def delete_schedule(self, schedule_id: str) -> ErrorEnvelope | SuccessResponse | None:
         """Generated delete_schedule operation."""
@@ -714,6 +739,14 @@ class RestClient:
         """Generated get_plugin_credentials operation."""
         return cast(Response[ErrorEnvelope | GetPluginCredentialsResponse], await self._owner.async_call_generated('get_plugin_credentials', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, detailed=True))
 
+    async def get_plugin_marketplace(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET) -> ErrorEnvelope | PluginMarketplaceResponse | None:
+        """Generated get_plugin_marketplace operation."""
+        return cast(ErrorEnvelope | PluginMarketplaceResponse | None, await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search}, body=None, authenticated=True, typed=True))
+
+    async def get_plugin_marketplace_detailed(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET) -> Response[ErrorEnvelope | PluginMarketplaceResponse]:
+        """Generated get_plugin_marketplace operation."""
+        return cast(Response[ErrorEnvelope | PluginMarketplaceResponse], await self._owner.async_call_generated('get_plugin_marketplace', parameters={'source_id': source_id, 'search': search}, body=None, authenticated=True, detailed=True))
+
     async def get_plugin_pages(self) -> ErrorEnvelope | PluginPagesResponse | None:
         """Generated get_plugin_pages operation."""
         return cast(ErrorEnvelope | PluginPagesResponse | None, await self._owner.async_call_generated('get_plugin_pages', parameters={}, body=None, authenticated=True, typed=True))
@@ -890,6 +923,14 @@ class RestClient:
         """Generated install_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('install_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
+    async def install_marketplace_plugin(self, *, body: PluginSourceInstallPayload) -> ErrorEnvelope | PluginSourceInstallResponse | None:
+        """Generated install_marketplace_plugin operation."""
+        return cast(ErrorEnvelope | PluginSourceInstallResponse | None, await self._owner.async_call_generated('install_marketplace_plugin', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def install_marketplace_plugin_detailed(self, *, body: PluginSourceInstallPayload) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
+        """Generated install_marketplace_plugin operation."""
+        return cast(Response[ErrorEnvelope | PluginSourceInstallResponse], await self._owner.async_call_generated('install_marketplace_plugin', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def install_server(self, *, body: InstallServerPayload) -> ErrorEnvelope | InstallationAcceptedResponse | InstallConfirmationResponse | None:
         """Generated install_server operation."""
         return cast(ErrorEnvelope | InstallationAcceptedResponse | InstallConfirmationResponse | None, await self._owner.async_call_generated('install_server', parameters={}, body=body, authenticated=True, typed=True))
@@ -1033,6 +1074,14 @@ class RestClient:
     async def list_plugin_credentials_detailed(self) -> Response[ErrorEnvelope | ListPluginCredentialsResponse]:
         """Generated list_plugin_credentials operation."""
         return cast(Response[ErrorEnvelope | ListPluginCredentialsResponse], await self._owner.async_call_generated('list_plugin_credentials', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def list_plugin_sources(self) -> ErrorEnvelope | PluginSourcesListResponse | None:
+        """Generated list_plugin_sources operation."""
+        return cast(ErrorEnvelope | PluginSourcesListResponse | None, await self._owner.async_call_generated('list_plugin_sources', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_plugin_sources_detailed(self) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
+        """Generated list_plugin_sources operation."""
+        return cast(Response[ErrorEnvelope | PluginSourcesListResponse], await self._owner.async_call_generated('list_plugin_sources', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_plugins(self) -> ErrorEnvelope | GetPluginStatusesResponse | None:
         """Generated list_plugins operation."""
@@ -1554,6 +1603,22 @@ class RestClient:
         """Generated stop_server operation."""
         return cast(Response[ErrorEnvelope | StopServerResponse], await self._owner.async_call_generated('stop_server', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
+    async def sync_all_plugin_sources(self) -> ErrorEnvelope | PluginSourcesListResponse | None:
+        """Generated sync_all_plugin_sources operation."""
+        return cast(ErrorEnvelope | PluginSourcesListResponse | None, await self._owner.async_call_generated('sync_all_plugin_sources', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def sync_all_plugin_sources_detailed(self) -> Response[ErrorEnvelope | PluginSourcesListResponse]:
+        """Generated sync_all_plugin_sources operation."""
+        return cast(Response[ErrorEnvelope | PluginSourcesListResponse], await self._owner.async_call_generated('sync_all_plugin_sources', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def sync_plugin_source(self, source_id: str) -> ErrorEnvelope | PluginSourceResponse | None:
+        """Generated sync_plugin_source operation."""
+        return cast(ErrorEnvelope | PluginSourceResponse | None, await self._owner.async_call_generated('sync_plugin_source', parameters={'source_id': source_id}, body=None, authenticated=True, typed=True))
+
+    async def sync_plugin_source_detailed(self, source_id: str) -> Response[ErrorEnvelope | PluginSourceResponse]:
+        """Generated sync_plugin_source operation."""
+        return cast(Response[ErrorEnvelope | PluginSourceResponse], await self._owner.async_call_generated('sync_plugin_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
+
     async def trigger_plugin_event(self, *, body: TriggerEventPayload) -> ErrorEnvelope | TriggerExternalAppEventResponse | None:
         """Generated trigger_plugin_event operation."""
         return cast(ErrorEnvelope | TriggerExternalAppEventResponse | None, await self._owner.async_call_generated('trigger_plugin_event', parameters={}, body=body, authenticated=True, typed=True))
@@ -1626,6 +1691,14 @@ class RestClient:
         """Generated update_plugin_settings operation."""
         return cast(Response[ErrorEnvelope | SetPluginSettingResponse], await self._owner.async_call_generated('update_plugin_settings', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, detailed=True))
 
+    async def update_plugin_source(self, source_id: str, *, body: PluginSourceUpdatePayload) -> ErrorEnvelope | PluginSourceResponse | None:
+        """Generated update_plugin_source operation."""
+        return cast(ErrorEnvelope | PluginSourceResponse | None, await self._owner.async_call_generated('update_plugin_source', parameters={'source_id': source_id}, body=body, authenticated=True, typed=True))
+
+    async def update_plugin_source_detailed(self, source_id: str, *, body: PluginSourceUpdatePayload) -> Response[ErrorEnvelope | PluginSourceResponse]:
+        """Generated update_plugin_source operation."""
+        return cast(Response[ErrorEnvelope | PluginSourceResponse], await self._owner.async_call_generated('update_plugin_source', parameters={'source_id': source_id}, body=body, authenticated=True, detailed=True))
+
     async def update_server(self, server_name: str) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated update_server operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('update_server', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -1641,6 +1714,14 @@ class RestClient:
     async def update_user_role_detailed(self, user_id: int, *, body: UpdateUserRolePayload) -> Response[BaseApiResponse | ErrorEnvelope]:
         """Generated update_user_role operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('update_user_role', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
+
+    async def upgrade_plugin(self, plugin_name: str, *, body: None | PluginUpgradePayload | Unset=UNSET) -> ErrorEnvelope | PluginSourceInstallResponse | None:
+        """Generated upgrade_plugin operation."""
+        return cast(ErrorEnvelope | PluginSourceInstallResponse | None, await self._owner.async_call_generated('upgrade_plugin', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
+
+    async def upgrade_plugin_detailed(self, plugin_name: str, *, body: None | PluginUpgradePayload | Unset=UNSET) -> Response[ErrorEnvelope | PluginSourceInstallResponse]:
+        """Generated upgrade_plugin operation."""
+        return cast(Response[ErrorEnvelope | PluginSourceInstallResponse], await self._owner.async_call_generated('upgrade_plugin', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, detailed=True))
 
     async def upload_content_file(self, *, body: BodyUploadContentFile) -> ContentUploadResponse | ErrorEnvelope | None:
         """Generated upload_content_file operation."""
