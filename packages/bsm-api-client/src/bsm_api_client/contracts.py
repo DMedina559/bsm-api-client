@@ -1302,6 +1302,24 @@ class MarketplaceItemInfo(ContractModel):
     version: str = Field(..., title="Version")
 
 
+Ref = Annotated[
+    str,
+    Field(
+        description="Optional GitHub branch or tag pin (omit to prefer GitHub Releases).",
+        max_length=255,
+        title="Ref",
+    ),
+]
+Token = Annotated[
+    str,
+    Field(
+        description="Optional authentication token (e.g. GitHub PAT or Bearer token).",
+        max_length=4096,
+        title="Token",
+    ),
+]
+
+
 class MarketplaceSourceCreatePayload(ContractModel):
     """Request payload for creating a new BSM Marketplace source."""
 
@@ -1317,6 +1335,7 @@ class MarketplaceSourceCreatePayload(ContractModel):
     location: str = Field(
         ...,
         description="Local directory path, GitHub repository ('owner/repo' or URL), or catalog URL.",
+        max_length=1024,
         min_length=1,
         pattern=".*\\S.*",
         title="Location",
@@ -1329,11 +1348,12 @@ class MarketplaceSourceCreatePayload(ContractModel):
     name: str = Field(
         ...,
         description="Unique display name for the source.",
+        max_length=120,
         min_length=1,
         pattern=".*\\S.*",
         title="Name",
     )
-    ref: str | None = Field(
+    ref: Ref | None = Field(
         None,
         description="Optional GitHub branch or tag pin (omit to prefer GitHub Releases).",
         title="Ref",
@@ -1348,7 +1368,7 @@ class MarketplaceSourceCreatePayload(ContractModel):
         description="Whether to immediately fetch the source catalog after creation.",
         title="Sync Immediately",
     )
-    token: str | None = Field(
+    token: Token | None = Field(
         None,
         description="Optional authentication token (e.g. GitHub PAT or Bearer token).",
         title="Token",
@@ -1384,8 +1404,14 @@ class MarketplaceSourceResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
-Location = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Location")]
-Name1 = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Name")]
+Location = Annotated[
+    str, Field(max_length=1024, min_length=1, pattern=".*\\S.*", title="Location")
+]
+Name1 = Annotated[
+    str, Field(max_length=120, min_length=1, pattern=".*\\S.*", title="Name")
+]
+Ref1 = Annotated[str, Field(max_length=255, title="Ref")]
+Token1 = Annotated[str, Field(max_length=4096, title="Token")]
 
 
 class MarketplaceSourceUpdatePayload(ContractModel):
@@ -1399,8 +1425,8 @@ class MarketplaceSourceUpdatePayload(ContractModel):
     location: Location | None = Field(None, title="Location")
     mode: Literal["catalog", "repo"] | None = Field(None, title="Mode")
     name: Name1 | None = Field(None, title="Name")
-    ref: str | None = Field(None, title="Ref")
-    token: str | None = Field(None, title="Token")
+    ref: Ref1 | None = Field(None, title="Ref")
+    token: Token1 | None = Field(None, title="Token")
 
 
 class MarketplaceSourcesListResponse(ContractModel):
@@ -1613,11 +1639,14 @@ class PlayerPermission(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
+Name2 = Annotated[str, Field(min_length=1, pattern=".*\\S.*", title="Name")]
+
+
 class PlayerPermissionPayload(ContractModel):
     """Represent a single player's permission entry sent from the client."""
 
     model_config = ConfigDict(extra="forbid")
-    name: Name1 | None = Field(None, title="Name")
+    name: Name2 | None = Field(None, title="Name")
     permission: Literal["visitor", "member", "operator"] = Field(
         ..., title="Permission"
     )
