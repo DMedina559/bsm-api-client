@@ -225,6 +225,7 @@ CASES = [
         "cursor=next",
     ),
     ("api", "call", "get_web_runtime"),
+    ("api", "call", "restart_web_runtime"),
     ("shutdown", "--yes"),
     ("api", "call", "list_application_events"),
     (
@@ -425,7 +426,11 @@ def command_client(monkeypatch, tmp_path):
         client._fetch_openapi_schema = AsyncMock(return_value=generated_schema())
 
         async def request(method, path, **kwargs):
-            status = 200
+            status = (
+                202
+                if path in {"/api/runtime/shutdown", "/api/runtime/restart"}
+                else 200
+            )
             body = dict(SUCCESS)
             if path == "/api/server/install":
                 body.update(status="accepted", task_id="test-task")
@@ -433,18 +438,25 @@ def command_client(monkeypatch, tmp_path):
                 body["outcome"] = "restarted"
             elif "stop" in path:
                 body["outcome"] = "stopped"
-            if path == "/api/runtime/shutdown":
-                body.update(
-                    phase="stopping",
-                    shutdown_requested=True,
-                    shutdown_reason="administrator",
-                )
             if path.startswith("/api/diagnostics"):
                 body["recent"] = None
             if path.startswith("/api/diagnostics/trace/"):
                 body["events"] = None
             body.update(
                 {
+                    "/api/runtime/shutdown": {
+                        "phase": "stopping",
+                        "shutdown_requested": True,
+                        "shutdown_reason": "administrator",
+                        "status": "accepted",
+                    },
+                    "/api/runtime/restart": {
+                        "phase": "stopping",
+                        "restart_supported": True,
+                        "restart_requested": True,
+                        "restart_reason": "administrator",
+                        "status": "accepted",
+                    },
                     "/api/players/scan": {
                         "details": {
                             "total_entries_in_logs": 1,

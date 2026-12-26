@@ -124,7 +124,7 @@ Authentication prompts for an OTP only after a server MFA challenge and only in 
 | `properties get` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `properties raw` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `properties set` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
-| `runtime` | Removed; use replacement | api call get_web_runtime |
+| `runtime` | Removed; use replacement | api call get_web_runtime / api call restart_web_runtime |
 | `scheduler control` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `scheduler list` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `scheduler remove` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
