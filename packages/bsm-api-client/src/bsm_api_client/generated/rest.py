@@ -5,6 +5,7 @@ from .models.access_preview import AccessPreview
 from .models.access_server_info import AccessServerInfo
 from .models.account_permissions_info import AccountPermissionsInfo
 from .models.account_server_access_info import AccountServerAccessInfo
+from .models.action_response import ActionResponse
 from .models.add_players_manually_response import AddPlayersManuallyResponse
 from .models.add_players_payload import AddPlayersPayload
 from .models.add_server_ban_response import AddServerBanResponse
@@ -74,6 +75,7 @@ from .models.get_event_activity_status_type_0 import GetEventActivityStatusType0
 from .models.get_log_file_content_scope import GetLogFileContentScope
 from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
+from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_plugin_credentials_response import GetPluginCredentialsResponse
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
@@ -106,6 +108,14 @@ from .models.log_raw_search_response import LogRawSearchResponse
 from .models.logging_config_response import LoggingConfigResponse
 from .models.login_session_info import LoginSessionInfo
 from .models.manage_snapshot_response import ManageSnapshotResponse
+from .models.marketplace_catalog_response import MarketplaceCatalogResponse
+from .models.marketplace_install_payload import MarketplaceInstallPayload
+from .models.marketplace_install_response import MarketplaceInstallResponse
+from .models.marketplace_source_create_payload import MarketplaceSourceCreatePayload
+from .models.marketplace_source_response import MarketplaceSourceResponse
+from .models.marketplace_source_update_payload import MarketplaceSourceUpdatePayload
+from .models.marketplace_sources_list_response import MarketplaceSourcesListResponse
+from .models.marketplace_upgrade_payload import MarketplaceUpgradePayload
 from .models.passkey_info import PasskeyInfo
 from .models.passkey_login_options_request import PasskeyLoginOptionsRequest
 from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
@@ -322,6 +332,14 @@ class RestClient:
         """Generated create_integration_token operation."""
         return cast(Response[CreatedIntegrationToken | ErrorEnvelope], await self._owner.async_call_generated('create_integration_token', parameters={}, body=body, authenticated=True, detailed=True))
 
+    async def create_marketplace_source(self, *, body: MarketplaceSourceCreatePayload) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+        """Generated create_marketplace_source operation."""
+        return cast(ErrorEnvelope | MarketplaceSourceResponse | None, await self._owner.async_call_generated('create_marketplace_source', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def create_marketplace_source_detailed(self, *, body: MarketplaceSourceCreatePayload) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+        """Generated create_marketplace_source operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('create_marketplace_source', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def create_server_snapshot(self, server_name: str, *, body: SnapshotCreatePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated create_server_snapshot operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('create_server_snapshot', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
@@ -345,6 +363,14 @@ class RestClient:
     async def delete_custom_zip_detailed(self, filename: str) -> Response[BaseApiResponse | ErrorEnvelope]:
         """Generated delete_custom_zip operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_custom_zip', parameters={'filename': filename}, body=None, authenticated=True, detailed=True))
+
+    async def delete_marketplace_source(self, source_id: str) -> ActionResponse | ErrorEnvelope | None:
+        """Generated delete_marketplace_source operation."""
+        return cast(ActionResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, typed=True))
+
+    async def delete_marketplace_source_detailed(self, source_id: str) -> Response[ActionResponse | ErrorEnvelope]:
+        """Generated delete_marketplace_source operation."""
+        return cast(Response[ActionResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
 
     async def delete_plugin(self, plugin_name: str, *, purge_credentials: bool | Unset=False) -> DeletePluginResponse | ErrorEnvelope | None:
         """Generated delete_plugin operation."""
@@ -690,6 +716,14 @@ class RestClient:
         """Generated get_logging_config operation."""
         return cast(Response[ErrorEnvelope | LoggingConfigResponse], await self._owner.async_call_generated('get_logging_config', parameters={}, body=None, authenticated=True, detailed=True))
 
+    async def get_marketplace_catalog(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET, kind: GetMarketplaceCatalogKindType0 | None | Unset=UNSET) -> ErrorEnvelope | MarketplaceCatalogResponse | None:
+        """Generated get_marketplace_catalog operation."""
+        return cast(ErrorEnvelope | MarketplaceCatalogResponse | None, await self._owner.async_call_generated('get_marketplace_catalog', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, typed=True))
+
+    async def get_marketplace_catalog_detailed(self, *, source_id: None | str | Unset=UNSET, search: None | str | Unset=UNSET, kind: GetMarketplaceCatalogKindType0 | None | Unset=UNSET) -> Response[ErrorEnvelope | MarketplaceCatalogResponse]:
+        """Generated get_marketplace_catalog operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceCatalogResponse], await self._owner.async_call_generated('get_marketplace_catalog', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, detailed=True))
+
     async def get_panorama(self) -> ErrorEnvelope | File | None:
         """Generated get_panorama operation."""
         return cast(ErrorEnvelope | File | None, await self._owner.async_call_generated('get_panorama', parameters={}, body=None, authenticated=False, typed=True))
@@ -890,6 +924,14 @@ class RestClient:
         """Generated install_addon operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('install_addon', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
+    async def install_marketplace_item(self, *, body: MarketplaceInstallPayload) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+        """Generated install_marketplace_item operation."""
+        return cast(ErrorEnvelope | MarketplaceInstallResponse | None, await self._owner.async_call_generated('install_marketplace_item', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def install_marketplace_item_detailed(self, *, body: MarketplaceInstallPayload) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+        """Generated install_marketplace_item operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceInstallResponse], await self._owner.async_call_generated('install_marketplace_item', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def install_server(self, *, body: InstallServerPayload) -> ErrorEnvelope | InstallationAcceptedResponse | InstallConfirmationResponse | None:
         """Generated install_server operation."""
         return cast(ErrorEnvelope | InstallationAcceptedResponse | InstallConfirmationResponse | None, await self._owner.async_call_generated('install_server', parameters={}, body=body, authenticated=True, typed=True))
@@ -1009,6 +1051,14 @@ class RestClient:
     async def list_login_sessions_detailed(self) -> Response[ErrorEnvelope | list[LoginSessionInfo]]:
         """Generated list_login_sessions operation."""
         return cast(Response[ErrorEnvelope | list[LoginSessionInfo]], await self._owner.async_call_generated('list_login_sessions', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def list_marketplace_sources(self) -> ErrorEnvelope | MarketplaceSourcesListResponse | None:
+        """Generated list_marketplace_sources operation."""
+        return cast(ErrorEnvelope | MarketplaceSourcesListResponse | None, await self._owner.async_call_generated('list_marketplace_sources', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_marketplace_sources_detailed(self) -> Response[ErrorEnvelope | MarketplaceSourcesListResponse]:
+        """Generated list_marketplace_sources operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceSourcesListResponse], await self._owner.async_call_generated('list_marketplace_sources', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_passkeys(self) -> ErrorEnvelope | list[PasskeyInfo] | None:
         """Generated list_passkeys operation."""
@@ -1554,6 +1604,22 @@ class RestClient:
         """Generated stop_server operation."""
         return cast(Response[ErrorEnvelope | StopServerResponse], await self._owner.async_call_generated('stop_server', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
+    async def sync_all_marketplace_sources(self) -> ErrorEnvelope | MarketplaceSourcesListResponse | None:
+        """Generated sync_all_marketplace_sources operation."""
+        return cast(ErrorEnvelope | MarketplaceSourcesListResponse | None, await self._owner.async_call_generated('sync_all_marketplace_sources', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def sync_all_marketplace_sources_detailed(self) -> Response[ErrorEnvelope | MarketplaceSourcesListResponse]:
+        """Generated sync_all_marketplace_sources operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceSourcesListResponse], await self._owner.async_call_generated('sync_all_marketplace_sources', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def sync_marketplace_source(self, source_id: str) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+        """Generated sync_marketplace_source operation."""
+        return cast(ErrorEnvelope | MarketplaceSourceResponse | None, await self._owner.async_call_generated('sync_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, typed=True))
+
+    async def sync_marketplace_source_detailed(self, source_id: str) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+        """Generated sync_marketplace_source operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('sync_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
+
     async def trigger_plugin_event(self, *, body: TriggerEventPayload) -> ErrorEnvelope | TriggerExternalAppEventResponse | None:
         """Generated trigger_plugin_event operation."""
         return cast(ErrorEnvelope | TriggerExternalAppEventResponse | None, await self._owner.async_call_generated('trigger_plugin_event', parameters={}, body=body, authenticated=True, typed=True))
@@ -1602,6 +1668,14 @@ class RestClient:
         """Generated update_logging_config operation."""
         return cast(Response[ErrorEnvelope | LoggingConfigResponse], await self._owner.async_call_generated('update_logging_config', parameters={}, body=body, authenticated=True, detailed=True))
 
+    async def update_marketplace_source(self, source_id: str, *, body: MarketplaceSourceUpdatePayload) -> ErrorEnvelope | MarketplaceSourceResponse | None:
+        """Generated update_marketplace_source operation."""
+        return cast(ErrorEnvelope | MarketplaceSourceResponse | None, await self._owner.async_call_generated('update_marketplace_source', parameters={'source_id': source_id}, body=body, authenticated=True, typed=True))
+
+    async def update_marketplace_source_detailed(self, source_id: str, *, body: MarketplaceSourceUpdatePayload) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
+        """Generated update_marketplace_source operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('update_marketplace_source', parameters={'source_id': source_id}, body=body, authenticated=True, detailed=True))
+
     async def update_player(self, xuid: str, *, body: UpdatePlayerPayload) -> ErrorEnvelope | UpdatePlayerResponse | None:
         """Generated update_player operation."""
         return cast(ErrorEnvelope | UpdatePlayerResponse | None, await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, typed=True))
@@ -1641,6 +1715,14 @@ class RestClient:
     async def update_user_role_detailed(self, user_id: int, *, body: UpdateUserRolePayload) -> Response[BaseApiResponse | ErrorEnvelope]:
         """Generated update_user_role operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('update_user_role', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
+
+    async def upgrade_marketplace_item(self, item_id: str, *, body: MarketplaceUpgradePayload | None | Unset=UNSET) -> ErrorEnvelope | MarketplaceInstallResponse | None:
+        """Generated upgrade_marketplace_item operation."""
+        return cast(ErrorEnvelope | MarketplaceInstallResponse | None, await self._owner.async_call_generated('upgrade_marketplace_item', parameters={'item_id': item_id}, body=body, authenticated=True, typed=True))
+
+    async def upgrade_marketplace_item_detailed(self, item_id: str, *, body: MarketplaceUpgradePayload | None | Unset=UNSET) -> Response[ErrorEnvelope | MarketplaceInstallResponse]:
+        """Generated upgrade_marketplace_item operation."""
+        return cast(Response[ErrorEnvelope | MarketplaceInstallResponse], await self._owner.async_call_generated('upgrade_marketplace_item', parameters={'item_id': item_id}, body=body, authenticated=True, detailed=True))
 
     async def upload_content_file(self, *, body: BodyUploadContentFile) -> ContentUploadResponse | ErrorEnvelope | None:
         """Generated upload_content_file operation."""
