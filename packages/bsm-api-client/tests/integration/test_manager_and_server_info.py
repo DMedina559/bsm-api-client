@@ -156,6 +156,16 @@ async def test_standalone_event_and_web_runtime_contracts_against_backend(server
     ) as client:
         runtime = await client.application.async_get_web_runtime()
         assert runtime.phase == "ready" and not runtime.shutdown_requested
+        assert runtime.restart_requested is False
+        assert isinstance(runtime.restart_supported, bool)
+        assert isinstance(runtime.debug, bool)
+        assert isinstance(runtime.reload_enabled, bool)
+        assert runtime.hosting_mode in {
+            "direct",
+            "detached",
+            "windows_service",
+            "external_asgi",
+        }
         snapshot = await client.diagnostics.async_get_application_diagnostics()
         assert snapshot.summary.ready is True
         assert {"runtime", "events", "plugins"} <= {
