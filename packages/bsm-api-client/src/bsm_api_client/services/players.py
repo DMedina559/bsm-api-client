@@ -66,21 +66,21 @@ class PlayersService(Service):
         )
 
     async def async_update_player(
-        self, xuid: str, payload: UpdatePlayerPayload
+        self, player_id: int, payload: UpdatePlayerPayload
     ) -> UpdatePlayerResponse:
-        """Updates an existing player's gamertag or XUID in the global database.
+        """Updates an existing player's metadata in the global database.
 
-        :param xuid: The player's current XUID.
+        :param player_id: The player's numeric database ID.
         :param payload: The `UpdatePlayerPayload` request model.
         :returns: `UpdatePlayerResponse`.
         """
-        if not xuid:
-            raise ValueError("Player XUID cannot be empty.")
-        _LOGGER.info("Updating global player XUID '%s'", xuid)
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        _LOGGER.info("Updating global player ID %s", player_id)
         response = await self.async_call_generated(
             "update_player",
-            parameters={"xuid": xuid},
-            body=payload.model_dump(),
+            parameters={"player_id": player_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
             authenticated=True,
             typed=True,
         )
@@ -92,12 +92,12 @@ class PlayersService(Service):
     async def async_remove_players(
         self, payload: RemovePlayersPayload
     ) -> RemovePlayersResponse:
-        """Removes one or more players from the global database by XUID.
+        """Removes one or more players from the global database by ID.
 
         :param payload: The `RemovePlayersPayload` request model.
         :returns: `RemovePlayersResponse`.
         """
-        _LOGGER.info("Removing global players: %s", payload.players)
+        _LOGGER.info("Removing global players: %s", payload.player_ids)
         response = await self.async_call_generated(
             "remove_players",
             body=payload.model_dump(),
