@@ -48,7 +48,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/plugins/{plugin_name}/settings".format(plugin_name=quote(str(plugin_name), safe=""),),
+        "url": "/api/v1/plugins/{plugin_name}/settings".format(plugin_name=quote(str(plugin_name), safe=""),),
         "params": params,
     }
 

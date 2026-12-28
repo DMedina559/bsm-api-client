@@ -54,7 +54,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/logs/files/{filename}/search".format(filename=quote(str(filename), safe=""),),
+        "url": "/api/v1/logs/files/{filename}/search".format(filename=quote(str(filename), safe=""),),
         "params": params,
     }
 

@@ -31,7 +31,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/marketplace/{item_id}/upgrade".format(item_id=quote(str(item_id), safe=""),),
+        "url": "/api/v1/marketplace/{item_id}/upgrade".format(item_id=quote(str(item_id), safe=""),),
     }
 
     

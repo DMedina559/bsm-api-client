@@ -29,7 +29,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/players/remove",
+        "url": "/api/v1/players/remove",
     }
 
     _kwargs["json"] = body.to_dict()
@@ -135,9 +135,9 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | RemovePlayersResponse]:
     """Delete Remove Players
     
-     Remove one or more players from the central player database by XUID.
+     Remove one or more players from the central player database by ID.
     
-    :param body: Request model for removing players from the global player database by XUID.
+    :param body: Request model for removing players from the global player database by ID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -164,9 +164,9 @@ def sync(
 ) -> ErrorEnvelope | RemovePlayersResponse | None:
     """Delete Remove Players
     
-     Remove one or more players from the central player database by XUID.
+     Remove one or more players from the central player database by ID.
     
-    :param body: Request model for removing players from the global player database by XUID.
+    :param body: Request model for removing players from the global player database by ID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -188,9 +188,9 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | RemovePlayersResponse]:
     """Delete Remove Players
     
-     Remove one or more players from the central player database by XUID.
+     Remove one or more players from the central player database by ID.
     
-    :param body: Request model for removing players from the global player database by XUID.
+    :param body: Request model for removing players from the global player database by ID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -217,9 +217,9 @@ async def asyncio(
 ) -> ErrorEnvelope | RemovePlayersResponse | None:
     """Delete Remove Players
     
-     Remove one or more players from the central player database by XUID.
+     Remove one or more players from the central player database by ID.
     
-    :param body: Request model for removing players from the global player database by XUID.
+    :param body: Request model for removing players from the global player database by ID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

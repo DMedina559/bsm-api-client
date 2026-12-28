@@ -16,7 +16,7 @@ from typing import cast
 
 
 def _get_kwargs(
-    xuid: str,
+    player_id: int,
     *,
     body: UpdatePlayerPayload,
 
@@ -30,7 +30,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "put",
-        "url": "/api/players/{xuid}".format(xuid=quote(str(xuid), safe=""),),
+        "url": "/api/v1/players/{player_id}".format(player_id=quote(str(player_id), safe=""),),
     }
 
     _kwargs["json"] = body.to_dict()
@@ -129,7 +129,7 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 
 
 def sync_detailed(
-    xuid: str,
+    player_id: int,
     *,
     client: AuthenticatedClient,
     body: UpdatePlayerPayload,
@@ -137,10 +137,10 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
     """Put Update Player
     
-     Update an existing player's gamertag and/or XUID in the central player database.
+     Update an existing player's gamertag, XUID, alias, and/or notes by ID.
     
-    :param xuid: Value supplied to the operation.
-    :param body: Request model for updating an existing player's gamertag or XUID.
+    :param player_id: Value supplied to the operation.
+    :param body: Request model for updating an existing player's gamertag, XUID, alias, or notes.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -149,7 +149,7 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        xuid=xuid,
+        player_id=player_id,
 body=body,
 
     )
@@ -161,7 +161,7 @@ body=body,
     return _build_response(client=client, response=response)
 
 def sync(
-    xuid: str,
+    player_id: int,
     *,
     client: AuthenticatedClient,
     body: UpdatePlayerPayload,
@@ -169,10 +169,10 @@ def sync(
 ) -> ErrorEnvelope | UpdatePlayerResponse | None:
     """Put Update Player
     
-     Update an existing player's gamertag and/or XUID in the central player database.
+     Update an existing player's gamertag, XUID, alias, and/or notes by ID.
     
-    :param xuid: Value supplied to the operation.
-    :param body: Request model for updating an existing player's gamertag or XUID.
+    :param player_id: Value supplied to the operation.
+    :param body: Request model for updating an existing player's gamertag, XUID, alias, or notes.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -181,14 +181,14 @@ def sync(
 
 
     return sync_detailed(
-        xuid=xuid,
+        player_id=player_id,
 client=client,
 body=body,
 
     ).parsed
 
 async def asyncio_detailed(
-    xuid: str,
+    player_id: int,
     *,
     client: AuthenticatedClient,
     body: UpdatePlayerPayload,
@@ -196,10 +196,10 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
     """Put Update Player
     
-     Update an existing player's gamertag and/or XUID in the central player database.
+     Update an existing player's gamertag, XUID, alias, and/or notes by ID.
     
-    :param xuid: Value supplied to the operation.
-    :param body: Request model for updating an existing player's gamertag or XUID.
+    :param player_id: Value supplied to the operation.
+    :param body: Request model for updating an existing player's gamertag, XUID, alias, or notes.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -208,7 +208,7 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        xuid=xuid,
+        player_id=player_id,
 body=body,
 
     )
@@ -220,7 +220,7 @@ body=body,
     return _build_response(client=client, response=response)
 
 async def asyncio(
-    xuid: str,
+    player_id: int,
     *,
     client: AuthenticatedClient,
     body: UpdatePlayerPayload,
@@ -228,10 +228,10 @@ async def asyncio(
 ) -> ErrorEnvelope | UpdatePlayerResponse | None:
     """Put Update Player
     
-     Update an existing player's gamertag and/or XUID in the central player database.
+     Update an existing player's gamertag, XUID, alias, and/or notes by ID.
     
-    :param xuid: Value supplied to the operation.
-    :param body: Request model for updating an existing player's gamertag or XUID.
+    :param player_id: Value supplied to the operation.
+    :param body: Request model for updating an existing player's gamertag, XUID, alias, or notes.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -240,7 +240,7 @@ async def asyncio(
 
 
     return (await asyncio_detailed(
-        xuid=xuid,
+        player_id=player_id,
 client=client,
 body=body,
 

@@ -30,7 +30,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "patch",
-        "url": "/api/account/security/passkeys/{passkey_id}".format(passkey_id=quote(str(passkey_id), safe=""),),
+        "url": "/api/v1/account/security/passkeys/{passkey_id}".format(passkey_id=quote(str(passkey_id), safe=""),),
     }
 
     _kwargs["json"] = body.to_dict()

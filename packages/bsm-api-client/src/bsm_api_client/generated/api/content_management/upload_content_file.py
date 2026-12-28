@@ -29,7 +29,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/content/upload",
+        "url": "/api/v1/content/upload",
     }
 
     _kwargs["files"] = body.to_multipart()

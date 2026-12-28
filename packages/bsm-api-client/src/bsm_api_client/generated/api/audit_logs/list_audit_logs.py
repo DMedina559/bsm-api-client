@@ -37,7 +37,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/audit-log/list",
+        "url": "/api/v1/audit-log/list",
         "params": params,
     }
 

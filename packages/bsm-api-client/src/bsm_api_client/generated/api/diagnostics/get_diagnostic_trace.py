@@ -43,7 +43,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/diagnostics/trace/{correlation_id}".format(correlation_id=quote(str(correlation_id), safe=""),),
+        "url": "/api/v1/diagnostics/trace/{correlation_id}".format(correlation_id=quote(str(correlation_id), safe=""),),
         "params": params,
     }
 

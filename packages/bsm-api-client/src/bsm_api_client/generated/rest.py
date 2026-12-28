@@ -16,6 +16,7 @@ from .models.addon_reorder_payload import AddonReorderPayload
 from .models.addon_subpack_payload import AddonSubpackPayload
 from .models.allowlist_add_payload import AllowlistAddPayload
 from .models.allowlist_remove_payload import AllowlistRemovePayload
+from .models.api_versions_response import ApiVersionsResponse
 from .models.audit_log_response import AuditLogResponse
 from .models.backup_health_response import BackupHealthResponse
 from .models.ban_add_request import BanAddRequest
@@ -40,6 +41,7 @@ from .models.current_account_response import CurrentAccountResponse
 from .models.custom_zip_upload_response import CustomZipUploadResponse
 from .models.custom_zips_response import CustomZipsResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
+from .models.delete_player_custom_value_response import DeletePlayerCustomValueResponse
 from .models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
 from .models.delete_plugin_response import DeletePluginResponse
 from .models.destination_cleanup_payload import DestinationCleanupPayload
@@ -77,6 +79,9 @@ from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
 from .models.get_permissions_response import GetPermissionsResponse
+from .models.get_player_custom_value_response import GetPlayerCustomValueResponse
+from .models.get_player_history_response import GetPlayerHistoryResponse
+from .models.get_player_response import GetPlayerResponse
 from .models.get_plugin_credentials_response import GetPluginCredentialsResponse
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
 from .models.get_plugin_settings_scope import GetPluginSettingsScope
@@ -91,6 +96,8 @@ from .models.install_confirmation_response import InstallConfirmationResponse
 from .models.install_server_payload import InstallServerPayload
 from .models.installation_accepted_response import InstallationAcceptedResponse
 from .models.integration_token_info import IntegrationTokenInfo
+from .models.link_player_user_payload import LinkPlayerUserPayload
+from .models.link_player_user_response import LinkPlayerUserResponse
 from .models.list_account_integration_tokens_status import ListAccountIntegrationTokensStatus
 from .models.list_available_addons_response import ListAvailableAddonsResponse
 from .models.list_available_worlds_response import ListAvailableWorldsResponse
@@ -122,6 +129,7 @@ from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
 from .models.passkey_options_response import PasskeyOptionsResponse
 from .models.permissions_remove_payload import PermissionsRemovePayload
 from .models.permissions_set_payload import PermissionsSetPayload
+from .models.player_custom_value_payload import PlayerCustomValuePayload
 from .models.plugin_credentials_generate_payload import PluginCredentialsGeneratePayload
 from .models.plugin_credentials_update_payload import PluginCredentialsUpdatePayload
 from .models.plugin_pages_response import PluginPagesResponse
@@ -165,6 +173,7 @@ from .models.server_summary import ServerSummary
 from .models.set_account_permissions import SetAccountPermissions
 from .models.set_global_setting_response import SetGlobalSettingResponse
 from .models.set_permissions_response import SetPermissionsResponse
+from .models.set_player_custom_value_response import SetPlayerCustomValueResponse
 from .models.set_plugin_setting_response import SetPluginSettingResponse
 from .models.set_plugin_status_response import SetPluginStatusResponse
 from .models.set_properties_response import SetPropertiesResponse
@@ -371,6 +380,14 @@ class RestClient:
     async def delete_marketplace_source_detailed(self, source_id: str) -> Response[ActionResponse | ErrorEnvelope]:
         """Generated delete_marketplace_source operation."""
         return cast(Response[ActionResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
+
+    async def delete_player_custom_value(self, player_id: int, key: str) -> DeletePlayerCustomValueResponse | ErrorEnvelope | None:
+        """Generated delete_player_custom_value operation."""
+        return cast(DeletePlayerCustomValueResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, typed=True))
+
+    async def delete_player_custom_value_detailed(self, player_id: int, key: str) -> Response[DeletePlayerCustomValueResponse | ErrorEnvelope]:
+        """Generated delete_player_custom_value operation."""
+        return cast(Response[DeletePlayerCustomValueResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, detailed=True))
 
     async def delete_plugin(self, plugin_name: str, *, purge_credentials: bool | Unset=False) -> DeletePluginResponse | ErrorEnvelope | None:
         """Generated delete_plugin operation."""
@@ -604,6 +621,14 @@ class RestClient:
         """Generated get_allowlist operation."""
         return cast(Response[ErrorEnvelope | GetAllowlistResponse], await self._owner.async_call_generated('get_allowlist', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
+    async def get_api_versions(self) -> ApiVersionsResponse | ErrorEnvelope | None:
+        """Generated get_api_versions operation."""
+        return cast(ApiVersionsResponse | ErrorEnvelope | None, await self._owner.async_call_generated('get_api_versions', parameters={}, body=None, authenticated=False, typed=True))
+
+    async def get_api_versions_detailed(self) -> Response[ApiVersionsResponse | ErrorEnvelope]:
+        """Generated get_api_versions operation."""
+        return cast(Response[ApiVersionsResponse | ErrorEnvelope], await self._owner.async_call_generated('get_api_versions', parameters={}, body=None, authenticated=False, detailed=True))
+
     async def get_application_diagnostics(self) -> ErrorEnvelope | GetApplicationDiagnosticsResponse | None:
         """Generated get_application_diagnostics operation."""
         return cast(ErrorEnvelope | GetApplicationDiagnosticsResponse | None, await self._owner.async_call_generated('get_application_diagnostics', parameters={}, body=None, authenticated=True, typed=True))
@@ -739,6 +764,30 @@ class RestClient:
     async def get_permissions_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetPermissionsResponse]:
         """Generated get_permissions operation."""
         return cast(Response[ErrorEnvelope | GetPermissionsResponse], await self._owner.async_call_generated('get_permissions', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def get_player(self, player_id: int) -> ErrorEnvelope | GetPlayerResponse | None:
+        """Generated get_player operation."""
+        return cast(ErrorEnvelope | GetPlayerResponse | None, await self._owner.async_call_generated('get_player', parameters={'player_id': player_id}, body=None, authenticated=True, typed=True))
+
+    async def get_player_detailed(self, player_id: int) -> Response[ErrorEnvelope | GetPlayerResponse]:
+        """Generated get_player operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerResponse], await self._owner.async_call_generated('get_player', parameters={'player_id': player_id}, body=None, authenticated=True, detailed=True))
+
+    async def get_player_custom_value(self, player_id: int, key: str) -> ErrorEnvelope | GetPlayerCustomValueResponse | None:
+        """Generated get_player_custom_value operation."""
+        return cast(ErrorEnvelope | GetPlayerCustomValueResponse | None, await self._owner.async_call_generated('get_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, typed=True))
+
+    async def get_player_custom_value_detailed(self, player_id: int, key: str) -> Response[ErrorEnvelope | GetPlayerCustomValueResponse]:
+        """Generated get_player_custom_value operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerCustomValueResponse], await self._owner.async_call_generated('get_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, detailed=True))
+
+    async def get_player_history(self, player_id: int, *, limit: int | Unset=50) -> ErrorEnvelope | GetPlayerHistoryResponse | None:
+        """Generated get_player_history operation."""
+        return cast(ErrorEnvelope | GetPlayerHistoryResponse | None, await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit}, body=None, authenticated=True, typed=True))
+
+    async def get_player_history_detailed(self, player_id: int, *, limit: int | Unset=50) -> Response[ErrorEnvelope | GetPlayerHistoryResponse]:
+        """Generated get_player_history operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerHistoryResponse], await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit}, body=None, authenticated=True, detailed=True))
 
     async def get_plugin_credentials(self, plugin_name: str) -> ErrorEnvelope | GetPluginCredentialsResponse | None:
         """Generated get_plugin_credentials operation."""
@@ -947,6 +996,14 @@ class RestClient:
     async def install_world_detailed(self, server_name: str, *, body: FileNamePayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated install_world operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('install_world', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def link_player_user(self, player_id: int, *, body: LinkPlayerUserPayload) -> ErrorEnvelope | LinkPlayerUserResponse | None:
+        """Generated link_player_user operation."""
+        return cast(ErrorEnvelope | LinkPlayerUserResponse | None, await self._owner.async_call_generated('link_player_user', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
+
+    async def link_player_user_detailed(self, player_id: int, *, body: LinkPlayerUserPayload) -> Response[ErrorEnvelope | LinkPlayerUserResponse]:
+        """Generated link_player_user operation."""
+        return cast(Response[ErrorEnvelope | LinkPlayerUserResponse], await self._owner.async_call_generated('link_player_user', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
 
     async def list_access_servers(self) -> ErrorEnvelope | list[AccessServerInfo] | None:
         """Generated list_access_servers operation."""
@@ -1548,6 +1605,14 @@ class RestClient:
         """Generated set_permissions operation."""
         return cast(Response[ErrorEnvelope | SetPermissionsResponse], await self._owner.async_call_generated('set_permissions', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
+    async def set_player_custom_value(self, player_id: int, *, body: PlayerCustomValuePayload) -> ErrorEnvelope | SetPlayerCustomValueResponse | None:
+        """Generated set_player_custom_value operation."""
+        return cast(ErrorEnvelope | SetPlayerCustomValueResponse | None, await self._owner.async_call_generated('set_player_custom_value', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
+
+    async def set_player_custom_value_detailed(self, player_id: int, *, body: PlayerCustomValuePayload) -> Response[ErrorEnvelope | SetPlayerCustomValueResponse]:
+        """Generated set_player_custom_value operation."""
+        return cast(Response[ErrorEnvelope | SetPlayerCustomValueResponse], await self._owner.async_call_generated('set_player_custom_value', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
+
     async def set_plugin_status(self, plugin_name: str, *, body: PluginStatusSetPayload) -> ErrorEnvelope | SetPluginStatusResponse | None:
         """Generated set_plugin_status operation."""
         return cast(ErrorEnvelope | SetPluginStatusResponse | None, await self._owner.async_call_generated('set_plugin_status', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
@@ -1676,13 +1741,13 @@ class RestClient:
         """Generated update_marketplace_source operation."""
         return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('update_marketplace_source', parameters={'source_id': source_id}, body=body, authenticated=True, detailed=True))
 
-    async def update_player(self, xuid: str, *, body: UpdatePlayerPayload) -> ErrorEnvelope | UpdatePlayerResponse | None:
+    async def update_player(self, player_id: int, *, body: UpdatePlayerPayload) -> ErrorEnvelope | UpdatePlayerResponse | None:
         """Generated update_player operation."""
-        return cast(ErrorEnvelope | UpdatePlayerResponse | None, await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | UpdatePlayerResponse | None, await self._owner.async_call_generated('update_player', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
 
-    async def update_player_detailed(self, xuid: str, *, body: UpdatePlayerPayload) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
+    async def update_player_detailed(self, player_id: int, *, body: UpdatePlayerPayload) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
         """Generated update_player operation."""
-        return cast(Response[ErrorEnvelope | UpdatePlayerResponse], await self._owner.async_call_generated('update_player', parameters={'xuid': xuid}, body=body, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | UpdatePlayerResponse], await self._owner.async_call_generated('update_player', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
 
     async def update_plugin_credentials(self, plugin_name: str, *, body: PluginCredentialsUpdatePayload) -> ErrorEnvelope | UpdatePluginCredentialsResponse | None:
         """Generated update_plugin_credentials operation."""

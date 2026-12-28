@@ -26,7 +26,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/server/{server_name}/start".format(server_name=quote(str(server_name), safe=""),),
+        "url": "/api/v1/server/{server_name}/start".format(server_name=quote(str(server_name), safe=""),),
     }
 
 

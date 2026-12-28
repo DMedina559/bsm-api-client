@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/account/tokens/revoke-all",
+        "url": "/api/v1/account/tokens/revoke-all",
     }
 
 

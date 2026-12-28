@@ -29,7 +29,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/content/{category}/{filename}/download".format(category=quote(str(category), safe=""),filename=quote(str(filename), safe=""),),
+        "url": "/api/v1/content/{category}/{filename}/download".format(category=quote(str(category), safe=""),filename=quote(str(filename), safe=""),),
     }
 
 

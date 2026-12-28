@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/players/get",
+        "url": "/api/v1/players/get",
     }
 
 
@@ -126,7 +126,7 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | GetAllKnownPlayersResponse]:
     """Get All Players
     
-     Return the list of all known players from the central player database.
+     Return the list of all known and pending players from the central database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -151,7 +151,7 @@ def sync(
 ) -> ErrorEnvelope | GetAllKnownPlayersResponse | None:
     """Get All Players
     
-     Return the list of all known players from the central player database.
+     Return the list of all known and pending players from the central database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -171,7 +171,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | GetAllKnownPlayersResponse]:
     """Get All Players
     
-     Return the list of all known players from the central player database.
+     Return the list of all known and pending players from the central database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -196,7 +196,7 @@ async def asyncio(
 ) -> ErrorEnvelope | GetAllKnownPlayersResponse | None:
     """Get All Players
     
-     Return the list of all known players from the central player database.
+     Return the list of all known and pending players from the central database.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
