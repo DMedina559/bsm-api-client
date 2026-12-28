@@ -8,6 +8,7 @@ method for interacting with the Bedrock Server Manager API.
 
 import asyncio
 import logging
+import re
 from typing import Any, Dict, Mapping, Optional, Tuple, cast
 from urllib.parse import urlparse
 
@@ -24,11 +25,15 @@ from .exceptions import (
     OperationFailedError,
     ServerNotFoundError,
     ServerNotRunningError,
+    UnsupportedApiVersionError,
 )
-from .models import TokenResponse
+from .models import ApiVersionInfo, ApiVersionsResponse, TokenResponse
+from .validation import parse_response
 from .websocket_client import WebSocketClient
 
 _LOGGER = logging.getLogger(__name__.split(".")[0] + ".client.base")
+DEFAULT_API_VERSION = "v1"
+_API_VERSION_RE = re.compile(r"^v([1-9]\d*)$")
 
 
 class ClientBase:
@@ -73,6 +78,7 @@ class ClientBase:
         jwt_token: Optional[str] = None,
         session: Optional[aiohttp.ClientSession] = None,
         base_path: str = "/api",
+        api_version: str = DEFAULT_API_VERSION,
         request_timeout: float = 90,
         verify_ssl: bool = True,
         http_client: Optional[httpx.AsyncClient] = None,
@@ -102,6 +108,13 @@ class ClientBase:
             raise ValueError("base_url must be provided.")
         if request_timeout <= 0:
             raise ValueError("request_timeout must be positive.")
+        if (
+            not isinstance(api_version, str)
+            or _API_VERSION_RE.match(api_version) is None
+        ):
+            raise ValueError(
+                f"Invalid api_version '{api_version}'; expected 'v1', 'v2', etc."
+            )
 
         if not jwt_token and not (username and password):
             raise ValueError(
@@ -131,6 +144,11 @@ class ClientBase:
         self._api_base_segment = (
             f"/{base_path.strip('/')}" if base_path.strip("/") else ""
         )
+        self._api_version = api_version
+        self._api_versions: Optional[ApiVersionsResponse] = None
+        self._last_api_version: Optional[str] = None
+        self._last_deprecation_warning: Optional[Dict[str, str]] = None
+        self._logged_deprecations: set[tuple[str, str, str]] = set()
 
         # _server_root_url is the base part of the server's address (e.g., http://localhost:8000)
         self._server_root_url = (
@@ -168,6 +186,30 @@ class ClientBase:
         self._generated_http_clients: list[Any] = []
 
         _LOGGER.debug("ClientBase initialized for base URL: %s", self._base_url)
+
+    @property
+    def api_version(self) -> str:
+        """Return the active HTTP API version segment (for example, ``"v1"``)."""
+        return self._api_version
+
+    @property
+    def api_versions(self) -> Optional[ApiVersionsResponse]:
+        """Return the cached ``GET /api/versions`` payload, or ``None`` before discovery."""
+        return self._api_versions
+
+    @property
+    def last_api_version(self) -> Optional[str]:
+        """Return the most recent ``X-BSM-API-Version`` response header observed."""
+        return self._last_api_version
+
+    @property
+    def last_deprecation_warning(self) -> Optional[Dict[str, str]]:
+        """Return the most recent RFC 9745/8594 deprecation headers observed, if any."""
+        return (
+            dict(self._last_deprecation_warning)
+            if self._last_deprecation_warning is not None
+            else None
+        )
 
     async def close(self) -> None:
         """Close all owned REST and WebSocket transports, including after a cleanup failure.
@@ -343,6 +385,18 @@ class ClientBase:
                 response_headers=dict(response.headers),
             )  # AuthError is suitable for 403 too
         if status == 404:  # Not Found
+            envelope = error_data.get("error")
+            details = envelope.get("details") if isinstance(envelope, dict) else None
+            if (
+                isinstance(details, dict)
+                and details.get("reason") == "unsupported_api_version"
+            ):
+                raise UnsupportedApiVersionError(
+                    message,
+                    status_code=status,
+                    response_data=error_data,
+                    response_headers=dict(response.headers),
+                )
             if (
                 request_path_for_log.startswith("/server/")
                 or "/server/" in request_path_for_log
@@ -477,8 +531,59 @@ class ClientBase:
             self._password = ""
             self._otp = ""
 
+    async def async_get_api_versions(self) -> ApiVersionsResponse:
+        """Query the unversioned ``GET /api/versions`` discovery endpoint.
+
+        :returns: `ApiVersionsResponse` describing supported HTTP and Plugin API versions.
+        """
+        response = await self.async_call_generated(
+            "get_api_versions", authenticated=False, typed=True
+        )
+        parsed = cast(
+            ApiVersionsResponse, parse_response(ApiVersionsResponse, response)
+        )
+        self._api_versions = parsed
+        return parsed
+
+    async def async_negotiate_api_version(
+        self, preferred: Optional[str] = None
+    ) -> ApiVersionInfo:
+        """Discover supported API versions and select a compatible version.
+
+        :param preferred: Optional explicit version (e.g. ``"v1"``). Defaults to
+            this client's configured ``api_version``.
+        :returns: `ApiVersionInfo` for the negotiated API version.
+        :raises UnsupportedApiVersionError: If the requested version is not
+            supported by the backend.
+        """
+        target = preferred if preferred is not None else self._api_version
+        if not isinstance(target, str) or _API_VERSION_RE.match(target) is None:
+            raise ValueError(
+                f"Invalid api_version '{target}'; expected 'v1', 'v2', etc."
+            )
+        versions = await self.async_get_api_versions()
+        info = versions.versions.get(target)
+        if info is None:
+            supported_text = ", ".join(versions.supported)
+            raise UnsupportedApiVersionError(
+                f"API version '{target}' is not supported by the backend. "
+                f"Supported versions: {supported_text}.",
+                status_code=404,
+                requested_version=target,
+                supported_versions=versions.supported,
+            )
+        self._api_version = target
+        if info.status == "deprecated":
+            _LOGGER.warning(
+                "Negotiated API version '%s' is deprecated (sunset=%s): %s",
+                target,
+                info.sunset or "unspecified",
+                info.deprecation_message or "Upgrade to a newer API version.",
+            )
+        return info
+
     async def websocket_connect(self) -> WebSocketClient:
-        """Connects to the WebSocket endpoint.
+        """Connects to the versioned WebSocket endpoint.
 
         :returns: A WebSocketClient instance.
 
@@ -492,9 +597,16 @@ class ClientBase:
                 await self.authenticate()
 
         ws_scheme = "wss" if self._use_ssl else "ws"
-        # Typically the websocket endpoint is at /ws relative to the server root
-        authority = urlparse(self._server_root_url).netloc
-        ws_url = f"{ws_scheme}://{authority}/ws"
+        parsed_root = urlparse(self._server_root_url)
+        mount_path = parsed_root.path.rstrip("/")
+        ws_path = f"{self._api_base_segment}/{self._api_version}/ws"
+        if self._api_versions is not None:
+            version_info = self._api_versions.versions.get(self._api_version)
+            if version_info is not None and version_info.websocket:
+                ws_path = version_info.websocket
+                if ws_path.startswith("/api/") and self._api_base_segment != "/api":
+                    ws_path = self._api_base_segment + ws_path[4:]
+        ws_url = f"{ws_scheme}://{parsed_root.netloc}{mount_path}{ws_path}"
 
         if self._session is None:
             connector = aiohttp.TCPConnector(ssl=self._verify_ssl)

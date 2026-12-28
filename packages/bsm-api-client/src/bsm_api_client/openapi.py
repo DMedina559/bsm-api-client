@@ -374,7 +374,13 @@ def plugin_owner(
     parts = path.strip("/").split("/")
     if parts and parts[0] == "api":
         parts = parts[1:]
-    if len(parts) > 1 and parts[0] in ("plugin", "plugins") and "{" not in parts[1]:
+    if parts and re.fullmatch(r"v[1-9]\d*", parts[0]):
+        parts = parts[1:]
+    if (
+        len(parts) > 1
+        and parts[0] in ("ext", "plugin", "plugins")
+        and "{" not in parts[1]
+    ):
         if any(tag.lower() == "plugin management" for tag in tags):
             return None
         return parts[1]

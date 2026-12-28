@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import aiohttp
 import httpx
 
-from .client_base import ClientBase
+from .client_base import DEFAULT_API_VERSION, ClientBase
 from .dynamic import DynamicOpenAPIMixin
 from .services.account import AccountService
 from .services.application import ApplicationService
@@ -57,6 +57,7 @@ class BedrockServerManagerApi(DynamicOpenAPIMixin, ClientBase):
         jwt_token: str | None = None,
         session: aiohttp.ClientSession | None = None,
         base_path: str = "/api",
+        api_version: str = DEFAULT_API_VERSION,
         request_timeout: float = 90,
         verify_ssl: bool = True,
         http_client: httpx.AsyncClient | None = None,
@@ -85,6 +86,7 @@ class BedrockServerManagerApi(DynamicOpenAPIMixin, ClientBase):
             jwt_token=jwt_token,
             session=session,
             base_path=base_path,
+            api_version=api_version,
             request_timeout=request_timeout,
             verify_ssl=verify_ssl,
             http_client=http_client,

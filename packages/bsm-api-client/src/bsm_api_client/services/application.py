@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import cast
 
 from ..models import (
+    ApiVersionsResponse,
     BaseApiResponse,
     CustomZipsResponse,
     CustomZipUploadResponse,
@@ -244,6 +245,26 @@ class ApplicationService(Service):
         return cast(
             PruneDownloadCacheResponse,
             parse_response(PruneDownloadCacheResponse, response),
+        )
+
+    async def async_get_api_versions(self) -> ApiVersionsResponse:
+        """Query the unversioned ``GET /api/versions`` discovery endpoint.
+
+        :returns: `ApiVersionsResponse`.
+        """
+        return cast(ApiVersionsResponse, await self._owner.async_get_api_versions())
+
+    async def async_get_health_probe(self) -> GetApplicationHealthResponse:
+        """Query the unversioned ``GET /api/health`` infrastructure health probe.
+
+        :returns: `GetApplicationHealthResponse`.
+        """
+        data = await self._owner._dynamic_request(
+            "GET", f"{self._owner._api_base_segment}/health", authenticated=True
+        )
+        return cast(
+            GetApplicationHealthResponse,
+            parse_response(GetApplicationHealthResponse, data),
         )
 
     async def async_get_application_health(self) -> GetApplicationHealthResponse:

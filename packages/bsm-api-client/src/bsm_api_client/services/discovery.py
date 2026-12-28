@@ -5,6 +5,7 @@ from typing import Any, Mapping
 
 import httpx
 
+from ..models import ApiVersionInfo, ApiVersionsResponse
 from ..openapi import DiscoveredOperation
 from .base import Service
 
@@ -26,6 +27,19 @@ class DiscoveryService(Service):
     def plugins(self) -> Mapping[str, tuple[DiscoveredOperation, ...]]:
         """Return advertised operations grouped by plugin identifier."""
         return self._owner.plugin_operations
+
+    @property
+    def versions(self) -> ApiVersionsResponse | None:
+        """Return the cached ``GET /api/versions`` payload, or None before discovery."""
+        return self._owner.api_versions
+
+    async def get_versions(self) -> ApiVersionsResponse:
+        """Fetch supported HTTP and Plugin API versions from ``GET /api/versions``."""
+        return await self._owner.async_get_api_versions()
+
+    async def negotiate_version(self, preferred: str | None = None) -> ApiVersionInfo:
+        """Discover supported API versions and select a compatible version."""
+        return await self._owner.async_negotiate_api_version(preferred=preferred)
 
     async def discover(
         self, *, force: bool = False

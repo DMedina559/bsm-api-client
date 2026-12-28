@@ -23,6 +23,10 @@ class APIError(Exception):
             "x-bsm-recent-auth",
             "x-bsm-mfa-enrollment",
             "x-bsm-session-invalid",
+            "x-bsm-api-version",
+            "deprecation",
+            "sunset",
+            "link",
             "retry-after",
         }
         self.response_headers = {
@@ -39,6 +43,10 @@ class APIError(Exception):
             self.response_headers.get("x-bsm-mfa-enrollment") == "required"
         )
         self.session_invalid = self.response_headers.get("x-bsm-session-invalid") == "1"
+        self.api_version = self.response_headers.get("x-bsm-api-version")
+        self.deprecation = self.response_headers.get("deprecation")
+        self.sunset = self.response_headers.get("sunset")
+        self.successor_link = self.response_headers.get("link")
         self.retry_after = self.response_headers.get("retry-after")
         self.response_data = response_data if response_data is not None else {}
         # Extract common fields from API response if available for convenience
@@ -109,6 +117,40 @@ class NotFoundError(APIError):
     """Resource Not Found Error (e.g., 404 Not Found)."""
 
     pass
+
+
+class UnsupportedApiVersionError(NotFoundError):
+    """Requested HTTP API version is not supported by the backend."""
+
+    def __init__(
+        self,
+        message: str,
+        status_code: Optional[int] = 404,
+        response_data: Optional[Dict[str, Any]] = None,
+        response_headers: Optional[Dict[str, str]] = None,
+        *,
+        requested_version: Optional[str] = None,
+        supported_versions: Optional[list[str]] = None,
+    ):
+        super().__init__(
+            message,
+            status_code=status_code,
+            response_data=response_data,
+            response_headers=response_headers,
+        )
+        self.requested_version: Optional[str] = (
+            requested_version
+            if requested_version is not None
+            else self.api_details.get("requested_version")
+        )
+        raw_supported = (
+            supported_versions
+            if supported_versions is not None
+            else self.api_details.get("supported_versions")
+        )
+        self.supported_versions: list[str] = (
+            list(raw_supported) if isinstance(raw_supported, (list, tuple)) else []
+        )
 
 
 class ServerNotFoundError(NotFoundError):  # Make ServerNotFoundError more specific
