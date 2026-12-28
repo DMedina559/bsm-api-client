@@ -605,3 +605,43 @@ def test_never_expiring_integration_token_is_explicit(client):
         client.async_call_operation.call_args.kwargs["json_data"]["expires_in_days"]
         is None
     )
+
+
+def test_api_versions_command_human_and_json(client):
+    from types import SimpleNamespace
+
+    from bsm_api_client.models import ApiVersionsResponse
+
+    payload = ApiVersionsResponse.model_validate(
+        {
+            "status": "success",
+            "latest": "v1",
+            "supported": ["v1"],
+            "versions": {
+                "v1": {
+                    "status": "current",
+                    "prefix": "/api/v1",
+                    "openapi": "/api/v1/openapi.json",
+                    "websocket": "/api/v1/ws",
+                    "plugin_ext_prefix": "/api/v1/ext",
+                }
+            },
+            "plugin_api_version": "1.0",
+            "app_version": "4.2.0",
+        }
+    )
+    client.application = SimpleNamespace(
+        async_get_api_versions=AsyncMock(return_value=payload)
+    )
+
+    human = run("api", "versions")
+    assert human.exit_code == 0, human.output
+    assert "Latest: v1" in human.stdout
+    assert "Plugin API: 1.0" in human.stdout
+    assert "/api/v1/ws" in human.stdout
+
+    as_json = run("--json", "api", "versions")
+    assert as_json.exit_code == 0, as_json.output
+    parsed = json.loads(as_json.stdout)
+    assert parsed["latest"] == "v1"
+    assert parsed["plugin_api_version"] == "1.0"

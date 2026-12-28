@@ -20,7 +20,7 @@ async def test_upload_and_delete_custom_zip(tmp_path):
         if (
             request.method == "DELETE"
             and request.url.path
-            == "/api/downloads/custom/bedrock-server-1.21.99.01.zip"
+            == "/api/v1/downloads/custom/bedrock-server-1.21.99.01.zip"
         ):
             return httpx.Response(
                 200,
@@ -63,5 +63,5 @@ async def test_upload_and_delete_custom_zip(tmp_path):
             assert seen[0].method == "DELETE"
             assert (
                 seen[0].url.path
-                == "/api/downloads/custom/bedrock-server-1.21.99.01.zip"
+                == "/api/v1/downloads/custom/bedrock-server-1.21.99.01.zip"
             )

@@ -124,7 +124,7 @@ async def test_openapi_discovery_uses_configured_api_base_path():
     schema = await client._fetch_openapi_schema()
     assert schema == {"paths": {}}
     client._dynamic_request.assert_awaited_once_with(
-        "GET", "/custom-api/openapi.json", authenticated=True
+        "GET", "/custom-api/v1/openapi.json", authenticated=True
     )
 
 

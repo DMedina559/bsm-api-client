@@ -35,6 +35,19 @@ def response_for(method, path, values):
     return 200, values
 
 
+def _sample_player(document, spec):
+    item_spec = resolve(
+        document,
+        resolve(document, spec.get("properties", {}).get("players", {})).get(
+            "items", {}
+        ),
+    )
+    entry = {"name": "Test Player", "xuid": "123"}
+    if "id" in item_spec.get("properties", {}):
+        entry["id"] = 1
+    return entry
+
+
 def shape(document, spec, values):
     spec = resolve(document, spec)
     if "anyOf" in spec:
@@ -66,7 +79,7 @@ def shape(document, spec, values):
     if "details" in result and "details" not in spec.get("required", []):
         result["details"] = None
     if "players" in result:
-        result["players"] = [{"name": "Test Player", "xuid": "123"}]
+        result["players"] = [_sample_player(document, spec)]
     return result
 
 
@@ -428,36 +441,36 @@ def command_client(monkeypatch, tmp_path):
         async def request(method, path, **kwargs):
             status = (
                 202
-                if path in {"/api/runtime/shutdown", "/api/runtime/restart"}
+                if path in {"/api/v1/runtime/shutdown", "/api/v1/runtime/restart"}
                 else 200
             )
             body = dict(SUCCESS)
-            if path == "/api/server/install":
+            if path == "/api/v1/server/install":
                 body.update(status="accepted", task_id="test-task")
             if "restart" in path:
                 body["outcome"] = "restarted"
             elif "stop" in path:
                 body["outcome"] = "stopped"
-            if path.startswith("/api/diagnostics"):
+            if path.startswith("/api/v1/diagnostics"):
                 body["recent"] = None
-            if path.startswith("/api/diagnostics/trace/"):
+            if path.startswith("/api/v1/diagnostics/trace/"):
                 body["events"] = None
             body.update(
                 {
-                    "/api/runtime/shutdown": {
+                    "/api/v1/runtime/shutdown": {
                         "phase": "stopping",
                         "shutdown_requested": True,
                         "shutdown_reason": "administrator",
                         "status": "accepted",
                     },
-                    "/api/runtime/restart": {
+                    "/api/v1/runtime/restart": {
                         "phase": "stopping",
                         "restart_supported": True,
                         "restart_requested": True,
                         "restart_reason": "administrator",
                         "status": "accepted",
                     },
-                    "/api/players/scan": {
+                    "/api/v1/players/scan": {
                         "details": {
                             "total_entries_in_logs": 1,
                             "unique_players_submitted_for_saving": 1,
@@ -465,14 +478,16 @@ def command_client(monkeypatch, tmp_path):
                             "scan_errors": [],
                         }
                     },
-                    "/api/players/add": {
+                    "/api/v1/players/add": {
                         "count": 1,
                         "submitted_count": 1,
                         "parsed_count": 1,
                         "unique_count": 1,
                     },
-                    "/api/account": {"permissions": ["account:read", "servers:read"]},
-                    "/api/scheduler/schedules": {
+                    "/api/v1/account": {
+                        "permissions": ["account:read", "servers:read"]
+                    },
+                    "/api/v1/scheduler/schedules": {
                         "schedules": [],
                         "task_types": ["backup:create", "backup:verify"],
                         "task_definitions": {
@@ -484,7 +499,7 @@ def command_client(monkeypatch, tmp_path):
                             }
                         },
                     },
-                    "/api/diagnostics/activity": {
+                    "/api/v1/diagnostics/activity": {
                         "events": None,
                         "operations": None,
                         "subscriptions": None,
@@ -492,7 +507,7 @@ def command_client(monkeypatch, tmp_path):
                     },
                 }.get(path, {})
             )
-            if path.startswith("/api/tasks/"):
+            if path.startswith("/api/v1/tasks/"):
                 body = {
                     "id": "test-task",
                     "status": "completed",
@@ -644,7 +659,7 @@ def test_content_upload_requires_advertised_endpoint(
 
     # Simulate an older backend without a public upload endpoint.
     schema = copy.deepcopy(generated_schema())
-    schema["paths"].pop("/api/content/upload", None)
+    schema["paths"].pop("/api/v1/content/upload", None)
     monkeypatch.setattr("bsm_api_client.openapi.generated_schema", lambda: schema)
     result = CliRunner().invoke(cli, ["--json", "content", "upload", str(file)])
     assert result.exit_code == 5, result.output
@@ -812,7 +827,7 @@ def test_partial_player_scan_preserves_details_and_fails(command_client, machine
 
 
 def test_diagnostic_compare_reads_snapshots_and_reports(command_client, tmp_path):
-    _, current = response_for("GET", "/api/diagnostics", {**SUCCESS, "recent": None})
+    _, current = response_for("GET", "/api/v1/diagnostics", {**SUCCESS, "recent": None})
     before = tmp_path / "before.json"
     after = tmp_path / "after.json"
     before.write_text(json.dumps(current))
@@ -831,7 +846,7 @@ def test_diagnostic_compare_reads_snapshots_and_reports(command_client, tmp_path
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["same_instance"] is False
     request = command_client[0]._dynamic_request.call_args
-    assert request.args[:2] == ("POST", "/api/diagnostics/compare")
+    assert request.args[:2] == ("POST", "/api/v1/diagnostics/compare")
     assert request.kwargs["json_data"]["after"]["snapshot_id"] == "snapshot"
 
 
@@ -871,7 +886,7 @@ def test_scheduler_save_json(command_client, tmp_path):
     )
     assert result.exit_code == 0, result.output
     request = command_client[0]._dynamic_request.call_args
-    assert request.args[:2] == ("PUT", "/api/scheduler/schedules/weekly")
+    assert request.args[:2] == ("PUT", "/api/v1/scheduler/schedules/weekly")
     assert json.loads(request.kwargs["raw_request"].content)["task"] == "backup:verify"
 
     result_flags = CliRunner().invoke(
@@ -894,7 +909,7 @@ def test_scheduler_save_json(command_client, tmp_path):
     )
     assert result_flags.exit_code == 0, result_flags.output
     request_flags = command_client[-1]._dynamic_request.call_args
-    assert request_flags.args[:2] == ("PUT", "/api/scheduler/schedules/nightly")
+    assert request_flags.args[:2] == ("PUT", "/api/v1/scheduler/schedules/nightly")
     sent_flags = json.loads(request_flags.kwargs["raw_request"].content)
     assert sent_flags["task"] == "backup:create"
     assert sent_flags["options"] == {"mode": "world"}
@@ -914,7 +929,7 @@ def test_audit_page_flags_are_serialized(command_client, machine, monkeypatch):
     )
     assert result.exit_code == 0, result.output
     call = command_client[0]._dynamic_request.call_args
-    assert call.args[:2] == ("GET", "/audit-log/list")
+    assert call.args[:2] == ("GET", "/api/v1/audit-log/list")
     assert str(call.kwargs["raw_request"].url).endswith("?limit=25&offset=100")
     if machine:
         assert isinstance(json.loads(result.stdout), list)

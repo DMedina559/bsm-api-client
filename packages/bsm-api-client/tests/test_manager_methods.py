@@ -77,7 +77,7 @@ async def test_get_players(client):
     ) as mock_request:
         mock_request.return_value = {
             "status": "success",
-            "players": [{"name": "player1", "xuid": "123"}],
+            "players": [{"id": 1, "name": "player1", "xuid": "123"}],
         }
         result = await client.players.async_get_players()
         mock_request.assert_called_once_with(
@@ -126,28 +126,28 @@ async def test_update_and_remove_players(client):
         mock_request.return_value = {
             "status": "success",
             "message": "Player updated.",
-            "player": {"name": "SteveNew", "xuid": "2535412345678901"},
+            "player": {"id": 1, "name": "SteveNew", "xuid": "2535412345678901"},
         }
-        updated = await client.players.async_update_player("123", update_payload)
+        updated = await client.players.async_update_player(1, update_payload)
         assert updated.player.name == "SteveNew"
         mock_request.assert_called_once_with(
             "update_player",
-            parameters={"xuid": "123"},
-            body=update_payload.model_dump(),
+            parameters={"player_id": 1},
+            body=update_payload.model_dump(mode="json", exclude_none=True),
             authenticated=True,
             typed=True,
         )
 
         mock_request.reset_mock()
-        remove_payload = RemovePlayersPayload(players=["2535412345678901"])
+        remove_payload = RemovePlayersPayload(player_ids=[1])
         mock_request.return_value = {
             "status": "success",
             "message": "Removed 1 player(s).",
-            "applied": ["2535412345678901"],
+            "applied": ["1"],
             "skipped": [],
         }
         removed = await client.players.async_remove_players(remove_payload)
-        assert removed.applied == ["2535412345678901"]
+        assert removed.applied == ["1"]
         mock_request.assert_called_once_with(
             "remove_players",
             body=remove_payload.model_dump(),
