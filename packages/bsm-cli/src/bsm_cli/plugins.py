@@ -12,6 +12,19 @@ from bsm_cli.presentation import screen_header
 from bsm_cli.settings_editor import edit_settings
 
 
+def _format_plugin_api(config) -> str:
+    """Format plugin API version and compatibility for table display."""
+    api_version = config.get("plugin_api_version")
+    compatibility = config.get("api_compatibility")
+    if api_version and compatibility and compatibility != "unknown":
+        return f"{api_version} ({compatibility})"
+    if api_version:
+        return str(api_version)
+    if compatibility and compatibility != "unknown":
+        return str(compatibility)
+    return "unknown"
+
+
 def _print_plugin_table(plugins):
     """
     Internal helper to print a formatted table of plugins, their statuses, and versions.
@@ -37,6 +50,7 @@ def _print_plugin_table(plugins):
                 "Enabled" if config.get("enabled", False) else "Disabled",
                 config.get("status") or "UNKNOWN",
                 config.get("version") or "N/A",
+                _format_plugin_api(config),
                 ", ".join(config.get("permissions") or []) or "None",
             )
         )
@@ -46,6 +60,7 @@ def _print_plugin_table(plugins):
         "Configured",
         "Runtime",
         "Version",
+        "Plugin API",
         "Declared Permissions",
     )
     widths = [
@@ -143,6 +158,14 @@ async def interactive_plugin_workflow(client):  # noqa: C901
                 continue
 
             click.echo(f"Runtime: {config_dict.get('status') or 'UNKNOWN'}")
+            click.echo(f"Plugin API: {_format_plugin_api(config_dict)}")
+            if config_dict.get("api_compatibility_message"):
+                click.secho(
+                    f"API compatibility: {config_dict['api_compatibility_message']}",
+                    fg="yellow",
+                )
+            if config_dict.get("error_message"):
+                click.secho(f"Error: {config_dict['error_message']}", fg="red")
             click.echo(
                 "Declared permissions: "
                 + (", ".join(config_dict.get("permissions") or []) or "None")
@@ -315,6 +338,8 @@ async def upload_plugin(ctx, file_path: str, overwrite: bool):
             f"v{response.version}{origin_note}.",
             fg="green",
         )
+        if response.api_compatibility_message:
+            click.secho(response.api_compatibility_message, fg="yellow")
         if not response.enabled:
             click.secho(
                 f"Plugin '{response.plugin_name}' is currently disabled. "

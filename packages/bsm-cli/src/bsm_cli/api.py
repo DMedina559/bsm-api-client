@@ -356,6 +356,40 @@ def api(ctx, schema_file):
     ctx.obj["api_schema_file"] = schema_file
 
 
+@api.command("versions")
+@pass_async_context
+async def versions(ctx):
+    """Show supported HTTP API versions and Plugin API version."""
+    client = get_client(ctx)
+    response = await client.application.async_get_api_versions()
+    if ctx.obj.get("json_output"):
+        return emit(ctx, response)
+    from bsm_cli.presentation import table
+
+    click.secho("Bedrock Server Manager API Versions", bold=True)
+    click.echo(
+        f"Latest: {response.latest} | Supported: {', '.join(response.supported)} | "
+        f"Plugin API: {response.plugin_api_version or 'N/A'} | App: {response.app_version}"
+    )
+    table(
+        "HTTP API versions",
+        ("Version", "Status", "Prefix", "OpenAPI", "WebSocket", "Plugin Ext", "Sunset"),
+        [
+            (
+                name,
+                info.status,
+                info.prefix,
+                info.openapi,
+                info.websocket,
+                info.plugin_ext_prefix,
+                info.sunset or "—",
+            )
+            for name, info in sorted(response.versions.items())
+        ],
+    )
+    return response
+
+
 @api.command("info")
 @pass_async_context
 async def info(ctx):
@@ -364,6 +398,7 @@ async def info(ctx):
     return emit(
         ctx,
         {
+            "api_version": client.api_version,
             "info": client.schema.get("info", {}),
             "fingerprint": client.schema_fingerprint,
             "operations": len(client.operations),
