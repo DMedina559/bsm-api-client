@@ -87,7 +87,7 @@ async def add(ctx, server_name: str, players: tuple[str, ...], ignore_limit: boo
         payload = AllowlistAddPayload(
             players=[
                 AllowlistPlayerPayload(
-                    name=p, ignoresPlayerLimit=ignore_limit, xuid=None
+                    name=p, ignoresPlayerLimit=ignore_limit, xuid=None, alias=None
                 )
                 for p in players
             ]
@@ -220,7 +220,7 @@ async def interactive_allowlist_workflow(client, server_name: str):  # noqa: C90
             return
         new_players_to_add.append(
             AllowlistPlayerPayload(
-                name=cleaned, ignoresPlayerLimit=ignore_limit, xuid=None
+                name=cleaned, ignoresPlayerLimit=ignore_limit, xuid=None, alias=None
             )
         )
 

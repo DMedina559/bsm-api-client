@@ -19,7 +19,7 @@ def _parse_player_entry(raw: str) -> PlayerPayload:
         raise click.BadParameter(
             f"Invalid player entry '{raw}'. Expected 'Gamertag:XUID' format."
         )
-    return PlayerPayload(name=name, xuid=xuid)
+    return PlayerPayload(name=name, xuid=xuid, alias=None, notes=None)
 
 
 @click.group()
