@@ -128,7 +128,7 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | ExecutionGroupDetail]:
     """Retry Execution Group
     
-     Retry failed, interrupted, or skipped targets in an execution group in-place.
+     Retry failed, interrupted, skipped, or cancelled targets in an execution group in-place.
     
     :param group_id: Value supplied to the operation.
     
@@ -157,7 +157,7 @@ def sync(
 ) -> ErrorEnvelope | ExecutionGroupDetail | None:
     """Retry Execution Group
     
-     Retry failed, interrupted, or skipped targets in an execution group in-place.
+     Retry failed, interrupted, skipped, or cancelled targets in an execution group in-place.
     
     :param group_id: Value supplied to the operation.
     
@@ -181,7 +181,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | ExecutionGroupDetail]:
     """Retry Execution Group
     
-     Retry failed, interrupted, or skipped targets in an execution group in-place.
+     Retry failed, interrupted, skipped, or cancelled targets in an execution group in-place.
     
     :param group_id: Value supplied to the operation.
     
@@ -210,7 +210,7 @@ async def asyncio(
 ) -> ErrorEnvelope | ExecutionGroupDetail | None:
     """Retry Execution Group
     
-     Retry failed, interrupted, or skipped targets in an execution group in-place.
+     Retry failed, interrupted, skipped, or cancelled targets in an execution group in-place.
     
     :param group_id: Value supplied to the operation.
     

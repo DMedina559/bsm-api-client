@@ -591,6 +591,13 @@ class ContentUploadResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class ControlExecutionGroupPayload(ContractModel):
+    """Validate and serialize the ControlExecutionGroupPayload contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["pause", "resume", "cancel"] = Field(..., title="Action")
+
+
 class ControlSchedulePayload(ContractModel):
     """Validate and serialize the ControlSchedulePayload contract."""
 
@@ -892,30 +899,6 @@ class EventSubscriptions(ContractModel):
     truncated: bool | None = Field(False, title="Truncated")
 
 
-class ExecutionGroupSummary(ContractModel):
-    """Aggregate summary of a single multi-target schedule occurrence."""
-
-    model_config = ConfigDict(extra="forbid")
-    completed_targets: int | None = Field(0, title="Completed Targets")
-    continue_on_failure: bool | None = Field(True, title="Continue On Failure")
-    correlation_id: str | None = Field(None, title="Correlation Id")
-    created_at: str = Field(..., title="Created At")
-    delay_seconds: int | None = Field(0, title="Delay Seconds")
-    error: str | None = Field(None, title="Error")
-    execution_mode: str | None = Field("parallel", title="Execution Mode")
-    failed_targets: int | None = Field(0, title="Failed Targets")
-    finished_at: str | None = Field(None, title="Finished At")
-    group_id: str = Field(..., title="Group Id")
-    max_concurrency: int | None = Field(None, title="Max Concurrency")
-    schedule_id: str = Field(..., title="Schedule Id")
-    skipped_targets: int | None = Field(0, title="Skipped Targets")
-    slot: str = Field(..., title="Slot")
-    started_at: str | None = Field(None, title="Started At")
-    status: str = Field(..., title="Status")
-    total_targets: int | None = Field(0, title="Total Targets")
-    trigger_type: str | None = Field("scheduled", title="Trigger Type")
-
-
 MaxConcurrency = Annotated[int, Field(ge=1, le=32, title="Max Concurrency")]
 
 
@@ -1193,14 +1176,6 @@ class ListAvailableWorldsResponse(ContractModel):
     files: list[str] = Field(..., title="Files")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
-
-
-class ListExecutionGroupsResponse(ContractModel):
-    """Validate and serialize the ListExecutionGroupsResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    groups: list[ExecutionGroupSummary] | None = Field(None, title="Groups")
-    schedule_id: str = Field(..., title="Schedule Id")
 
 
 class ListenerFailure(ContractModel):
@@ -2521,29 +2496,6 @@ class ScheduleConfigurationView(ContractModel):
     )
 
 
-class ScheduleEntry(ContractModel):
-    """Validate and serialize the ScheduleEntry contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    attempts: int | None = Field(0, title="Attempts")
-    available: bool = Field(..., title="Available")
-    blocked_reason: str | None = Field(None, title="Blocked Reason")
-    configuration: ScheduleConfigurationView
-    last_error: str | None = Field(None, title="Last Error")
-    last_evaluated_at: str | None = Field(None, title="Last Evaluated At")
-    last_status: str | None = Field(None, title="Last Status")
-    last_success_at: str | None = Field(None, title="Last Success At")
-    missing_targets: list[str] | None = Field(None, title="Missing Targets")
-    next_attempt_at: str | None = Field(None, title="Next Attempt At")
-    next_run_at: str | None = Field(None, title="Next Run At")
-    recent_groups: list[ExecutionGroupSummary] | None = Field(
-        None, title="Recent Groups"
-    )
-    retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
-    revision: str | None = Field(None, title="Revision")
-    schedule_id: str = Field(..., title="Schedule Id")
-
-
 class ScheduledTask(ContractModel):
     """Validate and serialize the ScheduledTask contract."""
 
@@ -3032,6 +2984,7 @@ class TargetExecutionEntry(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     attempts: int | None = Field(0, title="Attempts")
+    config_revision: str | None = Field(None, title="Config Revision")
     correlation_id: str | None = Field(None, title="Correlation Id")
     error: str | None = Field(None, title="Error")
     execution_id: str = Field(..., title="Execution Id")
@@ -3040,6 +2993,9 @@ class TargetExecutionEntry(ContractModel):
     idempotency_key: str = Field(..., title="Idempotency Key")
     next_retry_at: str | None = Field(None, title="Next Retry At")
     not_before: str | None = Field(None, title="Not Before")
+    options_snapshot: dict[str, JsonValue] | None = Field(
+        None, title="Options Snapshot"
+    )
     retry_count: int | None = Field(0, title="Retry Count")
     schedule_id: str = Field(..., title="Schedule Id")
     sequence_index: int | None = Field(0, title="Sequence Index")
@@ -3047,6 +3003,7 @@ class TargetExecutionEntry(ContractModel):
     status: str = Field(..., title="Status")
     target_key: str = Field(..., title="Target Key")
     target_payload: dict[str, JsonValue] | None = Field(None, title="Target Payload")
+    task_name: str | None = Field(None, title="Task Name")
 
 
 class TargetOption(ContractModel):
@@ -3632,6 +3589,7 @@ class ExecutionGroupDetail(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     completed_targets: int | None = Field(0, title="Completed Targets")
+    config_revision: str | None = Field(None, title="Config Revision")
     continue_on_failure: bool | None = Field(True, title="Continue On Failure")
     correlation_id: str | None = Field(None, title="Correlation Id")
     created_at: str = Field(..., title="Created At")
@@ -3642,12 +3600,45 @@ class ExecutionGroupDetail(ContractModel):
     finished_at: str | None = Field(None, title="Finished At")
     group_id: str = Field(..., title="Group Id")
     max_concurrency: int | None = Field(None, title="Max Concurrency")
+    options_snapshot: dict[str, JsonValue] | None = Field(
+        None, title="Options Snapshot"
+    )
     schedule_id: str = Field(..., title="Schedule Id")
     skipped_targets: int | None = Field(0, title="Skipped Targets")
     slot: str = Field(..., title="Slot")
     started_at: str | None = Field(None, title="Started At")
     status: str = Field(..., title="Status")
     targets: list[TargetExecutionEntry] | None = Field(None, title="Targets")
+    task_name: str | None = Field(None, title="Task Name")
+    total_targets: int | None = Field(0, title="Total Targets")
+    trigger_type: str | None = Field("scheduled", title="Trigger Type")
+
+
+class ExecutionGroupSummary(ContractModel):
+    """Aggregate summary of a single multi-target schedule occurrence."""
+
+    model_config = ConfigDict(extra="forbid")
+    completed_targets: int | None = Field(0, title="Completed Targets")
+    config_revision: str | None = Field(None, title="Config Revision")
+    continue_on_failure: bool | None = Field(True, title="Continue On Failure")
+    correlation_id: str | None = Field(None, title="Correlation Id")
+    created_at: str = Field(..., title="Created At")
+    delay_seconds: int | None = Field(0, title="Delay Seconds")
+    error: str | None = Field(None, title="Error")
+    execution_mode: str | None = Field("parallel", title="Execution Mode")
+    failed_targets: int | None = Field(0, title="Failed Targets")
+    finished_at: str | None = Field(None, title="Finished At")
+    group_id: str = Field(..., title="Group Id")
+    max_concurrency: int | None = Field(None, title="Max Concurrency")
+    options_snapshot: dict[str, JsonValue] | None = Field(
+        None, title="Options Snapshot"
+    )
+    schedule_id: str = Field(..., title="Schedule Id")
+    skipped_targets: int | None = Field(0, title="Skipped Targets")
+    slot: str = Field(..., title="Slot")
+    started_at: str | None = Field(None, title="Started At")
+    status: str = Field(..., title="Status")
+    task_name: str | None = Field(None, title="Task Name")
     total_targets: int | None = Field(0, title="Total Targets")
     trigger_type: str | None = Field("scheduled", title="Trigger Type")
 
@@ -3881,6 +3872,14 @@ class InstalledAddons(ContractModel):
     resource_packs: list[InstalledAddon] | None = Field(None, title="Resource Packs")
 
 
+class ListExecutionGroupsResponse(ContractModel):
+    """Validate and serialize the ListExecutionGroupsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    groups: list[ExecutionGroupSummary] | None = Field(None, title="Groups")
+    schedule_id: str = Field(..., title="Schedule Id")
+
+
 class ListHostCredentialsResponse(ContractModel):
     """Response model containing non-secret host credential status metadata."""
 
@@ -3915,26 +3914,6 @@ class ListPluginCredentialsResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     plugins: list[PluginCredentialsSummaryItem] | None = Field(None, title="Plugins")
     status: Literal["success"] = Field("success", title="Status")
-
-
-class ListSchedulesResponse(ContractModel):
-    """Validate and serialize the ListSchedulesResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    host_timezone: str | None = Field(None, title="Host Timezone")
-    schedules: list[ScheduleEntry] | None = Field(None, title="Schedules")
-    server_time: str | None = Field(None, title="Server Time")
-    target_adapters: dict[str, dict[str, JsonValue]] | None = Field(
-        None, title="Target Adapters"
-    )
-    task_definitions: dict[str, dict[str, JsonValue]] | None = Field(
-        None, title="Task Definitions"
-    )
-    task_types: list[str] | None = Field(None, title="Task Types")
-    timezone_database_available: bool | None = Field(
-        True, title="Timezone Database Available"
-    )
-    timezones: list[str] | None = Field(None, title="Timezones")
 
 
 class ListSnapshotsResponse(ContractModel):
@@ -4161,6 +4140,29 @@ class RestoreRecoveryResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class ScheduleEntry(ContractModel):
+    """Validate and serialize the ScheduleEntry contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    attempts: int | None = Field(0, title="Attempts")
+    available: bool = Field(..., title="Available")
+    blocked_reason: str | None = Field(None, title="Blocked Reason")
+    configuration: ScheduleConfigurationView
+    last_error: str | None = Field(None, title="Last Error")
+    last_evaluated_at: str | None = Field(None, title="Last Evaluated At")
+    last_status: str | None = Field(None, title="Last Status")
+    last_success_at: str | None = Field(None, title="Last Success At")
+    missing_targets: list[str] | None = Field(None, title="Missing Targets")
+    next_attempt_at: str | None = Field(None, title="Next Attempt At")
+    next_run_at: str | None = Field(None, title="Next Run At")
+    recent_groups: list[ExecutionGroupSummary] | None = Field(
+        None, title="Recent Groups"
+    )
+    retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
+    revision: str | None = Field(None, title="Revision")
+    schedule_id: str = Field(..., title="Schedule Id")
+
+
 class SetPermissionsResponse(ContractModel):
     """Validate and serialize the SetPermissionsResponse contract."""
 
@@ -4375,6 +4377,26 @@ class GetDiagnosticTraceResponse(ContractModel):
     tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
     tasks_available: bool = Field(..., title="Tasks Available")
     truncated: bool | None = Field(False, title="Truncated")
+
+
+class ListSchedulesResponse(ContractModel):
+    """Validate and serialize the ListSchedulesResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    host_timezone: str | None = Field(None, title="Host Timezone")
+    schedules: list[ScheduleEntry] | None = Field(None, title="Schedules")
+    server_time: str | None = Field(None, title="Server Time")
+    target_adapters: dict[str, dict[str, JsonValue]] | None = Field(
+        None, title="Target Adapters"
+    )
+    task_definitions: dict[str, dict[str, JsonValue]] | None = Field(
+        None, title="Task Definitions"
+    )
+    task_types: list[str] | None = Field(None, title="Task Types")
+    timezone_database_available: bool | None = Field(
+        True, title="Timezone Database Available"
+    )
+    timezones: list[str] | None = Field(None, title="Timezones")
 
 
 class PlayerScanDetails(ContractModel):

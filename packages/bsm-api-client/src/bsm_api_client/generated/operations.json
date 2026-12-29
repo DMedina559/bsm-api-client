@@ -11,6 +11,7 @@
   "complete_passkey_login": "api.authentication.complete_passkey_login",
   "complete_passkey_registration": "api.account_security.complete_passkey_registration",
   "confirm_account_mfa": "api.account_security.confirm_account_mfa",
+  "control_execution_group": "api.scheduler.control_execution_group",
   "control_schedule": "api.scheduler.control_schedule",
   "create_first_user": "api.application_setup.create_first_user",
   "create_integration_token": "api.access_management.create_integration_token",

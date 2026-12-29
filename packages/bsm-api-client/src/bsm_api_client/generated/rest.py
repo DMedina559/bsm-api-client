@@ -34,6 +34,7 @@ from .models.compare_diagnostic_snapshots_request import CompareDiagnosticSnapsh
 from .models.compare_diagnostic_snapshots_response import CompareDiagnosticSnapshotsResponse
 from .models.complete_passkey_registration import CompletePasskeyRegistration
 from .models.content_upload_response import ContentUploadResponse
+from .models.control_execution_group_payload import ControlExecutionGroupPayload
 from .models.control_schedule_payload import ControlSchedulePayload
 from .models.create_integration_token import CreateIntegrationToken
 from .models.created_integration_token import CreatedIntegrationToken
@@ -319,6 +320,14 @@ class RestClient:
     async def confirm_account_mfa_detailed(self, *, body: FactorCode) -> Response[ErrorEnvelope | RecoveryCodes]:
         """Generated confirm_account_mfa operation."""
         return cast(Response[ErrorEnvelope | RecoveryCodes], await self._owner.async_call_generated('confirm_account_mfa', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def control_execution_group(self, group_id: str, *, body: ControlExecutionGroupPayload) -> ErrorEnvelope | ExecutionGroupDetail | None:
+        """Generated control_execution_group operation."""
+        return cast(ErrorEnvelope | ExecutionGroupDetail | None, await self._owner.async_call_generated('control_execution_group', parameters={'group_id': group_id}, body=body, authenticated=True, typed=True))
+
+    async def control_execution_group_detailed(self, group_id: str, *, body: ControlExecutionGroupPayload) -> Response[ErrorEnvelope | ExecutionGroupDetail]:
+        """Generated control_execution_group operation."""
+        return cast(Response[ErrorEnvelope | ExecutionGroupDetail], await self._owner.async_call_generated('control_execution_group', parameters={'group_id': group_id}, body=body, authenticated=True, detailed=True))
 
     async def control_schedule(self, schedule_id: str, *, body: ControlSchedulePayload) -> ErrorEnvelope | SuccessResponse | None:
         """Generated control_schedule operation."""

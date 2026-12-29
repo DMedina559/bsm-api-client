@@ -3,6 +3,7 @@
 from typing import Literal
 
 from ..models import (
+    ControlExecutionGroupPayload,
     ControlSchedulePayload,
     ExecutionGroupDetail,
     ListExecutionGroupsResponse,
@@ -147,7 +148,7 @@ class SchedulerService(Service):
         )
 
     async def async_retry_execution_group(self, group_id: str) -> ExecutionGroupDetail:
-        """Retry failed, interrupted, or skipped targets in an execution group in-place.
+        """Retry failed, interrupted, skipped, or cancelled targets in an execution group in-place.
 
         :param group_id: Execution group identifier.
         :returns: Updated execution group detail with retried targets reset to pending.
@@ -157,6 +158,28 @@ class SchedulerService(Service):
             await self.async_call_generated(
                 "retry_execution_group",
                 parameters={"group_id": group_id},
+                authenticated=True,
+                typed=True,
+            ),
+        )
+
+    async def async_control_execution_group(
+        self,
+        group_id: str,
+        action: Literal["pause", "resume", "cancel"],
+    ) -> ExecutionGroupDetail:
+        """Pause, resume, or cancel an active or paused execution group.
+
+        :param group_id: Execution group identifier.
+        :param action: Group control action (``pause``, ``resume``, or ``cancel``).
+        :returns: Updated execution group detail.
+        """
+        return parse_response(
+            ExecutionGroupDetail,
+            await self.async_call_generated(
+                "control_execution_group",
+                parameters={"group_id": group_id},
+                body=ControlExecutionGroupPayload(action=action),
                 authenticated=True,
                 typed=True,
             ),

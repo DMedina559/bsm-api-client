@@ -394,7 +394,7 @@ async def show_group(ctx, group_id):
 @click.option("--yes", is_flag=True, help="Confirm retry without prompting.")
 @click.pass_context
 async def retry_group(ctx, group_id, yes):
-    """Retry failed, interrupted, or skipped targets in GROUP_ID in-place."""
+    """Retry failed, interrupted, skipped, or cancelled targets in GROUP_ID in-place."""
     if not yes:
         click.confirm(
             f"Retry failed targets in execution group {group_id}?", abort=True
@@ -403,6 +403,25 @@ async def retry_group(ctx, group_id, yes):
     if not ctx.obj.get("json_output"):
         click.echo(
             f"Group {result.group_id} re-queued: {_format_group_progress(result)}"
+        )
+    return result
+
+
+@scheduler.command("control-group")
+@click.argument("group_id")
+@click.argument("action", type=click.Choice(["pause", "resume", "cancel"]))
+@click.option("--yes", is_flag=True, help="Confirm cancel without prompting.")
+@click.pass_context
+async def control_group(ctx, group_id, action, yes):
+    """Pause, resume, or cancel an active or paused execution group."""
+    if action == "cancel" and not yes:
+        click.confirm(f"Cancel execution group {group_id}?", abort=True)
+    result = await get_client(ctx).scheduler.async_control_execution_group(
+        group_id, action
+    )
+    if not ctx.obj.get("json_output"):
+        click.echo(
+            f"Group {result.group_id} {action}: {_format_group_progress(result)}"
         )
     return result
 
