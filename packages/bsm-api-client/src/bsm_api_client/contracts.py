@@ -892,6 +892,48 @@ class EventSubscriptions(ContractModel):
     truncated: bool | None = Field(False, title="Truncated")
 
 
+class ExecutionGroupSummary(ContractModel):
+    """Aggregate summary of a single multi-target schedule occurrence."""
+
+    model_config = ConfigDict(extra="forbid")
+    completed_targets: int | None = Field(0, title="Completed Targets")
+    continue_on_failure: bool | None = Field(True, title="Continue On Failure")
+    correlation_id: str | None = Field(None, title="Correlation Id")
+    created_at: str = Field(..., title="Created At")
+    delay_seconds: int | None = Field(0, title="Delay Seconds")
+    error: str | None = Field(None, title="Error")
+    execution_mode: str | None = Field("parallel", title="Execution Mode")
+    failed_targets: int | None = Field(0, title="Failed Targets")
+    finished_at: str | None = Field(None, title="Finished At")
+    group_id: str = Field(..., title="Group Id")
+    max_concurrency: int | None = Field(None, title="Max Concurrency")
+    schedule_id: str = Field(..., title="Schedule Id")
+    skipped_targets: int | None = Field(0, title="Skipped Targets")
+    slot: str = Field(..., title="Slot")
+    started_at: str | None = Field(None, title="Started At")
+    status: str = Field(..., title="Status")
+    total_targets: int | None = Field(0, title="Total Targets")
+    trigger_type: str | None = Field("scheduled", title="Trigger Type")
+
+
+MaxConcurrency = Annotated[int, Field(ge=1, le=32, title="Max Concurrency")]
+
+
+class ExecutionPolicy(ContractModel):
+    """Per-schedule multi-target execution strategy and concurrency policy."""
+
+    model_config = ConfigDict(extra="forbid")
+    continue_on_failure: bool | None = Field(True, title="Continue On Failure")
+    delay_seconds: int | None = Field(0, ge=0, le=86400, title="Delay Seconds")
+    max_concurrency: MaxConcurrency | None = Field(None, title="Max Concurrency")
+    mode: Literal["parallel", "sequential", "staggered"] | None = Field(
+        "parallel", title="Mode"
+    )
+    overlap_policy: Literal["skip", "queue", "allow"] | None = Field(
+        "skip", title="Overlap Policy"
+    )
+
+
 class FactorCode(ContractModel):
     """Validate and serialize the FactorCode contract."""
 
@@ -1151,6 +1193,14 @@ class ListAvailableWorldsResponse(ContractModel):
     files: list[str] = Field(..., title="Files")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
+
+
+class ListExecutionGroupsResponse(ContractModel):
+    """Validate and serialize the ListExecutionGroupsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    groups: list[ExecutionGroupSummary] | None = Field(None, title="Groups")
+    schedule_id: str = Field(..., title="Schedule Id")
 
 
 class ListenerFailure(ContractModel):
@@ -2456,9 +2506,9 @@ class ScheduleConfigurationView(ContractModel):
     model_config = ConfigDict(extra="forbid")
     catch_up: bool | None = Field(True, title="Catch Up")
     enabled: bool | None = Field(True, title="Enabled")
+    execution: ExecutionPolicy | None = None
     options: dict[str, JsonValue] | None = Field(None, title="Options")
-    server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
-    stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
+    targets: dict[str, JsonValue] | None = Field(None, title="Targets")
     task: str = Field(
         ..., max_length=160, pattern="^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+$", title="Task"
     )
@@ -2483,11 +2533,14 @@ class ScheduleEntry(ContractModel):
     last_evaluated_at: str | None = Field(None, title="Last Evaluated At")
     last_status: str | None = Field(None, title="Last Status")
     last_success_at: str | None = Field(None, title="Last Success At")
+    missing_targets: list[str] | None = Field(None, title="Missing Targets")
     next_attempt_at: str | None = Field(None, title="Next Attempt At")
     next_run_at: str | None = Field(None, title="Next Run At")
+    recent_groups: list[ExecutionGroupSummary] | None = Field(
+        None, title="Recent Groups"
+    )
     retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
     revision: str | None = Field(None, title="Revision")
-    runs: list[dict[str, JsonValue]] | None = Field(None, title="Runs")
     schedule_id: str = Field(..., title="Schedule Id")
 
 
@@ -2497,9 +2550,9 @@ class ScheduledTask(ContractModel):
     model_config = ConfigDict(extra="forbid")
     catch_up: bool | None = Field(True, title="Catch Up")
     enabled: bool | None = Field(True, title="Enabled")
+    execution: ExecutionPolicy | None = None
     options: dict[str, JsonValue] | None = Field(None, title="Options")
-    server_name: str = Field(..., max_length=160, min_length=1, title="Server Name")
-    stagger_minutes: int | None = Field(15, ge=0, le=120, title="Stagger Minutes")
+    targets: dict[str, JsonValue] | None = Field(None, title="Targets")
     task: str = Field(
         ..., max_length=160, pattern="^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+$", title="Task"
     )
@@ -2972,6 +3025,38 @@ class SuccessResponse(ContractModel):
     model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
+
+
+class TargetExecutionEntry(ContractModel):
+    """Per-target execution state inside an :class:`ExecutionGroupDetail`."""
+
+    model_config = ConfigDict(extra="forbid")
+    attempts: int | None = Field(0, title="Attempts")
+    correlation_id: str | None = Field(None, title="Correlation Id")
+    error: str | None = Field(None, title="Error")
+    execution_id: str = Field(..., title="Execution Id")
+    finished_at: str | None = Field(None, title="Finished At")
+    group_id: str = Field(..., title="Group Id")
+    idempotency_key: str = Field(..., title="Idempotency Key")
+    next_retry_at: str | None = Field(None, title="Next Retry At")
+    not_before: str | None = Field(None, title="Not Before")
+    retry_count: int | None = Field(0, title="Retry Count")
+    schedule_id: str = Field(..., title="Schedule Id")
+    sequence_index: int | None = Field(0, title="Sequence Index")
+    started_at: str | None = Field(None, title="Started At")
+    status: str = Field(..., title="Status")
+    target_key: str = Field(..., title="Target Key")
+    target_payload: dict[str, JsonValue] | None = Field(None, title="Target Payload")
+
+
+class TargetOption(ContractModel):
+    """Selectable resource item returned by a target adapter enumerator."""
+
+    model_config = ConfigDict(extra="forbid")
+    description: str | None = Field(None, title="Description")
+    id: str = Field(..., max_length=200, min_length=1, title="Id")
+    label: str = Field(..., max_length=200, min_length=1, title="Label")
+    metadata: dict[str, JsonValue] | None = Field(None, title="Metadata")
 
 
 class TaskAcceptedResponse(ContractModel):
@@ -3542,6 +3627,31 @@ class EventRecord(ContractModel):
     timestamp: float = Field(..., title="Timestamp")
 
 
+class ExecutionGroupDetail(ContractModel):
+    """Detailed execution group including all child per-target executions."""
+
+    model_config = ConfigDict(extra="forbid")
+    completed_targets: int | None = Field(0, title="Completed Targets")
+    continue_on_failure: bool | None = Field(True, title="Continue On Failure")
+    correlation_id: str | None = Field(None, title="Correlation Id")
+    created_at: str = Field(..., title="Created At")
+    delay_seconds: int | None = Field(0, title="Delay Seconds")
+    error: str | None = Field(None, title="Error")
+    execution_mode: str | None = Field("parallel", title="Execution Mode")
+    failed_targets: int | None = Field(0, title="Failed Targets")
+    finished_at: str | None = Field(None, title="Finished At")
+    group_id: str = Field(..., title="Group Id")
+    max_concurrency: int | None = Field(None, title="Max Concurrency")
+    schedule_id: str = Field(..., title="Schedule Id")
+    skipped_targets: int | None = Field(0, title="Skipped Targets")
+    slot: str = Field(..., title="Slot")
+    started_at: str | None = Field(None, title="Started At")
+    status: str = Field(..., title="Status")
+    targets: list[TargetExecutionEntry] | None = Field(None, title="Targets")
+    total_targets: int | None = Field(0, title="Total Targets")
+    trigger_type: str | None = Field("scheduled", title="Trigger Type")
+
+
 class FailureInfo(ContractModel):
     """Validate and serialize the FailureInfo contract."""
 
@@ -3814,6 +3924,9 @@ class ListSchedulesResponse(ContractModel):
     host_timezone: str | None = Field(None, title="Host Timezone")
     schedules: list[ScheduleEntry] | None = Field(None, title="Schedules")
     server_time: str | None = Field(None, title="Server Time")
+    target_adapters: dict[str, dict[str, JsonValue]] | None = Field(
+        None, title="Target Adapters"
+    )
     task_definitions: dict[str, dict[str, JsonValue]] | None = Field(
         None, title="Task Definitions"
     )
@@ -3831,6 +3944,16 @@ class ListSnapshotsResponse(ContractModel):
     backups: list[BackupSummary] = Field(..., title="Backups")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
+
+
+class ListTargetOptionsResponse(ContractModel):
+    """Validate and serialize the ListTargetOptionsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    description: str | None = Field("", title="Description")
+    label: str = Field(..., title="Label")
+    options: list[TargetOption] | None = Field(None, title="Options")
+    resource_type: str = Field(..., title="Resource Type")
 
 
 class LogEntriesPageResponse(ContractModel):

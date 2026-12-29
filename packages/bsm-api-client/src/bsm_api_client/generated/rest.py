@@ -50,6 +50,7 @@ from .models.download_log_file_scope import DownloadLogFileScope
 from .models.error_envelope import ErrorEnvelope
 from .models.event_catalog import EventCatalog
 from .models.event_diagnostics import EventDiagnostics
+from .models.execution_group_detail import ExecutionGroupDetail
 from .models.factor_code import FactorCode
 from .models.factor_enrollment import FactorEnrollment
 from .models.file_name_payload import FileNamePayload
@@ -101,6 +102,7 @@ from .models.link_player_user_response import LinkPlayerUserResponse
 from .models.list_account_integration_tokens_status import ListAccountIntegrationTokensStatus
 from .models.list_available_addons_response import ListAvailableAddonsResponse
 from .models.list_available_worlds_response import ListAvailableWorldsResponse
+from .models.list_execution_groups_response import ListExecutionGroupsResponse
 from .models.list_host_credentials_response import ListHostCredentialsResponse
 from .models.list_installed_addons_response import ListInstalledAddonsResponse
 from .models.list_integration_tokens_status import ListIntegrationTokensStatus
@@ -109,6 +111,7 @@ from .models.list_log_files_scope import ListLogFilesScope
 from .models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from .models.list_schedules_response import ListSchedulesResponse
 from .models.list_snapshots_response import ListSnapshotsResponse
+from .models.list_target_options_response import ListTargetOptionsResponse
 from .models.log_entries_page_response import LogEntriesPageResponse
 from .models.log_history_page import LogHistoryPage
 from .models.log_raw_search_response import LogRawSearchResponse
@@ -709,6 +712,14 @@ class RestClient:
         """Generated get_event_activity operation."""
         return cast(Response[ErrorEnvelope | EventDiagnostics], await self._owner.async_call_generated('get_event_activity', parameters={'operation_id': operation_id, 'sequence_id': sequence_id, 'operation_name': operation_name, 'server_name': server_name, 'source': source, 'phase': phase, 'name': name, 'owner': owner, 'correlation_id': correlation_id, 'status': status, 'limit': limit}, body=None, authenticated=True, detailed=True))
 
+    async def get_execution_group(self, group_id: str) -> ErrorEnvelope | ExecutionGroupDetail | None:
+        """Generated get_execution_group operation."""
+        return cast(ErrorEnvelope | ExecutionGroupDetail | None, await self._owner.async_call_generated('get_execution_group', parameters={'group_id': group_id}, body=None, authenticated=True, typed=True))
+
+    async def get_execution_group_detailed(self, group_id: str) -> Response[ErrorEnvelope | ExecutionGroupDetail]:
+        """Generated get_execution_group operation."""
+        return cast(Response[ErrorEnvelope | ExecutionGroupDetail], await self._owner.async_call_generated('get_execution_group', parameters={'group_id': group_id}, body=None, authenticated=True, detailed=True))
+
     async def get_log_file_content(self, filename: str, *, scope: GetLogFileContentScope | Unset=GetLogFileContentScope.APP, server_name: None | str | Unset=UNSET, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> ErrorEnvelope | LogHistoryPage | None:
         """Generated get_log_file_content operation."""
         return cast(ErrorEnvelope | LogHistoryPage | None, await self._owner.async_call_generated('get_log_file_content', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'before': before, 'file_id': file_id}, body=None, authenticated=True, typed=True))
@@ -1149,6 +1160,22 @@ class RestClient:
         """Generated list_plugins operation."""
         return cast(Response[ErrorEnvelope | GetPluginStatusesResponse], await self._owner.async_call_generated('list_plugins', parameters={}, body=None, authenticated=True, detailed=True))
 
+    async def list_schedule_groups(self, schedule_id: str, *, limit: int | Unset=20, offset: int | Unset=0) -> ErrorEnvelope | ListExecutionGroupsResponse | None:
+        """Generated list_schedule_groups operation."""
+        return cast(ErrorEnvelope | ListExecutionGroupsResponse | None, await self._owner.async_call_generated('list_schedule_groups', parameters={'schedule_id': schedule_id, 'limit': limit, 'offset': offset}, body=None, authenticated=True, typed=True))
+
+    async def list_schedule_groups_detailed(self, schedule_id: str, *, limit: int | Unset=20, offset: int | Unset=0) -> Response[ErrorEnvelope | ListExecutionGroupsResponse]:
+        """Generated list_schedule_groups operation."""
+        return cast(Response[ErrorEnvelope | ListExecutionGroupsResponse], await self._owner.async_call_generated('list_schedule_groups', parameters={'schedule_id': schedule_id, 'limit': limit, 'offset': offset}, body=None, authenticated=True, detailed=True))
+
+    async def list_scheduler_targets(self, resource_type: str) -> ErrorEnvelope | ListTargetOptionsResponse | None:
+        """Generated list_scheduler_targets operation."""
+        return cast(ErrorEnvelope | ListTargetOptionsResponse | None, await self._owner.async_call_generated('list_scheduler_targets', parameters={'resource_type': resource_type}, body=None, authenticated=True, typed=True))
+
+    async def list_scheduler_targets_detailed(self, resource_type: str) -> Response[ErrorEnvelope | ListTargetOptionsResponse]:
+        """Generated list_scheduler_targets operation."""
+        return cast(Response[ErrorEnvelope | ListTargetOptionsResponse], await self._owner.async_call_generated('list_scheduler_targets', parameters={'resource_type': resource_type}, body=None, authenticated=True, detailed=True))
+
     async def list_schedules(self, *, server_name: None | str | Unset=UNSET) -> ErrorEnvelope | ListSchedulesResponse | None:
         """Generated list_schedules operation."""
         return cast(ErrorEnvelope | ListSchedulesResponse | None, await self._owner.async_call_generated('list_schedules', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -1444,6 +1471,14 @@ class RestClient:
     async def restore_server_snapshot_detailed(self, server_name: str, backup_id: str, *, body: SnapshotRestorePayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated restore_server_snapshot operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('restore_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
+
+    async def retry_execution_group(self, group_id: str) -> ErrorEnvelope | ExecutionGroupDetail | None:
+        """Generated retry_execution_group operation."""
+        return cast(ErrorEnvelope | ExecutionGroupDetail | None, await self._owner.async_call_generated('retry_execution_group', parameters={'group_id': group_id}, body=None, authenticated=True, typed=True))
+
+    async def retry_execution_group_detailed(self, group_id: str) -> Response[ErrorEnvelope | ExecutionGroupDetail]:
+        """Generated retry_execution_group operation."""
+        return cast(Response[ErrorEnvelope | ExecutionGroupDetail], await self._owner.async_call_generated('retry_execution_group', parameters={'group_id': group_id}, body=None, authenticated=True, detailed=True))
 
     async def revoke_account_integration_token(self, user_id: int, token_id: str) -> BaseApiResponse | ErrorEnvelope | None:
         """Generated revoke_account_integration_token operation."""
