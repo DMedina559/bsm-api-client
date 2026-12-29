@@ -144,7 +144,7 @@ class TestContentManagement:
             f"backup-{server_name}",
             ScheduledTask(
                 task="backup:create",
-                server_name=server_name,
+                targets={"servers": [server_name]},
                 enabled=False,
                 time="03:00",
                 timezone="UTC",

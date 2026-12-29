@@ -876,7 +876,7 @@ def test_scheduler_save_json(command_client, tmp_path):
         json.dumps(
             {
                 "task": "backup:verify",
-                "server_name": "TestServer",
+                "targets": {"servers": ["TestServer"]},
                 "enabled": False,
             }
         )
@@ -898,8 +898,17 @@ def test_scheduler_save_json(command_client, tmp_path):
             "nightly",
             "--task",
             "backup:create",
-            "--server-name",
+            "--server",
             "TestServer",
+            "--server",
+            "SecondServer",
+            "--mode",
+            "staggered",
+            "--delay",
+            "120",
+            "--fail-fast",
+            "--overlap-policy",
+            "queue",
             "--time",
             "04:00",
             "--disabled",
@@ -912,6 +921,11 @@ def test_scheduler_save_json(command_client, tmp_path):
     assert request_flags.args[:2] == ("PUT", "/api/v1/scheduler/schedules/nightly")
     sent_flags = json.loads(request_flags.kwargs["raw_request"].content)
     assert sent_flags["task"] == "backup:create"
+    assert sent_flags["targets"] == {"servers": ["TestServer", "SecondServer"]}
+    assert sent_flags["execution"]["mode"] == "staggered"
+    assert sent_flags["execution"]["delay_seconds"] == 120
+    assert sent_flags["execution"]["continue_on_failure"] is False
+    assert sent_flags["execution"]["overlap_policy"] == "queue"
     assert sent_flags["options"] == {"mode": "world"}
 
 
