@@ -23,7 +23,6 @@ from bsm_cli.content import content
 from bsm_cli.credentials import sessions, tokens
 from bsm_cli.decorators import AsyncGroup
 from bsm_cli.diagnostics import diagnostics
-from bsm_cli.main_menus import main_menu
 from bsm_cli.manager import manager
 from bsm_cli.permissions import permissions
 from bsm_cli.player import player
@@ -36,7 +35,7 @@ from bsm_cli.theme import theme
 from bsm_cli.world import world
 
 
-@click.group(cls=AsyncGroup, invoke_without_command=True)
+@click.group(cls=AsyncGroup)
 @click.option(
     "--json", "json_output", is_flag=True, help="Print deterministic JSON responses."
 )
@@ -45,10 +44,6 @@ def cli(ctx, json_output):
     """A CLI for managing Bedrock servers."""
     ctx.obj["cli"] = cli
     ctx.obj["json_output"] = json_output
-    if ctx.invoked_subcommand is None:
-        if json_output:
-            raise click.UsageError("Choose a command with --json.")
-        return main_menu(ctx)
 
 
 @cli.context
@@ -129,7 +124,7 @@ server.add_command(system.commands["monitor"], name="monitor")
 server.add_command(system.commands["settings"], name="settings")
 
 
-cli.epilog = "Use api explore to browse all HTTP operations, or api call OPERATION_ID for uncommon administration. Passkey ceremonies run in the web UI."
+cli.epilog = "Use api operations to discover HTTP endpoints, or api call OPERATION_ID for uncommon administration. Passkey ceremonies run in the web UI."
 
 if __name__ == "__main__":
     cli()

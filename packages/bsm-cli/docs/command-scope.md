@@ -1,6 +1,6 @@
 # CLI command scope
 
-The CLI prioritizes operational workflows. Every command in the reviewed tree is inventoried below, including the removed paths for migration. Commands marked Removed have been deleted; use the listed replacement instead. All HTTP operations remain available in `api explore` and `api call`; the SDK remains complete.
+The CLI prioritizes scriptable operational workflows. Every command in the reviewed tree is inventoried below, including the removed paths for migration. Commands marked Removed have been deleted; use the listed replacement instead. All HTTP operations remain available in `api call`; the SDK remains complete.
 
 Examples:
 
@@ -9,7 +9,7 @@ bsm-cli auth whoami
 bsm-cli auth verify
 bsm-cli api call list_passkeys
 bsm-cli api call get_account_server_access --param user_id=2
-bsm-cli api explore
+bsm-cli api operations
 ```
 
 Authentication prompts for an OTP only after a server MFA challenge and only in an interactive terminal. JSON/noninteractive commands return actionable errors without prompting. Browser WebAuthn registration/sign-in stays in the frontend. Passkey-only accounts cannot fall back to password-only CLI login.
@@ -35,7 +35,7 @@ Authentication prompts for an OTP only after a server MFA challenge and only in 
 | `api call` | Keep | HTTP discovery and request tooling |
 | `api diff` | Keep | HTTP discovery and request tooling |
 | `api download` | Keep | HTTP discovery and request tooling |
-| `api explore` | Keep | HTTP discovery and request tooling |
+| `api explore` | Removed; use replacement | api operations / api call for HTTP discovery and invocation |
 | `api export` | Keep | HTTP discovery and request tooling |
 | `api info` | Keep | HTTP discovery and request tooling |
 | `api model` | Keep | HTTP discovery and request tooling |
@@ -117,7 +117,7 @@ Authentication prompts for an OTP only after a server MFA challenge and only in 
 | `plugin list` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `plugin operations` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `plugin reload` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
-| `plugin settings edit` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
+| `plugin settings edit` | Removed; use replacement | plugin settings show / plugin settings set |
 | `plugin settings set` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `plugin settings show` | Keep | Operational workflow, formatted inspection, file transfer, validation or confirmation |
 | `plugin trigger-event` | Removed; use replacement | api call trigger_plugin_event |

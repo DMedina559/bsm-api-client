@@ -24,32 +24,43 @@ def system():
     help="Name of the server to configure.",
     shell_complete=complete_server,
 )
+@click.option(
+    "--set",
+    "updates",
+    multiple=True,
+    metavar="KEY=VALUE",
+    help="Set a server setting (VALUE parsed as JSON when valid, otherwise string).",
+)
 @click.pass_context
-async def server_settings(ctx, server_name: str):
-    """Review and edit all available Bedrock server settings."""
+async def server_settings(ctx, server_name: str, updates):
+    """View or update Bedrock server settings."""
+    import json
+
     client = get_client(ctx)
-
-    from bsm_cli.settings_editor import edit_settings, fields, infer_schema
-
-    response = await client.servers.async_get_server_settings(server_name)
-    original = response.settings or {}
-    draft = await edit_settings(original, title=f"Settings: {server_name}")
-    if draft is None:
-        return
-    latest = await client.servers.async_get_server_settings(server_name)
-    if latest.settings != original:
-        raise click.ClickException(
-            "Settings changed in another session. Reopen the editor."
-        )
-    for path, spec, value in fields(infer_schema(draft), infer_schema(draft), draft):
-        previous = original
-        for key in path:
-            previous = previous.get(key) if isinstance(previous, dict) else None
-        if previous != value:
-            await client.servers.async_set_server_setting(
-                server_name, ServerSettingItemPayload(key=".".join(path), value=value)
+    if updates:
+        results = []
+        for item in updates:
+            if "=" not in item:
+                raise click.BadParameter(f"Expected KEY=VALUE, got '{item}'.")
+            key, raw_value = item.split("=", 1)
+            try:
+                value = json.loads(raw_value)
+            except json.JSONDecodeError:
+                value = raw_value
+            res = await client.servers.async_set_server_setting(
+                server_name,
+                ServerSettingItemPayload(key=key.strip(), value=value),
             )
-            click.echo(f"Saved {'.'.join(path)}")
+            results.append(res)
+            if not ctx.obj.get("json_output"):
+                click.echo(f"Saved {key.strip()}")
+        if ctx.obj.get("json_output"):
+            return results[-1] if len(results) == 1 else results
+        return
+    response = await client.servers.async_get_server_settings(server_name)
+    if ctx.obj.get("json_output"):
+        return response
+    click.echo(json.dumps(response.settings or {}, indent=2, sort_keys=True))
 
 
 @system.command("monitor")
