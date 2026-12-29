@@ -239,33 +239,44 @@ async def show_task(ctx, task_id):
 
 
 @manager.command("settings")
+@click.option(
+    "--set",
+    "updates",
+    multiple=True,
+    metavar="KEY=VALUE",
+    help="Set a global setting (VALUE parsed as JSON when valid, otherwise string).",
+)
 @click.pass_context
-async def settings(ctx):
-    """Review and edit typed global application settings."""
-    from bsm_api_client.models import SettingItemPayload
-    from bsm_cli.settings_editor import edit_settings, fields, infer_schema
+async def settings(ctx, updates):
+    """View or update global application settings."""
+    import json
 
-    if ctx.obj.get("json_output"):
-        return await get_client(ctx).application.async_get_all_settings()
+    from bsm_api_client.models import SettingItemPayload
+
     client = get_client(ctx)
-    original = (await client.application.async_get_all_settings()).settings or {}
-    draft = await edit_settings(original, title="Application settings")
-    if draft is None:
-        return
-    if (await client.application.async_get_all_settings()).settings != original:
-        raise click.ClickException(
-            "Settings changed in another session. Reopen the editor."
-        )
-    schema = infer_schema(draft)
-    for path, spec, value in fields(schema, schema, draft):
-        previous = original
-        for key in path:
-            previous = previous.get(key) if isinstance(previous, dict) else None
-        if previous != value:
-            await client.application.async_set_setting(
-                SettingItemPayload(key=".".join(path), value=value)
+    if updates:
+        results = []
+        for item in updates:
+            if "=" not in item:
+                raise click.BadParameter(f"Expected KEY=VALUE, got '{item}'.")
+            key, raw_value = item.split("=", 1)
+            try:
+                value = json.loads(raw_value)
+            except json.JSONDecodeError:
+                value = raw_value
+            res = await client.application.async_set_setting(
+                SettingItemPayload(key=key.strip(), value=value)
             )
-            click.echo(f"Saved {'.'.join(path)}")
+            results.append(res)
+            if not ctx.obj.get("json_output"):
+                click.echo(f"Saved {key.strip()}")
+        if ctx.obj.get("json_output"):
+            return results[-1] if len(results) == 1 else results
+        return
+    response = await client.application.async_get_all_settings()
+    if ctx.obj.get("json_output"):
+        return response
+    click.echo(json.dumps(response.settings or {}, indent=2, sort_keys=True))
 
 
 @manager.command("audit")

@@ -612,13 +612,12 @@ def test_curated_api_failures(monkeypatch, tmp_path, args, machine):
             [False],
         ),
         (("addon", "manage", "-s", "test"), [], ["Back"], [], []),
-        (("server", "settings", "-s", "test"), [], ["cancel"], [], []),
     ],
 )
 def test_interactive_workflows(
     command_client, monkeypatch, args, text, select, checkbox, confirm
 ):
-    from bsm_cli import menu_registry
+    import questionary
 
     class Answer:
         def __init__(self, value):
@@ -635,7 +634,7 @@ def test_interactive_workflows(
     ):
         answers = iter(values)
         monkeypatch.setattr(
-            menu_registry.questionary,
+            questionary,
             method,
             lambda *a, answers=answers, **k: Answer(next(answers)),
         )
@@ -667,7 +666,7 @@ def test_content_upload_requires_advertised_endpoint(
 
 
 def test_server_install_interactive(command_client, monkeypatch):
-    from bsm_cli import menu_registry
+    import questionary
 
     class Answer:
         def __init__(self, value):
@@ -678,12 +677,8 @@ def test_server_install_interactive(command_client, monkeypatch):
 
     values = iter(["new-server", "LATEST"])
     choices = iter([False, False, False, False])
-    monkeypatch.setattr(
-        menu_registry.questionary, "text", lambda *a, **k: Answer(next(values))
-    )
-    monkeypatch.setattr(
-        menu_registry.questionary, "confirm", lambda *a, **k: Answer(next(choices))
-    )
+    monkeypatch.setattr(questionary, "text", lambda *a, **k: Answer(next(values)))
+    monkeypatch.setattr(questionary, "confirm", lambda *a, **k: Answer(next(choices)))
     monkeypatch.setattr("bsm_cli.server.interactive_properties_workflow", AsyncMock())
     monkeypatch.setattr("bsm_cli.server.monitor_task", AsyncMock())
     result = CliRunner().invoke(cli, ["server", "install"])
@@ -693,21 +688,21 @@ def test_server_install_interactive(command_client, monkeypatch):
 
 
 def test_cancelled_ban_reason_does_not_ban(command_client, monkeypatch):
-    from bsm_cli import menu_registry
+    import questionary
 
     class Answer:
         async def ask_async(self):
             return next(answers)
 
     answers = iter(["New Player", "456", None])
-    monkeypatch.setattr(menu_registry.questionary, "text", lambda *a, **k: Answer())
+    monkeypatch.setattr(questionary, "text", lambda *a, **k: Answer())
     result = CliRunner().invoke(cli, ["bans", "add", "-s", "test"])
     assert result.exit_code == 0, result.output
     assert command_client[0]._dynamic_request.await_count == 1
 
 
 def test_cancelled_allowlist_confirmation_does_not_add(command_client, monkeypatch):
-    from bsm_cli import menu_registry
+    import questionary
 
     class Answer:
         def __init__(self, value):
@@ -716,61 +711,11 @@ def test_cancelled_allowlist_confirmation_does_not_add(command_client, monkeypat
         async def ask_async(self):
             return self.value
 
-    monkeypatch.setattr(
-        menu_registry.questionary, "text", lambda *a, **k: Answer("New Player")
-    )
-    monkeypatch.setattr(
-        menu_registry.questionary, "confirm", lambda *a, **k: Answer(None)
-    )
+    monkeypatch.setattr(questionary, "text", lambda *a, **k: Answer("New Player"))
+    monkeypatch.setattr(questionary, "confirm", lambda *a, **k: Answer(None))
     result = CliRunner().invoke(cli, ["allowlist", "add", "-s", "test"])
     assert result.exit_code == 0, result.output
     assert command_client[0]._dynamic_request.await_count == 1
-
-
-@pytest.mark.asyncio
-async def test_registry_blank_property_name(command_client, monkeypatch, capsys):
-    from bsm_cli.menu_registry import command_menu
-
-    class Answer:
-        def __init__(self, value):
-            self.value = value
-
-        async def ask_async(self):
-            return self.value
-
-    # Initialize the real facade used by the command smoke tests.
-    client = BedrockServerManagerApi(
-        base_url="http://localhost", jwt_token="test-token"
-    )
-    client._dynamic_request = AsyncMock(
-        return_value=httpx.Response(
-            200,
-            json={
-                "status": "success",
-                "properties": {"server-name": "Test Server"},
-                "raw_content": "server-name=Test Server",
-            },
-        )
-    )
-    answers = iter(["test", ""])
-    selections = iter(["get", "Back"])
-    monkeypatch.setattr("click.pause", lambda *a, **k: None)
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry._resource_choices", AsyncMock(return_value=[])
-    )
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.select",
-        lambda *a, **k: Answer(next(selections)),
-    )
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.text", lambda *a, **k: Answer(next(answers))
-    )
-    try:
-        with click.Context(cli, obj={"client": client}) as ctx:
-            await command_menu(ctx, cli.commands["properties"])
-        assert "server-name = Test Server" in capsys.readouterr().out
-    finally:
-        await client.close()
 
 
 @pytest.mark.parametrize("machine", [False, True], ids=["human", "json"])

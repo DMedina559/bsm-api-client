@@ -102,44 +102,6 @@ def test_root_parse_error_respects_json():
     assert json.loads(result.stderr)["exit_code"] == 2
 
 
-@pytest.mark.asyncio
-async def test_registry_menu_accepts_optional_body_and_missing_defaults(
-    client, monkeypatch
-):
-    import click
-
-    from bsm_cli.api import api
-    from bsm_cli.menu_registry import command_menu
-
-    class Answer:
-        def __init__(self, value):
-            self.value = value
-
-        async def ask_async(self):
-            return self.value
-
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.confirm",
-        lambda *a, **k: Answer(k.get("default", False)),
-    )
-    selections = iter(["call", "Back"])
-    monkeypatch.setattr("click.pause", lambda *a, **k: None)
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry._resource_choices", AsyncMock(return_value=[])
-    )
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.select",
-        lambda *a, **k: Answer(next(selections)),
-    )
-    values = iter(["demo_action", "name=test", "{}", "", ""])
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.text", lambda *a, **k: Answer(next(values))
-    )
-    with click.Context(cli, obj={"client": client, "json_output": True}) as ctx:
-        await command_menu(ctx, api)
-    assert client.async_call_operation.call_args.kwargs["json_data"] == {}
-
-
 def test_json_operations_and_plugin_scope(client):
     result = run("--json", "api", "operations", "--tag", "Plugin:demo")
     assert result.exit_code == 0, result.output
@@ -361,46 +323,6 @@ def test_missing_upload_file_is_input_error(client):
     assert result.exit_code == 2, result.output
     assert json.loads(result.stderr)["exit_code"] == 2
     client.async_call_operation.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("name", ["diff", "operations"])
-async def test_registry_blank_api_options(client, monkeypatch, capsys, name):
-    import click
-
-    from bsm_cli.api import api
-    from bsm_cli.menu_registry import command_menu
-
-    class Answer:
-        def __init__(self, value):
-            self.value = value
-
-        async def ask_async(self):
-            return self.value
-
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.confirm",
-        lambda *a, **k: Answer(k.get("default", False)),
-    )
-    selections = iter([name, "Back"])
-    monkeypatch.setattr("click.pause", lambda *a, **k: None)
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry._resource_choices", AsyncMock(return_value=[])
-    )
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.select",
-        lambda *a, **k: Answer(next(selections)),
-    )
-    monkeypatch.setattr(
-        "bsm_cli.menu_registry.questionary.text", lambda *a, **k: Answer("")
-    )
-    with click.Context(cli, obj={"client": client, "json_output": False}) as ctx:
-        await command_menu(ctx, api)
-    output = capsys.readouterr().out
-    assert output
-    if name == "operations":
-        assert "demo_action" in output
-        assert "/api/info" in output
 
 
 @pytest.mark.parametrize(

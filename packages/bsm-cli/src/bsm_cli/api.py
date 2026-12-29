@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import re
 import tempfile
 import time
 from contextlib import ExitStack
@@ -15,6 +16,7 @@ import click
 
 from bsm_api_client.exceptions import InvalidInputError, NotFoundError
 from bsm_api_client.openapi import resolve
+from bsm_api_client.validation import validate_input
 from bsm_cli.completion import (
     cached_schema,
     complete_operation,
@@ -23,6 +25,89 @@ from bsm_cli.completion import (
 )
 from bsm_cli.decorators import pass_async_context
 from bsm_cli.output import emit, get_client
+
+SECRET_KEY_PATTERN = re.compile(
+    r"password|secret|token|authorization|cookie|api.?key|credential", re.I
+)
+
+
+def redact(value, document, spec=None):
+    """Conceal secret and write-only fields in request previews."""
+    from bsm_cli.api_presentation import fields
+
+    spec = resolve(document, spec or {})
+    if spec.get("writeOnly") or spec.get("format") == "password":
+        return "[redacted]"
+    if isinstance(value, dict):
+        props = fields(document, spec).get("properties", {})
+        return {
+            key: (
+                "[redacted]"
+                if SECRET_KEY_PATTERN.search(key)
+                else redact(item, document, props.get(key, {}))
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact(item, document, spec.get("items", {})) for item in value]
+    return value
+
+
+def validate_request(document, operation, locations, body):
+    """Validate typed parameters and JSON request body against the OpenAPI schema."""
+    for parameter in operation.parameters:
+        location, name = parameter["in"], parameter["name"]
+        if name in locations.get(location, {}):
+            validate_input(
+                document, parameter.get("schema", {}), locations[location][name], name
+            )
+    if body is not None:
+        media = operation.request_body.get("content", {})
+        contract = next(
+            (
+                item.get("schema", {})
+                for kind, item in media.items()
+                if kind == "application/json" or kind.endswith("+json")
+            ),
+            None,
+        )
+        if contract is None:
+            raise InvalidInputError(
+                "This operation does not advertise a JSON request body."
+            )
+        validate_input(document, contract, body, "request body")
+
+
+def preview_request(document, operation, locations, body, form=(), files=()):
+    """Build a redacted dry-run preview of an HTTP operation call."""
+    media = operation.request_body.get("content", {})
+    contract = next(
+        (
+            item.get("schema", {})
+            for kind, item in media.items()
+            if kind == "application/json" or kind.endswith("+json")
+        ),
+        {},
+    )
+    safe_locations = redact(locations, document)
+    for parameter in operation.parameters:
+        location, name = parameter["in"], parameter["name"]
+        if (
+            name in locations.get(location, {})
+            and safe_locations[location][name] != "[redacted]"
+        ):
+            safe_locations[location][name] = redact(
+                locations[location][name], document, parameter.get("schema", {})
+            )
+    return {
+        "operation_id": operation.operation_id,
+        "method": operation.method,
+        "path": operation.path,
+        "parameters": safe_locations,
+        "body": redact(body, document, contract),
+        "form": redact(dict(item.split("=", 1) for item in form), document),
+        "files": [item.partition("=")[0] for item in files],
+    }
 
 
 async def discover(ctx, *, force=False):
@@ -189,7 +274,6 @@ async def invoke(
     if file and json_body is not None:
         raise click.BadParameter("Choose --json or --file/--form.")
     body = request_body(operation, json_body, form or file, schema=client.schema)
-    from bsm_cli.api_explorer import preview_request, validate_request
 
     validate_request(client.schema, operation, locations, body)
     assignments(form)
@@ -565,20 +649,6 @@ async def model(ctx, name, raw):
 
     show_model(client.schema, name, schemas[name])
     return schemas[name]
-
-
-@api.command("explore")
-@click.option("--search", default="", help="Start with a filtered operation list.")
-@pass_async_context
-async def explore_api(ctx, search):
-    """Open the interactive API explorer with typed request prompts."""
-    if ctx.obj.get("json_output"):
-        raise click.BadParameter(
-            "Use api operations/model/call with --json; api explore requires an interactive terminal."
-        )
-    from bsm_cli.api_explorer import explore
-
-    await explore(ctx, search=search)
 
 
 @api.command("diff")
