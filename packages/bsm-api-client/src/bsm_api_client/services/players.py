@@ -4,10 +4,18 @@ from typing import cast
 from ..models import (
     AddPlayersManuallyResponse,
     AddPlayersPayload,
+    DeletePlayerCustomValueResponse,
     GetAllKnownPlayersResponse,
+    GetPlayerCustomValueResponse,
+    GetPlayerHistoryResponse,
+    GetPlayerResponse,
+    LinkPlayerUserPayload,
+    LinkPlayerUserResponse,
+    PlayerCustomValuePayload,
     RemovePlayersPayload,
     RemovePlayersResponse,
     ScanAndUpdatePlayerDbResponse,
+    SetPlayerCustomValueResponse,
     UpdatePlayerPayload,
     UpdatePlayerResponse,
 )
@@ -107,4 +115,153 @@ class PlayersService(Service):
         return cast(
             RemovePlayersResponse,
             parse_response(RemovePlayersResponse, response),
+        )
+
+    async def async_get_player(self, player_id: int) -> GetPlayerResponse:
+        """Gets a single known player record by numeric ID.
+
+        :param player_id: The player's numeric database ID.
+        :returns: ``GetPlayerResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1``.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        _LOGGER.debug("Fetching global player ID %s", player_id)
+        response = await self.async_call_generated(
+            "get_player",
+            parameters={"player_id": player_id},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerResponse,
+            parse_response(GetPlayerResponse, response),
+        )
+
+    async def async_link_player_user(
+        self, player_id: int, payload: LinkPlayerUserPayload
+    ) -> LinkPlayerUserResponse:
+        """Links or unlinks a BSM user account on a player record.
+
+        :param player_id: The player's numeric database ID.
+        :param payload: The ``LinkPlayerUserPayload`` (set ``user_id=None`` to unlink).
+        :returns: ``LinkPlayerUserResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1``.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        _LOGGER.info(
+            "Updating linked user for player ID %s to %s", player_id, payload.user_id
+        )
+        response = await self.async_call_generated(
+            "link_player_user",
+            parameters={"player_id": player_id},
+            body=payload.model_dump(mode="json"),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            LinkPlayerUserResponse,
+            parse_response(LinkPlayerUserResponse, response),
+        )
+
+    async def async_get_player_history(
+        self, player_id: int, *, limit: int | None = None
+    ) -> GetPlayerHistoryResponse:
+        """Gets presence, session, and name history for a player.
+
+        :param player_id: The player's numeric database ID.
+        :param limit: Optional maximum number of recent sessions to return.
+        :returns: ``GetPlayerHistoryResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1``.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        parameters: dict[str, int] = {"player_id": player_id}
+        if limit is not None:
+            parameters["limit"] = limit
+        _LOGGER.debug("Fetching history for player ID %s", player_id)
+        response = await self.async_call_generated(
+            "get_player_history",
+            parameters=parameters,
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerHistoryResponse,
+            parse_response(GetPlayerHistoryResponse, response),
+        )
+
+    async def async_get_player_custom_value(
+        self, player_id: int, key: str
+    ) -> GetPlayerCustomValueResponse:
+        """Gets a plugin custom data value stored on a player record.
+
+        :param player_id: The player's numeric database ID.
+        :param key: The custom data key.
+        :returns: ``GetPlayerCustomValueResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1`` or ``key`` is blank.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        if not key or not key.strip():
+            raise ValueError("Custom value key cannot be empty.")
+        response = await self.async_call_generated(
+            "get_player_custom_value",
+            parameters={"player_id": player_id, "key": key},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerCustomValueResponse,
+            parse_response(GetPlayerCustomValueResponse, response),
+        )
+
+    async def async_set_player_custom_value(
+        self, player_id: int, payload: PlayerCustomValuePayload
+    ) -> SetPlayerCustomValueResponse:
+        """Sets a plugin custom data value on a player record.
+
+        :param player_id: The player's numeric database ID.
+        :param payload: The ``PlayerCustomValuePayload`` request model.
+        :returns: ``SetPlayerCustomValueResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1``.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "set_player_custom_value",
+            parameters={"player_id": player_id},
+            body=payload.model_dump(mode="json"),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            SetPlayerCustomValueResponse,
+            parse_response(SetPlayerCustomValueResponse, response),
+        )
+
+    async def async_delete_player_custom_value(
+        self, player_id: int, key: str
+    ) -> DeletePlayerCustomValueResponse:
+        """Deletes a plugin custom data value from a player record.
+
+        :param player_id: The player's numeric database ID.
+        :param key: The custom data key to delete.
+        :returns: ``DeletePlayerCustomValueResponse``.
+        :raises ValueError: If ``player_id`` is less than ``1`` or ``key`` is blank.
+        """
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        if not key or not key.strip():
+            raise ValueError("Custom value key cannot be empty.")
+        response = await self.async_call_generated(
+            "delete_player_custom_value",
+            parameters={"player_id": player_id, "key": key},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            DeletePlayerCustomValueResponse,
+            parse_response(DeletePlayerCustomValueResponse, response),
         )
