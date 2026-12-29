@@ -26,7 +26,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/themes/{theme_name}".format(theme_name=quote(str(theme_name), safe=""),),
+        "url": "/api/v1/themes/{theme_name}".format(theme_name=quote(str(theme_name), safe=""),),
     }
 
 

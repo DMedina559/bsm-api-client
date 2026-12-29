@@ -29,7 +29,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/account/profile",
+        "url": "/api/v1/account/profile",
     }
 
     _kwargs["json"] = body.to_dict()

@@ -128,4 +128,4 @@ async def test_websocket_ipv6_authority():
         "http://[::1]:11325", jwt_token="token"
     ) as client:
         websocket = await client.websocket_connect()
-        assert websocket._url == "ws://[::1]:11325/ws"
+        assert websocket._url == "ws://[::1]:11325/api/v1/ws"

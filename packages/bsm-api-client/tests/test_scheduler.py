@@ -16,7 +16,7 @@ async def test_schedule_crud():
     def handler(request):
         seen.append(request)
         assert request.headers["authorization"] == "Bearer test"
-        if request.url.path == "/api/scheduler/schedules":
+        if request.url.path == "/api/v1/scheduler/schedules":
             return httpx.Response(
                 200,
                 json={

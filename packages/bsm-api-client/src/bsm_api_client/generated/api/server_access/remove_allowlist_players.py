@@ -30,7 +30,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/server/{server_name}/allowlist/remove".format(server_name=quote(str(server_name), safe=""),),
+        "url": "/api/v1/server/{server_name}/allowlist/remove".format(server_name=quote(str(server_name), safe=""),),
     }
 
     _kwargs["json"] = body.to_dict()

@@ -56,6 +56,11 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
         _base_url: str
         _server_root_url: str
         _api_base_segment: str
+        _api_version: str
+        _api_versions: Any
+        _last_api_version: Optional[str]
+        _last_deprecation_warning: Optional[Dict[str, str]]
+        _logged_deprecations: set[tuple[str, str, str]]
         _request_timeout: Any
         _verify_ssl: bool
         _session: Any
@@ -443,9 +448,14 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                     raise AuthError("Authentication did not provide a token.")
 
     async def _fetch_openapi_schema(self) -> Dict[str, Any]:
-        data = await self._dynamic_request(
-            "GET", f"{self._api_base_segment}/openapi.json", authenticated=True
-        )
+        api_version = getattr(self, "_api_version", "v1")
+        openapi_path = f"{self._api_base_segment}/{api_version}/openapi.json"
+        versions = getattr(self, "_api_versions", None)
+        if versions is not None:
+            info = versions.versions.get(api_version)
+            if info is not None and info.openapi:
+                openapi_path = self._normalize_api_path(info.openapi)
+        data = await self._dynamic_request("GET", openapi_path, authenticated=True)
         if not isinstance(data, dict) or not isinstance(data.get("paths"), dict):
             raise APIError("Server returned an invalid OpenAPI document.")
         return data
@@ -477,16 +487,53 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                 response_headers=dict(response.headers),
             )
 
+    def _record_api_version_headers(self, response: httpx.Response, path: str) -> None:
+        api_version = response.headers.get("X-BSM-API-Version")
+        if api_version:
+            self._last_api_version = api_version
+        deprecation = response.headers.get("Deprecation")
+        sunset = response.headers.get("Sunset")
+        link = response.headers.get("Link")
+        if deprecation or sunset:
+            warning: Dict[str, str] = {}
+            if api_version:
+                warning["api_version"] = api_version
+            if deprecation:
+                warning["deprecation"] = deprecation
+            if sunset:
+                warning["sunset"] = sunset
+            if link:
+                warning["link"] = link
+            self._last_deprecation_warning = warning
+            logged = getattr(self, "_logged_deprecations", None)
+            key = (api_version or path, deprecation or "", sunset or "")
+            if logged is None or key not in logged:
+                if logged is not None:
+                    logged.add(key)
+                _LOGGER.warning(
+                    "Backend reported API deprecation on %s (version=%s, Deprecation=%s, Sunset=%s, Link=%s)",
+                    path,
+                    api_version or "unknown",
+                    deprecation or "",
+                    sunset or "",
+                    link or "",
+                )
+
     def _add_trusted_device_header(self, headers, path, authenticated):
         """Never disclose the remembered factor to unrelated or plugin operations."""
-        security_path = f"{self._api_base_segment}/account/security"
+        api_version = getattr(self, "_api_version", "v1")
+        security_paths = (
+            f"{self._api_base_segment}/{api_version}/account/security",
+            f"{self._api_base_segment}/account/security",
+        )
         operation = httpx.URL(path)
         if (
             authenticated
             and operation.is_relative_url
-            and (
+            and any(
                 operation.path == security_path
                 or operation.path.startswith(security_path + "/")
+                for security_path in security_paths
             )
             and not any(part in {".", ".."} for part in operation.path.split("/"))
             and not (self._jwt_token or "").startswith("bsm_it_")
@@ -591,6 +638,7 @@ class DynamicOpenAPIMixin(GeneratedOperationMethods):
                     "auth_retry": bool(attempt),
                 },
             )
+            self._record_api_version_headers(response, path)
             await self._reject_invalid_session(response)
             refresh = (
                 response.status_code == 401

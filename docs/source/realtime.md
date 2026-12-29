@@ -1,6 +1,6 @@
 # WebSocket notifications
 
-REST and WebSocket connections share SDK credentials but have separate transports. Open a WebSocket explicitly and consume it within its context:
+REST and WebSocket connections share SDK credentials but have separate transports. `client.websocket_connect()` targets the active versioned WebSocket endpoint (`/api/v1/ws` by default, preserving any reverse-proxy mount path in `base_url`). Open a WebSocket explicitly and consume it within its context:
 
 ```python
 websocket = await client.websocket_connect()

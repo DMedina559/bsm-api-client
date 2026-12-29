@@ -25,7 +25,7 @@ async def test_scheduler_control_serialization(action):
             "nightly", action, revision="current"
         )
         assert response.status == "success"
-        assert requests[0].url.path == "/api/scheduler/schedules/nightly/action"
+        assert requests[0].url.path == "/api/v1/scheduler/schedules/nightly/action"
         assert json.loads(requests[0].content) == {
             "action": action,
             "revision": "current",

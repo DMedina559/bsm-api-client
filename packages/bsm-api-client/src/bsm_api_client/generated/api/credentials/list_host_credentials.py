@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/credentials/host",
+        "url": "/api/v1/credentials/host",
     }
 
 

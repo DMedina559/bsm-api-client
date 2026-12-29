@@ -30,7 +30,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/auth/passkey/options",
+        "url": "/api/v1/auth/passkey/options",
     }
 
     

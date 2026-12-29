@@ -32,7 +32,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/server/{server_name}/backups/{backup_id}/export".format(server_name=quote(str(server_name), safe=""),backup_id=quote(str(backup_id), safe=""),),
+        "url": "/api/v1/server/{server_name}/backups/{backup_id}/export".format(server_name=quote(str(server_name), safe=""),backup_id=quote(str(backup_id), safe=""),),
     }
 
     _kwargs["json"] = body.to_dict()

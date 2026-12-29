@@ -19,7 +19,7 @@ def _parse_player_entry(raw: str) -> PlayerPayload:
         raise click.BadParameter(
             f"Invalid player entry '{raw}'. Expected 'Gamertag:XUID' format."
         )
-    return PlayerPayload(name=name, xuid=xuid)
+    return PlayerPayload(name=name, xuid=xuid, alias=None, notes=None)
 
 
 @click.group()
@@ -77,22 +77,33 @@ async def add_players(ctx, players):
 
 
 @player.command("update")
-@click.argument("current_xuid")
+@click.argument("player_id", type=int)
 @click.option("--name", required=True, help="Updated player gamertag.")
-@click.option("--xuid", "new_xuid", required=True, help="Updated player XUID.")
+@click.option("--xuid", "new_xuid", default=None, help="Updated player XUID.")
+@click.option("--alias", default=None, help="Optional player display alias.")
+@click.option("--notes", default=None, help="Optional player notes.")
 @click.pass_context
-async def update_player(ctx, current_xuid: str, name: str, new_xuid: str):
-    """Updates an existing player's gamertag or XUID in the global database."""
+async def update_player(
+    ctx,
+    player_id: int,
+    name: str,
+    new_xuid: str | None,
+    alias: str | None,
+    notes: str | None,
+):
+    """Updates an existing player's metadata in the global database."""
     client = get_client(ctx)
 
     try:
-        payload = UpdatePlayerPayload(name=name, xuid=new_xuid)
-        response = await client.players.async_update_player(current_xuid, payload)
+        payload = UpdatePlayerPayload(
+            name=name, xuid=new_xuid, alias=alias, notes=notes
+        )
+        response = await client.players.async_update_player(player_id, payload)
         if ctx.obj.get("json_output"):
             return emit(ctx, response)
         click.secho(
             response.message
-            or f"Updated player '{response.player.name}' ({response.player.xuid}).",
+            or f"Updated player '{response.player.name}' (ID {response.player.id}).",
             fg="green",
         )
     except Exception as e:
@@ -101,26 +112,26 @@ async def update_player(ctx, current_xuid: str, name: str, new_xuid: str):
 
 @player.command("remove")
 @click.option(
-    "-x",
-    "--xuid",
-    "xuids",
+    "--id",
+    "player_ids",
+    type=int,
     multiple=True,
     required=True,
-    help="XUID of the player to remove. Use multiple times for batch removal.",
+    help="Numeric ID of the player to remove. Use multiple times for batch removal.",
 )
 @click.pass_context
-async def remove_players(ctx, xuids):
-    """Removes one or more players from the global player database by XUID."""
+async def remove_players(ctx, player_ids):
+    """Removes one or more players from the global player database by ID."""
     client = get_client(ctx)
 
     try:
-        payload = RemovePlayersPayload(players=list(xuids))
+        payload = RemovePlayersPayload(player_ids=list(player_ids))
         response = await client.players.async_remove_players(payload)
         if ctx.obj.get("json_output"):
             return emit(ctx, response)
         _print_batch_summary(
             response,
-            applied_label="Removed XUIDs",
+            applied_label="Removed player IDs",
             skipped_label="Skipped (not found)",
         )
     except Exception as e:

@@ -26,7 +26,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/account/sessions/{session_id}".format(session_id=quote(str(session_id), safe=""),),
+        "url": "/api/v1/account/sessions/{session_id}".format(session_id=quote(str(session_id), safe=""),),
     }
 
 

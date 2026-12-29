@@ -25,7 +25,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "put",
-        "url": "/api/settings/reload",
+        "url": "/api/v1/settings/reload",
     }
 
 

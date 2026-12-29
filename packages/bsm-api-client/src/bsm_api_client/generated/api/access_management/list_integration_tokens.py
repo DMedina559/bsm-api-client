@@ -45,7 +45,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/account/tokens",
+        "url": "/api/v1/account/tokens",
         "params": params,
     }
 

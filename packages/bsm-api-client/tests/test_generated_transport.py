@@ -117,11 +117,11 @@ def _add_runtime_routes(app, seen):
             }
         )
 
-    app.router.add_get("/api/runtime", runtime)
-    app.router.add_post("/api/runtime/shutdown", shutdown)
-    app.router.add_post("/api/runtime/restart", restart)
-    app.router.add_get("/api/events", events)
-    app.router.add_get("/api/events/activity", activity)
+    app.router.add_get("/api/v1/runtime", runtime)
+    app.router.add_post("/api/v1/runtime/shutdown", shutdown)
+    app.router.add_post("/api/v1/runtime/restart", restart)
+    app.router.add_get("/api/v1/events", events)
+    app.router.add_get("/api/v1/events/activity", activity)
 
 
 def _add_audit_route(app, seen):
@@ -131,7 +131,7 @@ def _add_audit_route(app, seen):
         )
         return web.json_response([])
 
-    app.router.add_get("/audit-log/list", audit_page)
+    app.router.add_get("/api/v1/audit-log/list", audit_page)
 
 
 def _add_generated_upload_route(app, upload):
@@ -141,7 +141,7 @@ def _add_generated_upload_route(app, upload):
             {"category": "worlds", "destination": "worlds", "filename": "world.mcworld"}
         )
 
-    app.router.add_post("/api/content/upload", upload_content)
+    app.router.add_post("/api/v1/content/upload", upload_content)
 
 
 @pytest_asyncio.fixture
@@ -201,11 +201,11 @@ async def local_api():
     app = web.Application()
     _add_audit_route(app, seen)
     _add_runtime_routes(app, seen)
-    app.router.add_post("/auth/token", login)
-    app.router.add_post("/api/server/{server_name}/start", action)
-    app.router.add_delete("/api/server/{server_name}/allowlist/remove", action)
-    app.router.add_post("/api/server/{server_name}/stop", invalid)
-    app.router.add_get("/api/panorama", panorama)
+    app.router.add_post("/api/v1/auth/token", login)
+    app.router.add_post("/api/v1/server/{server_name}/start", action)
+    app.router.add_delete("/api/v1/server/{server_name}/allowlist/remove", action)
+    app.router.add_post("/api/v1/server/{server_name}/stop", invalid)
+    app.router.add_get("/api/v1/panorama", panorama)
     app.router.add_post("/extension/upload", upload)
     _add_generated_upload_route(app, upload)
     app.router.add_get("/extra/query", query)
@@ -452,7 +452,7 @@ async def test_generated_rest_respects_proxy_mount_and_custom_api_prefix():
     from bsm_api_client import BedrockServerManagerApi
 
     async def respond(request):
-        assert request.url.path == "/bsm/custom/server/example/start"
+        assert request.url.path == "/bsm/custom/v1/server/example/start"
         assert request.headers["Authorization"] == "Bearer token"
         return httpx.Response(
             200,
@@ -721,7 +721,7 @@ async def test_runtime_restart_rate_limit_surfaces_429():
     from bsm_api_client.exceptions import APIError
 
     def respond(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == "/api/runtime/restart"
+        assert request.url.path == "/api/v1/runtime/restart"
         return httpx.Response(
             429,
             json={"detail": "Web runtime restart limit reached; retry after 30s"},
@@ -759,7 +759,7 @@ async def test_health_response_preserves_process_identity(
     }
 
     async def respond(request):
-        assert request.url.path == "/api/health"
+        assert request.url.path == "/api/v1/health"
         assert request.headers["Authorization"] == "Bearer token"
         assert "X-BSM-Readiness-Token" not in request.headers
         return httpx.Response(200, json=payload)

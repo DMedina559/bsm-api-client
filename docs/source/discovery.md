@@ -1,6 +1,6 @@
 # Live discovery and plugin operations
 
-Discovery extends the bundled core contract with the running backend's schema. Refresh when plugins or server contracts change. The last validated snapshot remains available if a refresh fails; it is not proof that the backend still supports those operations.
+Discovery extends the bundled core contract with the running backend's versioned OpenAPI schema (`/api/v1/openapi.json`). Use `await client.discovery.get_versions()` or `await client.discovery.negotiate_version()` to query unversioned `GET /api/versions` for supported HTTP API versions, WebSocket endpoints, and the backend `plugin_api_version`. Refresh when plugins or server contracts change. The last validated snapshot remains available if a refresh fails; it is not proof that the backend still supports those operations.
 
 ```python
 operations = await client.discovery.discover()

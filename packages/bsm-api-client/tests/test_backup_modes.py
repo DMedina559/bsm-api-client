@@ -35,7 +35,7 @@ async def test_backup_content_http_serialization(mode, components):
                 "alpha", mode=mode, components=components
             )
     assert result["task_id"] == "task"
-    assert seen[0].url.path == "/api/server/alpha/backups"
+    assert seen[0].url.path == "/api/v1/server/alpha/backups"
     assert json.loads(seen[0].content).get("mode") == mode
     if mode is None:
         assert "mode" not in json.loads(seen[0].content)

@@ -26,7 +26,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/register/validate/{token}".format(token=quote(str(token), safe=""),),
+        "url": "/api/v1/register/validate/{token}".format(token=quote(str(token), safe=""),),
     }
 
 

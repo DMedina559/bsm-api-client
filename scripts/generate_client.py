@@ -397,7 +397,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "source",
-        help="OpenAPI JSON file or URL (normally http://HOST:PORT/api/openapi.json)",
+        help="OpenAPI JSON file or URL (normally http://HOST:PORT/api/v1/openapi.json)",
     )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(

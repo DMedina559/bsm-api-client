@@ -39,7 +39,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/auth/reauth",
+        "url": "/api/v1/auth/reauth",
         "params": params,
     }
 

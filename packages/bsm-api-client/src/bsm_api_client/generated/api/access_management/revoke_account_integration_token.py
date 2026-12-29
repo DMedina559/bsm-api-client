@@ -27,7 +27,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/access/users/{user_id}/tokens/{token_id}".format(user_id=quote(str(user_id), safe=""),token_id=quote(str(token_id), safe=""),),
+        "url": "/api/v1/access/users/{user_id}/tokens/{token_id}".format(user_id=quote(str(user_id), safe=""),token_id=quote(str(token_id), safe=""),),
     }
 
 

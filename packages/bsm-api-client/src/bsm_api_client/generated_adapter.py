@@ -33,7 +33,10 @@ class SharedTransport(httpx.AsyncBaseTransport):
         )
         if prefix and path.startswith(prefix + "/"):
             path = path.removeprefix(prefix)
-        if path.startswith("/api/"):
+        if path.startswith("/api/v1/"):
+            api_version = getattr(self.owner, "_api_version", "v1")
+            path = f"{self.owner._api_base_segment}/{api_version}{path[7:]}"
+        elif path.startswith("/api/"):
             path = self.owner._api_base_segment + path[4:]
         return cast(
             httpx.Response,

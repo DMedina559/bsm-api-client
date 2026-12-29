@@ -5,15 +5,18 @@ import logging
 from importlib import metadata
 
 from .api_client import BedrockServerManagerApi
+from .client_base import DEFAULT_API_VERSION
 from .exceptions import (
     APIError,
     APIServerSideError,
     AuthError,
     CannotConnectError,
     InvalidInputError,
+    NotFoundError,
     OperationFailedError,
     ServerNotFoundError,
     ServerNotRunningError,
+    UnsupportedApiVersionError,
 )
 from .openapi import (
     ApiCapabilities,
@@ -27,6 +30,7 @@ from .websocket_client import WebSocketClient
 
 __all__ = [
     "BedrockServerManagerApi",
+    "DEFAULT_API_VERSION",
     "DiscoveredOperation",
     "ApiOperation",
     "ApiCapabilities",
@@ -35,8 +39,10 @@ __all__ = [
     "schema_fingerprint",
     "APIError",
     "AuthError",
+    "NotFoundError",
     "ServerNotFoundError",
     "ServerNotRunningError",
+    "UnsupportedApiVersionError",
     "CannotConnectError",
     "InvalidInputError",
     "OperationFailedError",

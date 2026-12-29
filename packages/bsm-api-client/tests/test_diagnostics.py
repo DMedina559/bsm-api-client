@@ -59,23 +59,23 @@ async def test_diagnostics_round_trip_queries_partial_sources_and_comparison():
     observed = snapshot()
     history = backend.DiagnosticHistory(records=[], available=False, truncated=False)
     responses = {
-        "/api/diagnostics": observed,
-        "/api/diagnostics/runtime": observed,
-        "/api/diagnostics/history": history,
-        "/api/diagnostics/runs": backend.DiagnosticRuns(
+        "/api/v1/diagnostics": observed,
+        "/api/v1/diagnostics/runtime": observed,
+        "/api/v1/diagnostics/history": history,
+        "/api/v1/diagnostics/runs": backend.DiagnosticRuns(
             runs=[], available=False, truncated=False
         ),
-        "/api/diagnostics/trace/trace": contracts.GetDiagnosticTraceResponse(
+        "/api/v1/diagnostics/trace/trace": contracts.GetDiagnosticTraceResponse(
             correlation_id="trace",
             events=None,
             tasks=[],
             tasks_available=True,
             history=history,
         ),
-        "/api/diagnostics/report": contracts.GetDiagnosticReportResponse(
+        "/api/v1/diagnostics/report": contracts.GetDiagnosticReportResponse(
             snapshot=observed, history=history
         ),
-        "/api/diagnostics/compare": contracts.CompareDiagnosticSnapshotsResponse(
+        "/api/v1/diagnostics/compare": contracts.CompareDiagnosticSnapshotsResponse(
             before_snapshot_id="snapshot",
             after_snapshot_id="snapshot",
             same_instance=True,
@@ -233,7 +233,7 @@ async def test_global_activity_round_trip_filters_operations_and_listener_detail
     def handler(request):
         requests.append(request)
         assert request.headers["Authorization"] == "Bearer test"
-        assert request.url.path == "/api/diagnostics/activity"
+        assert request.url.path == "/api/v1/diagnostics/activity"
         return httpx.Response(200, json=result.model_dump(mode="json"))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
@@ -311,7 +311,7 @@ async def test_event_activity_supports_operation_sequence_server_and_phase_filte
                 phase="before",
                 limit=5,
             )
-    assert observed[0].url.path == "/api/events/activity"
+    assert observed[0].url.path == "/api/v1/events/activity"
     assert dict(observed[0].url.params) == {
         "server_name": "alpha",
         "source": "plugin:probe",

@@ -111,7 +111,9 @@ async def service():
             "/unauthorized": {"get": {"operationId": "unauthorized"}},
         },
     }
-    schema["paths"]["/auth/token"] = {"post": {"operationId": "login", "security": []}}
+    schema["paths"]["/api/v1/auth/token"] = {
+        "post": {"operationId": "login", "security": []}
+    }
     state["schema"] = schema
 
     async def contract(request):
@@ -127,10 +129,10 @@ async def service():
 
     app = web.Application()
     app[STATE] = state
-    app.router.add_get("/api/openapi.json", contract)
-    app.router.add_post("/auth/token", login)
+    app.router.add_get("/api/v1/openapi.json", contract)
+    app.router.add_post("/api/v1/auth/token", login)
     for path, item in schema["paths"].items():
-        if path == "/auth/token":
+        if path == "/api/v1/auth/token":
             continue
         app.router.add_route(next(iter(item)).upper(), path, operation)
     runner = web.AppRunner(app)

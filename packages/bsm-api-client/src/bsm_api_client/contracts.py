@@ -196,11 +196,13 @@ class AllowlistPlayer(ContractModel):
     """Validate and serialize the AllowlistPlayer contract."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
     ignoresPlayerLimit: bool | None = Field(False, title="Ignoresplayerlimit")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
     xuid: str | None = Field(None, title="Xuid")
 
 
+Alias = Annotated[str, Field(max_length=80, title="Alias")]
 Xuid = Annotated[
     str,
     Field(
@@ -217,6 +219,7 @@ class AllowlistPlayerPayload(ContractModel):
     """Single player entry for allowlist batch addition."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: Alias | None = Field(None, title="Alias")
     ignoresPlayerLimit: bool | None = Field(False, title="Ignoresplayerlimit")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
     xuid: Xuid | None = Field(None, title="Xuid")
@@ -235,6 +238,31 @@ class AllowlistRemovePayload(ContractModel):
         min_length=1,
         title="Players",
     )
+
+
+class ApiVersionInfo(ContractModel):
+    """Public metadata for one HTTP API version."""
+
+    model_config = ConfigDict(extra="forbid")
+    deprecation_message: str | None = Field(None, title="Deprecation Message")
+    openapi: str = Field(..., title="Openapi")
+    plugin_ext_prefix: str = Field(..., title="Plugin Ext Prefix")
+    prefix: str = Field(..., title="Prefix")
+    status: Literal["current", "supported", "deprecated"] = Field(..., title="Status")
+    sunset: str | None = Field(None, title="Sunset")
+    websocket: str = Field(..., title="Websocket")
+
+
+class ApiVersionsResponse(ContractModel):
+    """Unversioned discovery payload describing supported HTTP and Plugin API versions."""
+
+    model_config = ConfigDict(extra="forbid")
+    app_version: str = Field(..., title="App Version")
+    latest: str = Field(..., title="Latest")
+    plugin_api_version: str | None = Field("1.0", title="Plugin Api Version")
+    status: Literal["success"] = Field("success", title="Status")
+    supported: list[str] = Field(..., title="Supported")
+    versions: dict[str, ApiVersionInfo] = Field(..., title="Versions")
 
 
 class BackupCopy(ContractModel):
@@ -388,6 +416,7 @@ class BanInfo(ContractModel):
     """Validate and serialize the BanInfo contract."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
     banned_at: str | None = Field(None, title="Banned At")
     player_name: str = Field(..., title="Player Name")
     reason: str | None = Field(None, title="Reason")
@@ -1068,6 +1097,44 @@ class JwtCredentialStatus(ContractModel):
     updated_at: datetime | None = Field(None, title="Updated At")
 
 
+class KnownPlayerInfo(ContractModel):
+    """Full known or pending player directory record."""
+
+    model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
+    custom: dict[str, JsonValue] | None = Field(None, title="Custom")
+    first_seen_at: str | None = Field(None, title="First Seen At")
+    id: int = Field(..., title="Id")
+    is_online: bool | None = Field(False, title="Is Online")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    last_server: str | None = Field(None, title="Last Server")
+    linked_username: str | None = Field(None, title="Linked Username")
+    name: str = Field(..., title="Name")
+    notes: str | None = Field(None, title="Notes")
+    online_servers: list[str] | None = Field(None, title="Online Servers")
+    user_id: int | None = Field(None, title="User Id")
+    xuid: str | None = Field(None, title="Xuid")
+
+
+UserId = Annotated[int, Field(ge=1, title="User Id")]
+
+
+class LinkPlayerUserPayload(ContractModel):
+    """Request model for linking or unlinking a BSM user account on a player."""
+
+    model_config = ConfigDict(extra="forbid")
+    user_id: UserId | None = Field(None, title="User Id")
+
+
+class LinkPlayerUserResponse(ContractModel):
+    """Response model for linking or unlinking a BSM user account on a player."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class ListAvailableAddonsResponse(ContractModel):
     """Validate and serialize the ListAvailableAddonsResponse contract."""
 
@@ -1240,6 +1307,12 @@ class MarketplaceInstallResponse(ContractModel):
     """Response model for installing or upgrading a BSM Marketplace item."""
 
     model_config = ConfigDict(extra="forbid")
+    api_compatibility: Literal["compatible", "legacy_deprecated"] | None = Field(
+        "compatible", title="Api Compatibility"
+    )
+    api_compatibility_message: str | None = Field(
+        None, title="Api Compatibility Message"
+    )
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool | None = Field(False, title="Enabled")
@@ -1247,6 +1320,7 @@ class MarketplaceInstallResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
     permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_api_version: str | None = Field(None, title="Plugin Api Version")
     plugin_name: str = Field(..., title="Plugin Name")
     plugin_type: Literal["standalone", "package", "theme"] = Field(
         ..., title="Plugin Type"
@@ -1264,6 +1338,12 @@ class MarketplaceItemInfo(ContractModel):
     """BSM Marketplace item from a configured source enriched with local install state."""
 
     model_config = ConfigDict(extra="forbid")
+    api_compatibility: (
+        Literal["compatible", "legacy_deprecated", "incompatible", "unknown"] | None
+    ) = Field("unknown", title="Api Compatibility")
+    api_compatibility_message: str | None = Field(
+        None, title="Api Compatibility Message"
+    )
     artifact_type: Literal["py", "zip", "directory", "css"] | None = Field(
         "py", title="Artifact Type"
     )
@@ -1286,6 +1366,7 @@ class MarketplaceItemInfo(ContractModel):
     min_bsm_version: str | None = Field(None, title="Min Bsm Version")
     name: str = Field(..., title="Name")
     permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_api_version: str | None = Field(None, title="Plugin Api Version")
     plugin_id: str = Field(..., title="Plugin Id")
     preview_colors: dict[str, list[str]] | None = Field(None, title="Preview Colors")
     ref: str | None = Field(None, title="Ref")
@@ -1383,6 +1464,7 @@ class MarketplaceSourceInfo(ContractModel):
     enabled: bool | None = Field(True, title="Enabled")
     has_credentials: bool | None = Field(False, title="Has Credentials")
     id: str = Field(..., title="Id")
+    is_default: bool | None = Field(False, title="Is Default")
     last_error: str | None = Field(None, title="Last Error")
     last_synced_at: str | None = Field(None, title="Last Synced At")
     location: str = Field(..., title="Location")
@@ -1607,6 +1689,14 @@ class PersistenceDiagnostics(ContractModel):
     )
 
 
+class PlayerCustomValuePayload(ContractModel):
+    """Request payload for writing a custom dot-path key on a player."""
+
+    model_config = ConfigDict(extra="forbid")
+    key: str = Field(..., min_length=1, pattern=".*\\S.*", title="Key")
+    value: JsonValue
+
+
 class PlayerInfo(ContractModel):
     """Validate and serialize the PlayerInfo contract."""
 
@@ -1615,25 +1705,33 @@ class PlayerInfo(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
+class PlayerNameHistoryEntry(ContractModel):
+    """Previously observed gamertag for a player XUID."""
+
+    model_config = ConfigDict(extra="forbid")
+    changed_at: str = Field(..., title="Changed At")
+    name: str = Field(..., title="Name")
+    replaced_by: str = Field(..., title="Replaced By")
+
+
+Notes = Annotated[str, Field(max_length=2000, title="Notes")]
+
+
 class PlayerPayload(ContractModel):
     """Single player entry for adding or updating the global player database."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: Alias | None = Field(None, title="Alias")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
-    xuid: str = Field(
-        ...,
-        examples=["2535412345678901"],
-        max_length=20,
-        min_length=1,
-        pattern="^\\d{1,20}$",
-        title="Xuid",
-    )
+    notes: Notes | None = Field(None, title="Notes")
+    xuid: Xuid | None = Field(None, title="Xuid")
 
 
 class PlayerPermission(ContractModel):
     """Validate and serialize the PlayerPermission contract."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
     name: str = Field(..., title="Name")
     permission_level: str = Field(..., title="Permission Level")
     xuid: str = Field(..., title="Xuid")
@@ -1658,6 +1756,29 @@ class PlayerPermissionPayload(ContractModel):
         pattern="^\\d{1,20}$",
         title="Xuid",
     )
+
+
+class PlayerServerPlaytime(ContractModel):
+    """Per-server playtime and session summary for a player."""
+
+    model_config = ConfigDict(extra="forbid")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    server_name: str = Field(..., title="Server Name")
+    session_count: int = Field(..., ge=0, title="Session Count")
+    total_playtime_seconds: int = Field(..., ge=0, title="Total Playtime Seconds")
+
+
+class PlayerSessionInfo(ContractModel):
+    """Recorded player session entry on a Bedrock server."""
+
+    model_config = ConfigDict(extra="forbid")
+    connected_at: str = Field(..., title="Connected At")
+    disconnect_reason: str | None = Field(None, title="Disconnect Reason")
+    disconnected_at: str | None = Field(None, title="Disconnected At")
+    duration_seconds: int = Field(..., ge=0, title="Duration Seconds")
+    id: int = Field(..., title="Id")
+    is_active: bool | None = Field(False, title="Is Active")
+    server_name: str = Field(..., title="Server Name")
 
 
 class PluginCredentialFieldStatus(ContractModel):
@@ -1735,9 +1856,16 @@ class PluginInfo(ContractModel):
     """Validate and serialize the PluginInfo contract."""
 
     model_config = ConfigDict(extra="forbid")
+    api_compatibility: (
+        Literal["compatible", "legacy_deprecated", "incompatible", "unknown"] | None
+    ) = Field("unknown", title="Api Compatibility")
+    api_compatibility_message: str | None = Field(
+        None, title="Api Compatibility Message"
+    )
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool = Field(..., title="Enabled")
+    error_message: str | None = Field(None, title="Error Message")
     has_credentials: bool | None = Field(False, title="Has Credentials")
     has_global_settings: bool | None = Field(False, title="Has Global Settings")
     has_server_settings: bool | None = Field(False, title="Has Server Settings")
@@ -1748,6 +1876,7 @@ class PluginInfo(ContractModel):
     installed_source_name: str | None = Field(None, title="Installed Source Name")
     overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
     permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_api_version: str | None = Field(None, title="Plugin Api Version")
     plugin_type: Literal["standalone", "package"] | None = Field(
         "standalone", title="Plugin Type"
     )
@@ -1800,12 +1929,19 @@ class PluginUploadResponse(ContractModel):
     """Response model for uploading a standalone or package plugin."""
 
     model_config = ConfigDict(extra="forbid")
+    api_compatibility: Literal["compatible", "legacy_deprecated"] | None = Field(
+        "compatible", title="Api Compatibility"
+    )
+    api_compatibility_message: str | None = Field(
+        None, title="Api Compatibility Message"
+    )
     author: str | None = Field("", title="Author")
     description: str | None = Field("", title="Description")
     enabled: bool | None = Field(False, title="Enabled")
     message: str | None = Field(None, title="Message")
     overrides_builtin: bool | None = Field(False, title="Overrides Builtin")
     permissions: list[str] | None = Field(None, title="Permissions")
+    plugin_api_version: str | None = Field(None, title="Plugin Api Version")
     plugin_name: str = Field(..., title="Plugin Name")
     plugin_type: Literal["standalone", "package"] = Field(..., title="Plugin Type")
     source: Literal["user", "override"] = Field(..., title="Source")
@@ -2119,15 +2255,18 @@ class ReloadSinglePluginResponse(ContractModel):
     )
 
 
+PlayerId = Annotated[int, Field(ge=1)]
+
+
 class RemovePlayersPayload(ContractModel):
-    """Request model for removing players from the global player database by XUID."""
+    """Request model for removing players from the global player database by ID."""
 
     model_config = ConfigDict(extra="forbid")
-    players: list[Player] = Field(
+    player_ids: list[PlayerId] = Field(
         ...,
-        description="List of player XUIDs to remove from the global player database.",
+        description="List of player IDs to remove from the global player database.",
         min_length=1,
-        title="Players",
+        title="Player Ids",
     )
 
 
@@ -2165,7 +2304,9 @@ class RestartResponse(ContractModel):
     ) = Field("direct", title="Hosting Mode")
     instance_id: str = Field(..., title="Instance Id")
     phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
-        ..., title="LifecyclePhase"
+        ...,
+        description="Lifecycle phase for an application or managed subsystem.",
+        title="LifecyclePhase",
     )
     pid: int = Field(..., title="Pid")
     reload_enabled: bool | None = Field(False, title="Reload Enabled")
@@ -2292,7 +2433,9 @@ class RuntimeStatus(ContractModel):
     ) = Field("direct", title="Hosting Mode")
     instance_id: str = Field(..., title="Instance Id")
     phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
-        ..., title="LifecyclePhase"
+        ...,
+        description="Lifecycle phase for an application or managed subsystem.",
+        title="LifecyclePhase",
     )
     pid: int = Field(..., title="Pid")
     reload_enabled: bool | None = Field(False, title="Reload Enabled")
@@ -2477,6 +2620,7 @@ class ServerSummary(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     epoch: str | None = Field(None, title="Epoch")
+    last_player_activity_at: str | None = Field(None, title="Last Player Activity At")
     name: str = Field(..., title="Name")
     player_count: int | None = Field(0, ge=0, title="Player Count")
     players: list[PlayerInfo] | None = Field(None, title="Players")
@@ -2502,6 +2646,17 @@ class SetGlobalSettingResponse(ContractModel):
     status: Literal["success", "skipped", "partial"] | None = Field(
         "success", title="Status"
     )
+
+
+class SetPlayerCustomValueResponse(ContractModel):
+    """Response model for writing a player custom key."""
+
+    model_config = ConfigDict(extra="forbid")
+    custom: dict[str, JsonValue] | None = Field(None, title="Custom")
+    key: str = Field(..., title="Key")
+    message: str | None = Field(None, title="Message")
+    player_id: int = Field(..., title="Player Id")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class SetPluginSettingResponse(ContractModel):
@@ -2603,7 +2758,9 @@ class ShutdownResponse(ContractModel):
     ) = Field("direct", title="Hosting Mode")
     instance_id: str = Field(..., title="Instance Id")
     phase: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
-        ..., title="LifecyclePhase"
+        ...,
+        description="Lifecycle phase for an application or managed subsystem.",
+        title="LifecyclePhase",
     )
     pid: int = Field(..., title="Pid")
     reload_enabled: bool | None = Field(False, title="Reload Enabled")
@@ -2667,7 +2824,6 @@ class SnapshotInspectPayload(ContractModel):
 
 
 Label = Annotated[str, Field(max_length=120, title="Label")]
-Notes = Annotated[str, Field(max_length=2000, title="Notes")]
 
 
 class SnapshotManagePayload(ContractModel):
@@ -2777,7 +2933,7 @@ class StopServerResponse(ContractModel):
 
 
 class StorageDiagnostics(ContractModel):
-    """Validate and serialize the StorageDiagnostics contract."""
+    """Owned storage write and reload telemetry without querying the database."""
 
     model_config = ConfigDict(extra="forbid")
     active: int | None = Field(0, title="Active")
@@ -2991,18 +3147,13 @@ class UpdateLoggingConfigRequest(ContractModel):
 
 
 class UpdatePlayerPayload(ContractModel):
-    """Request model for updating an existing player's gamertag or XUID."""
+    """Request model for updating an existing player's gamertag, XUID, alias, or notes."""
 
     model_config = ConfigDict(extra="forbid")
+    alias: Alias | None = Field(None, title="Alias")
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
-    xuid: str = Field(
-        ...,
-        examples=["2535412345678901"],
-        max_length=20,
-        min_length=1,
-        pattern="^\\d{1,20}$",
-        title="Xuid",
-    )
+    notes: Notes | None = Field(None, title="Notes")
+    xuid: Xuid | None = Field(None, title="Xuid")
 
 
 class UpdatePlayerResponse(ContractModel):
@@ -3010,7 +3161,7 @@ class UpdatePlayerResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
-    player: PlayerInfo
+    player: KnownPlayerInfo
     status: Literal["success"] = Field("success", title="Status")
 
 
@@ -3260,6 +3411,18 @@ class CreatedIntegrationToken(ContractModel):
     token: str = Field(..., title="Token")
 
 
+class DeletePlayerCustomValueResponse(ContractModel):
+    """Response model for deleting a player custom key."""
+
+    model_config = ConfigDict(extra="forbid")
+    custom: dict[str, JsonValue] | None = Field(None, title="Custom")
+    deleted: bool = Field(..., title="Deleted")
+    key: str = Field(..., title="Key")
+    message: str | None = Field(None, title="Message")
+    player_id: int = Field(..., title="Player Id")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class DeletePluginCredentialsResponse(ContractModel):
     """Response model returned after deleting plugin credentials."""
 
@@ -3444,7 +3607,7 @@ class GetAllKnownPlayersResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
-    players: list[PlayerInfo] = Field(..., title="Players")
+    players: list[KnownPlayerInfo] = Field(..., title="Players")
     status: Literal["success"] = Field("success", title="Status")
 
 
@@ -3466,7 +3629,9 @@ class GetApplicationHealthResponse(ContractModel):
     health: Literal["healthy", "degraded", "unhealthy"] = Field(..., title="Health")
     instance_id: str | None = Field(None, title="Instance Id")
     lifecycle: Literal["starting", "ready", "stopping", "stopped", "failed"] = Field(
-        ..., title="LifecyclePhase"
+        ...,
+        description="Lifecycle phase for an application or managed subsystem.",
+        title="LifecyclePhase",
     )
     message: str | None = Field(None, title="Message")
     pid: int = Field(..., gt=0, title="Pid")
@@ -3492,6 +3657,43 @@ class GetPermissionsResponse(ContractModel):
     model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
     permissions: list[PlayerPermission] = Field(..., title="Permissions")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetPlayerCustomValueResponse(ContractModel):
+    """Response model for reading a player custom key."""
+
+    model_config = ConfigDict(extra="forbid")
+    found: bool = Field(..., title="Found")
+    key: str = Field(..., title="Key")
+    message: str | None = Field(None, title="Message")
+    player_id: int = Field(..., title="Player Id")
+    status: Literal["success"] = Field("success", title="Status")
+    value: JsonValue | None = None
+
+
+class GetPlayerHistoryResponse(ContractModel):
+    """Response model for a player's session history, playtime totals, and past gamertags."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    name_history: list[PlayerNameHistoryEntry] | None = Field(
+        None, title="Name History"
+    )
+    per_server: list[PlayerServerPlaytime] | None = Field(None, title="Per Server")
+    player_id: int = Field(..., title="Player Id")
+    sessions: list[PlayerSessionInfo] | None = Field(None, title="Sessions")
+    status: Literal["success"] = Field("success", title="Status")
+    total_playtime_seconds: int = Field(..., ge=0, title="Total Playtime Seconds")
+    total_sessions: int = Field(..., ge=0, title="Total Sessions")
+
+
+class GetPlayerResponse(ContractModel):
+    """Validate and serialize the GetPlayerResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
     status: Literal["success"] = Field("success", title="Status")
 
 
