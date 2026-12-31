@@ -14144,6 +14144,11 @@
       "ServerSummary": {
         "additionalProperties": false,
         "properties": {
+          "command_available": {
+            "default": false,
+            "title": "Command Available",
+            "type": "boolean"
+          },
           "epoch": {
             "anyOf": [
               {
@@ -14188,6 +14193,11 @@
             "title": "Players Available",
             "type": "boolean"
           },
+          "process_owned": {
+            "default": false,
+            "title": "Process Owned",
+            "type": "boolean"
+          },
           "revision": {
             "anyOf": [
               {
@@ -14204,6 +14214,11 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "unmanaged": {
+            "default": false,
+            "title": "Unmanaged",
+            "type": "boolean"
           },
           "version": {
             "title": "Version",

@@ -2721,14 +2721,17 @@ class ServerSummary(ContractModel):
     """Validate and serialize the ServerSummary contract."""
 
     model_config = ConfigDict(extra="forbid")
+    command_available: bool | None = Field(False, title="Command Available")
     epoch: str | None = Field(None, title="Epoch")
     last_player_activity_at: str | None = Field(None, title="Last Player Activity At")
     name: str = Field(..., title="Name")
     player_count: int | None = Field(0, ge=0, title="Player Count")
     players: list[PlayerInfo] | None = Field(None, title="Players")
     players_available: bool | None = Field(True, title="Players Available")
+    process_owned: bool | None = Field(False, title="Process Owned")
     revision: Revision | None = Field(None, title="Revision")
     status: str = Field(..., title="Status")
+    unmanaged: bool | None = Field(False, title="Unmanaged")
     version: str = Field(..., title="Version")
 
 
