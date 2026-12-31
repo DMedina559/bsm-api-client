@@ -1,10 +1,15 @@
+import json
+import sys
+from pathlib import Path
+
 import click
 import questionary
 
 from bsm_api_client.exceptions import NotFoundError
 from bsm_api_client.models import PropertiesPayload
 from bsm_cli.completion import complete_server
-from bsm_cli.output import fail, get_client
+from bsm_cli.decorators import pass_async_context
+from bsm_cli.output import emit, fail, get_client
 
 
 @click.group()
@@ -222,3 +227,77 @@ async def interactive_properties_workflow(client, server_name: str):  # noqa: C9
         click.secho("Server properties updated successfully.", fg="green")
     else:
         click.secho(f"Failed to update properties: {update_response.message}", fg="red")
+
+
+@properties.group("packet-limit")
+def packet_limit():
+    """Manage a server's packetlimitconfig.json and live reload."""
+
+
+@packet_limit.command("get")
+@click.argument("server_name", shell_complete=complete_server)
+@pass_async_context
+async def get_packet_limit(ctx, server_name: str):
+    """Display parsed packetlimitconfig.json for a server."""
+    return emit(
+        ctx,
+        await get_client(ctx).async_call_operation(
+            "get_packet_limit_config",
+            path_params={"server_name": server_name},
+        ),
+    )
+
+
+@packet_limit.command("set")
+@click.argument("server_name", shell_complete=complete_server)
+@click.option(
+    "-f",
+    "--file",
+    "config_path",
+    type=str,
+    required=True,
+    help="Path to a packetlimitconfig.json file (or '-' for stdin).",
+)
+@pass_async_context
+async def set_packet_limit(ctx, server_name: str, config_path: str):
+    """Validate and update packetlimitconfig.json for a server."""
+    if config_path == "-":
+        raw = sys.stdin.read()
+    else:
+        path = Path(config_path)
+        if not path.is_file():
+            raise click.ClickException(f"Config file not found: '{config_path}'.")
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise click.ClickException(
+                f"Failed to read '{config_path}': {exc}"
+            ) from exc
+    try:
+        parsed = json.loads(raw)
+    except ValueError as exc:
+        raise click.ClickException(f"Invalid JSON in '{config_path}': {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise click.ClickException("packetlimitconfig.json root must be a JSON object.")
+    return emit(
+        ctx,
+        await get_client(ctx).async_call_operation(
+            "set_packet_limit_config",
+            path_params={"server_name": server_name},
+            json_data={"config": parsed},
+        ),
+    )
+
+
+@packet_limit.command("reload")
+@click.argument("server_name", shell_complete=complete_server)
+@pass_async_context
+async def reload_packet_limit(ctx, server_name: str):
+    """Hot-reload packetlimitconfig.json on a running server."""
+    return emit(
+        ctx,
+        await get_client(ctx).async_call_operation(
+            "reload_packet_limit_config",
+            path_params={"server_name": server_name},
+        ),
+    )
