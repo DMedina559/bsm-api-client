@@ -45,6 +45,7 @@ from .models.delete_content_file_category import DeleteContentFileCategory
 from .models.delete_player_custom_value_response import DeletePlayerCustomValueResponse
 from .models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
 from .models.delete_plugin_response import DeletePluginResponse
+from .models.delete_server_identity_credential_response import DeleteServerIdentityCredentialResponse
 from .models.destination_cleanup_payload import DestinationCleanupPayload
 from .models.download_content_file_category import DownloadContentFileCategory
 from .models.download_log_file_scope import DownloadLogFileScope
@@ -56,6 +57,7 @@ from .models.factor_code import FactorCode
 from .models.factor_enrollment import FactorEnrollment
 from .models.file_name_payload import FileNamePayload
 from .models.generate_plugin_credentials_response import GeneratePluginCredentialsResponse
+from .models.generate_server_identity_credential_response import GenerateServerIdentityCredentialResponse
 from .models.generate_token_payload import GenerateTokenPayload
 from .models.get_all_global_settings_response import GetAllGlobalSettingsResponse
 from .models.get_all_known_players_response import GetAllKnownPlayersResponse
@@ -91,9 +93,11 @@ from .models.get_plugin_statuses_response import GetPluginStatusesResponse
 from .models.get_properties_response import GetPropertiesResponse
 from .models.get_raw_properties_response import GetRawPropertiesResponse
 from .models.get_server_bans_response import GetServerBansResponse
+from .models.get_server_identity_credential_response import GetServerIdentityCredentialResponse
 from .models.get_server_process_response import GetServerProcessResponse
 from .models.get_server_running_status_response import GetServerRunningStatusResponse
 from .models.get_system_and_app_info_response import GetSystemAndAppInfoResponse
+from .models.import_server_identity_credential_response import ImportServerIdentityCredentialResponse
 from .models.install_confirmation_response import InstallConfirmationResponse
 from .models.install_server_payload import InstallServerPayload
 from .models.installation_accepted_response import InstallationAcceptedResponse
@@ -111,6 +115,7 @@ from .models.list_log_files_response import ListLogFilesResponse
 from .models.list_log_files_scope import ListLogFilesScope
 from .models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from .models.list_schedules_response import ListSchedulesResponse
+from .models.list_server_identity_credentials_response import ListServerIdentityCredentialsResponse
 from .models.list_snapshots_response import ListSnapshotsResponse
 from .models.list_target_options_response import ListTargetOptionsResponse
 from .models.log_entries_page_response import LogEntriesPageResponse
@@ -166,12 +171,15 @@ from .models.revoke_trusted_devices import RevokeTrustedDevices
 from .models.rotate_host_credential_credential_kind import RotateHostCredentialCredentialKind
 from .models.rotate_host_credential_response import RotateHostCredentialResponse
 from .models.runtime_status import RuntimeStatus
+from .models.save_server_identity_credential_response import SaveServerIdentityCredentialResponse
 from .models.scan_and_update_player_db_response import ScanAndUpdatePlayerDbResponse
 from .models.scheduled_task import ScheduledTask
 from .models.search_log_file_scope import SearchLogFileScope
 from .models.security_event_info import SecurityEventInfo
 from .models.security_status import SecurityStatus
 from .models.send_command_response import SendCommandResponse
+from .models.server_identity_generate_payload import ServerIdentityGeneratePayload
+from .models.server_identity_import_payload import ServerIdentityImportPayload
 from .models.server_setting_item_payload import ServerSettingItemPayload
 from .models.server_summary import ServerSummary
 from .models.set_account_permissions import SetAccountPermissions
@@ -433,6 +441,14 @@ class RestClient:
         """Generated delete_server operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('delete_server', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
+    async def delete_server_identity_credential(self, server_name: str) -> DeleteServerIdentityCredentialResponse | ErrorEnvelope | None:
+        """Generated delete_server_identity_credential operation."""
+        return cast(DeleteServerIdentityCredentialResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def delete_server_identity_credential_detailed(self, server_name: str) -> Response[DeleteServerIdentityCredentialResponse | ErrorEnvelope]:
+        """Generated delete_server_identity_credential operation."""
+        return cast(Response[DeleteServerIdentityCredentialResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def delete_server_snapshot(self, server_name: str, backup_id: str) -> ErrorEnvelope | ManageSnapshotResponse | None:
         """Generated delete_server_snapshot operation."""
         return cast(ErrorEnvelope | ManageSnapshotResponse | None, await self._owner.async_call_generated('delete_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=None, authenticated=True, typed=True))
@@ -561,6 +577,14 @@ class RestClient:
         """Generated export_decrypted_snapshot operation."""
         return cast(Response[ErrorEnvelope | File], await self._owner.async_call_generated('export_decrypted_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
 
+    async def export_server_identity_credential(self, server_name: str) -> ErrorEnvelope | None:
+        """Generated export_server_identity_credential operation."""
+        return cast(ErrorEnvelope | None, await self._owner.async_call_generated('export_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def export_server_identity_credential_detailed(self, server_name: str) -> Response[ErrorEnvelope]:
+        """Generated export_server_identity_credential operation."""
+        return cast(Response[ErrorEnvelope], await self._owner.async_call_generated('export_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def export_world(self, server_name: str) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated export_world operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('export_world', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -584,6 +608,14 @@ class RestClient:
     async def generate_registration_token_detailed(self, *, body: GenerateTokenPayload) -> Response[ErrorEnvelope | RegistrationResponse]:
         """Generated generate_registration_token operation."""
         return cast(Response[ErrorEnvelope | RegistrationResponse], await self._owner.async_call_generated('generate_registration_token', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def generate_server_identity_credential(self, server_name: str, *, body: ServerIdentityGeneratePayload) -> ErrorEnvelope | GenerateServerIdentityCredentialResponse | None:
+        """Generated generate_server_identity_credential operation."""
+        return cast(ErrorEnvelope | GenerateServerIdentityCredentialResponse | None, await self._owner.async_call_generated('generate_server_identity_credential', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def generate_server_identity_credential_detailed(self, server_name: str, *, body: ServerIdentityGeneratePayload) -> Response[ErrorEnvelope | GenerateServerIdentityCredentialResponse]:
+        """Generated generate_server_identity_credential operation."""
+        return cast(Response[ErrorEnvelope | GenerateServerIdentityCredentialResponse], await self._owner.async_call_generated('generate_server_identity_credential', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def get_access_policy(self) -> AccessPolicyInfo | ErrorEnvelope | None:
         """Generated get_access_policy operation."""
@@ -873,6 +905,14 @@ class RestClient:
         """Generated get_server_bans operation."""
         return cast(Response[ErrorEnvelope | GetServerBansResponse], await self._owner.async_call_generated('get_server_bans', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
+    async def get_server_identity_credential(self, server_name: str) -> ErrorEnvelope | GetServerIdentityCredentialResponse | None:
+        """Generated get_server_identity_credential operation."""
+        return cast(ErrorEnvelope | GetServerIdentityCredentialResponse | None, await self._owner.async_call_generated('get_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def get_server_identity_credential_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetServerIdentityCredentialResponse]:
+        """Generated get_server_identity_credential operation."""
+        return cast(Response[ErrorEnvelope | GetServerIdentityCredentialResponse], await self._owner.async_call_generated('get_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def get_server_process(self, server_name: str) -> ErrorEnvelope | GetServerProcessResponse | None:
         """Generated get_server_process operation."""
         return cast(ErrorEnvelope | GetServerProcessResponse | None, await self._owner.async_call_generated('get_server_process', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -968,6 +1008,14 @@ class RestClient:
     async def get_world_icon_detailed(self, server_name: str) -> Response[ErrorEnvelope | File]:
         """Generated get_world_icon operation."""
         return cast(Response[ErrorEnvelope | File], await self._owner.async_call_generated('get_world_icon', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def import_server_identity_credential(self, server_name: str, *, body: ServerIdentityImportPayload) -> ErrorEnvelope | ImportServerIdentityCredentialResponse | None:
+        """Generated import_server_identity_credential operation."""
+        return cast(ErrorEnvelope | ImportServerIdentityCredentialResponse | None, await self._owner.async_call_generated('import_server_identity_credential', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def import_server_identity_credential_detailed(self, server_name: str, *, body: ServerIdentityImportPayload) -> Response[ErrorEnvelope | ImportServerIdentityCredentialResponse]:
+        """Generated import_server_identity_credential operation."""
+        return cast(Response[ErrorEnvelope | ImportServerIdentityCredentialResponse], await self._owner.async_call_generated('import_server_identity_credential', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def import_server_snapshot(self, server_name: str, *, body: BodyImportServerSnapshot) -> ErrorEnvelope | ListSnapshotsResponse | None:
         """Generated import_server_snapshot operation."""
@@ -1208,6 +1256,14 @@ class RestClient:
     async def list_server_addons_detailed(self, server_name: str) -> Response[ErrorEnvelope | ListInstalledAddonsResponse]:
         """Generated list_server_addons operation."""
         return cast(Response[ErrorEnvelope | ListInstalledAddonsResponse], await self._owner.async_call_generated('list_server_addons', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def list_server_identity_credentials(self) -> ErrorEnvelope | ListServerIdentityCredentialsResponse | None:
+        """Generated list_server_identity_credentials operation."""
+        return cast(ErrorEnvelope | ListServerIdentityCredentialsResponse | None, await self._owner.async_call_generated('list_server_identity_credentials', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_server_identity_credentials_detailed(self) -> Response[ErrorEnvelope | ListServerIdentityCredentialsResponse]:
+        """Generated list_server_identity_credentials operation."""
+        return cast(Response[ErrorEnvelope | ListServerIdentityCredentialsResponse], await self._owner.async_call_generated('list_server_identity_credentials', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_server_snapshots(self, server_name: str) -> ErrorEnvelope | ListSnapshotsResponse | None:
         """Generated list_server_snapshots operation."""
@@ -1600,6 +1656,14 @@ class RestClient:
     async def save_schedule_detailed(self, schedule_id: str, *, body: ScheduledTask) -> Response[ErrorEnvelope | SuccessResponse]:
         """Generated save_schedule operation."""
         return cast(Response[ErrorEnvelope | SuccessResponse], await self._owner.async_call_generated('save_schedule', parameters={'schedule_id': schedule_id}, body=body, authenticated=True, detailed=True))
+
+    async def save_server_identity_credential(self, server_name: str) -> ErrorEnvelope | SaveServerIdentityCredentialResponse | None:
+        """Generated save_server_identity_credential operation."""
+        return cast(ErrorEnvelope | SaveServerIdentityCredentialResponse | None, await self._owner.async_call_generated('save_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def save_server_identity_credential_detailed(self, server_name: str) -> Response[ErrorEnvelope | SaveServerIdentityCredentialResponse]:
+        """Generated save_server_identity_credential operation."""
+        return cast(Response[ErrorEnvelope | SaveServerIdentityCredentialResponse], await self._owner.async_call_generated('save_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
     async def scan_players(self) -> ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None:
         """Generated scan_players operation."""

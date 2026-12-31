@@ -2573,6 +2573,45 @@ class ServerGrant(ContractModel):
     server_id: str = Field(..., pattern="^[a-f0-9]{32}$", title="Server Id")
 
 
+class ServerIdentityCredentialStatus(ContractModel):
+    """Non-secret status metadata for one Bedrock server's ``server_identity_key.pem``."""
+
+    configured: bool = Field(..., title="Configured")
+    curve: str | None = Field(None, title="Curve")
+    error: str | None = Field(None, title="Error")
+    fingerprint: str | None = Field(None, title="Fingerprint")
+    readiness: Literal[
+        "unconfigured", "incomplete", "invalid", "configured", "corrupt"
+    ] = Field(..., title="Readiness")
+    server_name: str = Field(..., title="Server Name")
+    server_running: bool = Field(..., title="Server Running")
+    updated_at: datetime | None = Field(None, title="Updated At")
+
+
+class ServerIdentityGeneratePayload(ContractModel):
+    """HTTP payload for generating or rotating a server's P-384 identity PEM key."""
+
+    model_config = ConfigDict(extra="forbid")
+    overwrite: bool | None = Field(
+        False,
+        description="When true, replace an existing saved identity key.",
+        title="Overwrite",
+    )
+
+
+class ServerIdentityImportPayload(ContractModel):
+    """HTTP payload for importing an unencrypted P-384 PEM identity key."""
+
+    model_config = ConfigDict(extra="forbid")
+    pem: str = Field(
+        ...,
+        description="Unencrypted P-384 (secp384r1) private-key PEM content.",
+        min_length=1,
+        pattern=".*\\S.*",
+        title="Pem",
+    )
+
+
 CpuPercent = Annotated[float, Field(ge=0.0, title="Cpu Percent")]
 MemoryMb = Annotated[float, Field(ge=0.0, title="Memory Mb")]
 Pid = Annotated[int, Field(gt=0, title="Pid")]
@@ -3482,6 +3521,19 @@ class DeletePluginCredentialsResponse(ContractModel):
     updated_at: datetime | None = Field(None, title="Updated At")
 
 
+class DeleteServerIdentityCredentialResponse(ContractModel):
+    """Response model returned after deleting a server's saved identity key."""
+
+    model_config = ConfigDict(extra="forbid")
+    deleted: bool | None = Field(False, title="Deleted")
+    identity: ServerIdentityCredentialStatus
+    message: str = Field(..., title="Message")
+    restart_required: bool | None = Field(False, title="Restart Required")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class DiagnosticFinding(ContractModel):
     """Validate and serialize the DiagnosticFinding contract."""
 
@@ -3694,6 +3746,18 @@ class GeneratePluginCredentialsResponse(ContractModel):
     updated_at: datetime | None = Field(None, title="Updated At")
 
 
+class GenerateServerIdentityCredentialResponse(ContractModel):
+    """Response model returned after generating or rotating a server identity key."""
+
+    model_config = ConfigDict(extra="forbid")
+    identity: ServerIdentityCredentialStatus
+    message: str = Field(..., title="Message")
+    restart_required: bool | None = Field(False, title="Restart Required")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
 class GetAllGlobalSettingsResponse(ContractModel):
     """Validate and serialize the GetAllGlobalSettingsResponse contract."""
 
@@ -3834,6 +3898,15 @@ class GetPluginStatusesResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class GetServerIdentityCredentialResponse(ContractModel):
+    """Response model containing one server's identity key status."""
+
+    model_config = ConfigDict(extra="forbid")
+    identity: ServerIdentityCredentialStatus
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class GetServerProcessResponse(ContractModel):
     """Validate and serialize the GetServerProcessResponse contract."""
 
@@ -3848,6 +3921,18 @@ class GetServerProcessResponse(ContractModel):
         title="Server Name",
     )
     status: Literal["success"] = Field("success", title="Status")
+
+
+class ImportServerIdentityCredentialResponse(ContractModel):
+    """Response model returned after importing a server identity PEM key."""
+
+    model_config = ConfigDict(extra="forbid")
+    identity: ServerIdentityCredentialStatus
+    message: str = Field(..., title="Message")
+    restart_required: bool | None = Field(False, title="Restart Required")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
 
 
 class InstalledAddon(ContractModel):
@@ -3913,6 +3998,15 @@ class ListPluginCredentialsResponse(ContractModel):
     model_config = ConfigDict(extra="forbid")
     message: str | None = Field(None, title="Message")
     plugins: list[PluginCredentialsSummaryItem] | None = Field(None, title="Plugins")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class ListServerIdentityCredentialsResponse(ContractModel):
+    """Response model listing non-secret server identity key metadata."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    servers: list[ServerIdentityCredentialStatus] | None = Field(None, title="Servers")
     status: Literal["success"] = Field("success", title="Status")
 
 
@@ -4138,6 +4232,17 @@ class RestoreRecoveryResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     recovery: RestoreRecoveryState
     status: Literal["success"] = Field("success", title="Status")
+
+
+class SaveServerIdentityCredentialResponse(ContractModel):
+    """Response model returned after saving a running server's identity key."""
+
+    model_config = ConfigDict(extra="forbid")
+    identity: ServerIdentityCredentialStatus
+    message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
 
 
 class ScheduleEntry(ContractModel):
