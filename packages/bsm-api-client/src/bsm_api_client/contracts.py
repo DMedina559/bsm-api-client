@@ -599,6 +599,15 @@ class CompletePasskeyRegistration(ContractModel):
     name: Name | None = Field(None, title="Name")
 
 
+class ContentFileInfo(ContractModel):
+    """Metadata for a content library archive file."""
+
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(..., title="Filename")
+    modified_at: datetime | None = Field(None, title="Modified At")
+    size_bytes: int = Field(..., ge=0, title="Size Bytes")
+
+
 class ContentUploadResponse(ContractModel):
     """Response model for uploading a world or addon archive to the content library."""
 
@@ -705,6 +714,45 @@ class CustomZipsResponse(ContractModel):
     items: list[CustomZipInfo] | None = Field(None, title="Items")
     message: str | None = Field(None, title="Message")
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
+
+
+class DatabaseMaintenancePayload(ContractModel):
+    """Options for previewing or executing database history purging and SQLite compaction."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(True, title="Dry Run")
+    older_than_days: int | None = Field(30, ge=0, le=3650, title="Older Than Days")
+    purge_audit_logs: bool | None = Field(False, title="Purge Audit Logs")
+    purge_auth_events: bool | None = Field(False, title="Purge Auth Events")
+    purge_diagnostic_history: bool | None = Field(
+        False, title="Purge Diagnostic History"
+    )
+    purge_expired_sessions: bool | None = Field(False, title="Purge Expired Sessions")
+    purge_scheduler_history: bool | None = Field(False, title="Purge Scheduler History")
+    vacuum: bool | None = Field(False, title="Vacuum")
+
+
+class DatabaseMaintenanceResponse(ContractModel):
+    """Result of a database maintenance dry-run preview or execution."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    message: str | None = Field(None, title="Message")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    rows_affected: dict[str, int] | None = Field(None, title="Rows Affected")
+    size_after_bytes: int | None = Field(0, ge=0, title="Size After Bytes")
+    size_before_bytes: int | None = Field(0, ge=0, title="Size Before Bytes")
+    status: Literal["success"] = Field("success", title="Status")
+    total_rows_affected: int | None = Field(0, ge=0, title="Total Rows Affected")
+    vacuumed: bool | None = Field(False, title="Vacuumed")
+
+
+class DatabaseTableStats(ContractModel):
+    """Row count for a single database table."""
+
+    model_config = ConfigDict(extra="forbid")
+    row_count: int = Field(..., ge=0, title="Row Count")
+    table_name: str = Field(..., title="Table Name")
 
 
 class DeletePluginResponse(ContractModel):
@@ -835,6 +883,17 @@ class DiagnosticRuns(ContractModel):
     available: bool = Field(..., title="Available")
     runs: list[DiagnosticRun] = Field(..., title="Runs")
     truncated: bool = Field(..., title="Truncated")
+
+
+class DiskUsageInfo(ContractModel):
+    """Host filesystem free and total capacity for a storage volume."""
+
+    model_config = ConfigDict(extra="forbid")
+    free_bytes: int = Field(..., ge=0, title="Free Bytes")
+    label: str = Field(..., title="Label")
+    total_bytes: int = Field(..., ge=0, title="Total Bytes")
+    used_bytes: int = Field(..., ge=0, title="Used Bytes")
+    used_percent: float = Field(..., ge=0.0, le=100.0, title="Used Percent")
 
 
 class EventDelivery(ContractModel):
@@ -1117,6 +1176,9 @@ class InstallationAcceptedResponse(ContractModel):
     task_id: str = Field(..., title="Task Id")
 
 
+SizeBytes = Annotated[int, Field(ge=0, title="Size Bytes")]
+
+
 class IntegrationTokenInfo(ContractModel):
     """Validate and serialize the IntegrationTokenInfo contract."""
 
@@ -1184,6 +1246,7 @@ class ListAvailableAddonsResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     files: list[str] = Field(..., title="Files")
+    items: list[ContentFileInfo] | None = Field(None, title="Items")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
 
@@ -1193,6 +1256,7 @@ class ListAvailableWorldsResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     files: list[str] = Field(..., title="Files")
+    items: list[ContentFileInfo] | None = Field(None, title="Items")
     message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
 
@@ -1610,7 +1674,10 @@ class MetricsDiagnostics(ContractModel):
 
 AppCpuPercent = Annotated[float, Field(ge=0.0, title="App Cpu Percent")]
 AppRamMb = Annotated[float, Field(ge=0.0, title="App Ram Mb")]
+DiskFreeBytes = Annotated[int, Field(ge=0, title="Disk Free Bytes")]
 DiskReadKibS = Annotated[float, Field(ge=0.0, title="Disk Read Kib S")]
+DiskTotalBytes = Annotated[int, Field(ge=0, title="Disk Total Bytes")]
+DiskUsedPercent = Annotated[float, Field(ge=0.0, le=100.0, title="Disk Used Percent")]
 DiskWriteKibS = Annotated[float, Field(ge=0.0, title="Disk Write Kib S")]
 NetRxKibS = Annotated[float, Field(ge=0.0, title="Net Rx Kib S")]
 NetTxKibS = Annotated[float, Field(ge=0.0, title="Net Tx Kib S")]
@@ -1917,6 +1984,10 @@ class PluginDiagnostic(ContractModel):
     workers: int | None = Field(0, title="Workers")
 
 
+CodeSizeBytes = Annotated[int, Field(ge=0, title="Code Size Bytes")]
+DataSizeBytes = Annotated[int, Field(ge=0, title="Data Size Bytes")]
+
+
 class PluginInfo(ContractModel):
     """Validate and serialize the PluginInfo contract."""
 
@@ -1928,6 +1999,8 @@ class PluginInfo(ContractModel):
         None, title="Api Compatibility Message"
     )
     author: str | None = Field("", title="Author")
+    code_size_bytes: CodeSizeBytes | None = Field(None, title="Code Size Bytes")
+    data_size_bytes: DataSizeBytes | None = Field(None, title="Data Size Bytes")
     description: str | None = Field("", title="Description")
     enabled: bool = Field(..., title="Enabled")
     error_message: str | None = Field(None, title="Error Message")
@@ -1988,6 +2061,21 @@ class PluginStatusSetPayload(ContractModel):
         description="Set to true to enable the plugin, false to disable.",
         title="Enabled",
     )
+
+
+class PluginStorageInfo(ContractModel):
+    """Per-plugin code and data storage breakdown (including orphaned data directories)."""
+
+    model_config = ConfigDict(extra="forbid")
+    code_bytes: int | None = Field(0, ge=0, title="Code Bytes")
+    data_bytes: int | None = Field(0, ge=0, title="Data Bytes")
+    installed: bool | None = Field(True, title="Installed")
+    is_orphaned: bool | None = Field(False, title="Is Orphaned")
+    plugin_name: str = Field(..., title="Plugin Name")
+    source: Literal["builtin", "user", "orphaned"] | None = Field(
+        "user", title="Source"
+    )
+    total_bytes: int | None = Field(0, ge=0, title="Total Bytes")
 
 
 class PluginUploadResponse(ContractModel):
@@ -2175,6 +2263,42 @@ class PruneDownloadsPayload(ContractModel):
         description="Number of most recent files to keep. Defaults to config if omitted.",
         title="Keep",
     )
+
+
+class PruneLogsPayload(ContractModel):
+    """Options for previewing or pruning old rotated application and server logs."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(True, title="Dry Run")
+    include_app_logs: bool | None = Field(True, title="Include App Logs")
+    include_server_logs: bool | None = Field(True, title="Include Server Logs")
+    older_than_days: int | None = Field(30, ge=0, le=3650, title="Older Than Days")
+
+
+class PruneLogsResponse(ContractModel):
+    """Result of a log pruning dry-run preview or execution."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    files_deleted: int | None = Field(0, ge=0, title="Files Deleted")
+    files_matched: int | None = Field(0, ge=0, title="Files Matched")
+    message: str | None = Field(None, title="Message")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    sample_files: list[str] | None = Field(None, title="Sample Files")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class PurgePluginDataResponse(ContractModel):
+    """Result of previewing or purging a plugin's data directory."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    files_count: int | None = Field(0, ge=0, title="Files Count")
+    is_orphaned: bool = Field(..., title="Is Orphaned")
+    message: str | None = Field(None, title="Message")
+    name: str = Field(..., title="Name")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class RecentDiagnosticCounts(ContractModel):
@@ -2715,6 +2839,20 @@ class ServerSettingItemPayload(ContractModel):
         title="Key",
     )
     value: JsonValue = Field(..., description="The new value for the setting.")
+
+
+class ServerStorageSummary(ContractModel):
+    """Summary of disk usage for one managed server."""
+
+    model_config = ConfigDict(extra="forbid")
+    active_world_bytes: int = Field(..., ge=0, title="Active World Bytes")
+    active_world_name: str | None = Field(None, title="Active World Name")
+    addons_bytes: int = Field(..., ge=0, title="Addons Bytes")
+    backups_bytes: int = Field(..., ge=0, title="Backups Bytes")
+    backups_count: int | None = Field(0, ge=0, title="Backups Count")
+    server_name: str = Field(..., title="Server Name")
+    total_bytes: int = Field(..., ge=0, title="Total Bytes")
+    worlds_total_bytes: int = Field(..., ge=0, title="Worlds Total Bytes")
 
 
 class ServerSummary(ContractModel):
@@ -3385,6 +3523,18 @@ class VerifySecurity(ContractModel):
     trusted_device_token: SecretStr | None = Field(None, title="Trusted Device Token")
 
 
+class WorldStorageInfo(ContractModel):
+    """Disk usage breakdown for a single world folder inside a server."""
+
+    model_config = ConfigDict(extra="forbid")
+    behavior_packs_bytes: int = Field(..., ge=0, title="Behavior Packs Bytes")
+    db_size_bytes: int = Field(..., ge=0, title="Db Size Bytes")
+    is_active: bool | None = Field(False, title="Is Active")
+    name: str = Field(..., title="Name")
+    resource_packs_bytes: int = Field(..., ge=0, title="Resource Packs Bytes")
+    size_bytes: int = Field(..., ge=0, title="Size Bytes")
+
+
 class APIErrorResponse(ContractModel):
     """Safe serialized failure; Python callers receive exceptions."""
 
@@ -3551,6 +3701,19 @@ class CreatedIntegrationToken(ContractModel):
     model_config = ConfigDict(extra="forbid")
     credential: IntegrationTokenInfo
     token: str = Field(..., title="Token")
+
+
+class DatabaseStorageInfo(ContractModel):
+    """Database storage footprint and table row counts."""
+
+    model_config = ConfigDict(extra="forbid")
+    db_bytes: int | None = Field(0, ge=0, title="Db Bytes")
+    dialect: str | None = Field("sqlite", title="Dialect")
+    is_sqlite: bool | None = Field(True, title="Is Sqlite")
+    shm_bytes: int | None = Field(0, ge=0, title="Shm Bytes")
+    tables: list[DatabaseTableStats] | None = Field(None, title="Tables")
+    total_bytes: int | None = Field(0, ge=0, title="Total Bytes")
+    wal_bytes: int | None = Field(0, ge=0, title="Wal Bytes")
 
 
 class DeletePlayerCustomValueResponse(ContractModel):
@@ -3866,6 +4029,33 @@ class GetApplicationHealthResponse(ContractModel):
     version: str = Field(..., title="Version")
 
 
+class GetApplicationStorageResponse(ContractModel):
+    """Response containing BSM storage totals, per-server/plugin/DB breakdowns, and host disk space."""
+
+    model_config = ConfigDict(extra="forbid")
+    app_logs_bytes: int | None = Field(0, ge=0, title="App Logs Bytes")
+    backups_total_bytes: int = Field(..., ge=0, title="Backups Total Bytes")
+    bsm_total_bytes: int = Field(..., ge=0, title="Bsm Total Bytes")
+    cached: bool | None = Field(False, title="Cached")
+    computed_at: datetime = Field(..., title="Computed At")
+    content_addons_bytes: int = Field(..., ge=0, title="Content Addons Bytes")
+    content_worlds_bytes: int = Field(..., ge=0, title="Content Worlds Bytes")
+    database: DatabaseStorageInfo | None = None
+    disks: list[DiskUsageInfo] | None = Field(None, title="Disks")
+    downloads_bytes: int = Field(..., ge=0, title="Downloads Bytes")
+    downloads_cache_bytes: int | None = Field(0, ge=0, title="Downloads Cache Bytes")
+    downloads_custom_bytes: int = Field(..., ge=0, title="Downloads Custom Bytes")
+    downloads_files_count: int | None = Field(0, ge=0, title="Downloads Files Count")
+    message: str | None = Field(None, title="Message")
+    plugin_data_bytes: int | None = Field(0, ge=0, title="Plugin Data Bytes")
+    plugins: list[PluginStorageInfo] | None = Field(None, title="Plugins")
+    plugins_bytes: int | None = Field(0, ge=0, title="Plugins Bytes")
+    servers: list[ServerStorageSummary] | None = Field(None, title="Servers")
+    servers_total_bytes: int = Field(..., ge=0, title="Servers Total Bytes")
+    status: Literal["success"] = Field("success", title="Status")
+    themes_bytes: int | None = Field(0, ge=0, title="Themes Bytes")
+
+
 class GetBedrockProcessInfoResponse(ContractModel):
     """Validate and serialize the GetBedrockProcessInfoResponse contract."""
 
@@ -4004,6 +4194,7 @@ class InstalledAddon(ContractModel):
     icon: str | None = Field(None, title="Icon")
     name: str = Field(..., title="Name")
     path: str | None = Field(None, title="Path")
+    size_bytes: SizeBytes | None = Field(None, title="Size Bytes")
     status: Literal["ACTIVE", "INACTIVE", "ORPHANED"] = Field(..., title="Status")
     subpacks: list[Subpack] | None = Field(None, title="Subpacks")
     uuid: str = Field(..., title="Uuid")
@@ -4126,7 +4317,10 @@ class MetricsSample(ContractModel):
     app_ram_mb: AppRamMb | None = Field(None, title="App Ram Mb")
     asyncio_task_count: int = Field(..., ge=0, title="Asyncio Task Count")
     background_task_count: int = Field(..., ge=0, title="Background Task Count")
+    disk_free_bytes: DiskFreeBytes | None = Field(None, title="Disk Free Bytes")
     disk_read_kib_s: DiskReadKibS | None = Field(None, title="Disk Read Kib S")
+    disk_total_bytes: DiskTotalBytes | None = Field(None, title="Disk Total Bytes")
+    disk_used_percent: DiskUsedPercent | None = Field(None, title="Disk Used Percent")
     disk_write_kib_s: DiskWriteKibS | None = Field(None, title="Disk Write Kib S")
     epoch: str | None = Field(None, title="Epoch")
     loop_lag_ms: float = Field(..., ge=0.0, title="Loop Lag Ms")
@@ -4341,6 +4535,25 @@ class ScheduleEntry(ContractModel):
     retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
     revision: str | None = Field(None, title="Revision")
     schedule_id: str = Field(..., title="Schedule Id")
+
+
+class ServerStorageBreakdown(ContractModel):
+    """Detailed disk usage breakdown for one managed server."""
+
+    model_config = ConfigDict(extra="forbid")
+    active_world_bytes: int = Field(..., ge=0, title="Active World Bytes")
+    active_world_name: str | None = Field(None, title="Active World Name")
+    addons_bytes: int = Field(..., ge=0, title="Addons Bytes")
+    backups_bytes: int = Field(..., ge=0, title="Backups Bytes")
+    backups_count: int | None = Field(0, ge=0, title="Backups Count")
+    cached: bool | None = Field(False, title="Cached")
+    computed_at: datetime = Field(..., title="Computed At")
+    logs_bytes: int | None = Field(0, ge=0, title="Logs Bytes")
+    other_bytes: int | None = Field(0, ge=0, title="Other Bytes")
+    server_name: str = Field(..., title="Server Name")
+    total_bytes: int = Field(..., ge=0, title="Total Bytes")
+    worlds: list[WorldStorageInfo] | None = Field(None, title="Worlds")
+    worlds_total_bytes: int = Field(..., ge=0, title="Worlds Total Bytes")
 
 
 class SetPacketLimitConfigResponse(ContractModel):
@@ -4593,6 +4806,15 @@ class GetPacketLimitConfigResponse(ContractModel):
         title="Server Name",
     )
     status: Literal["success"] = Field("success", title="Status")
+
+
+class GetServerStorageResponse(ContractModel):
+    """Response containing a server's detailed storage breakdown."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+    storage: ServerStorageBreakdown
 
 
 class ListSchedulesResponse(ContractModel):

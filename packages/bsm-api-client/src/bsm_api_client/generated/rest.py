@@ -41,6 +41,8 @@ from .models.created_integration_token import CreatedIntegrationToken
 from .models.current_account_response import CurrentAccountResponse
 from .models.custom_zip_upload_response import CustomZipUploadResponse
 from .models.custom_zips_response import CustomZipsResponse
+from .models.database_maintenance_payload import DatabaseMaintenancePayload
+from .models.database_maintenance_response import DatabaseMaintenanceResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
 from .models.delete_player_custom_value_response import DeletePlayerCustomValueResponse
 from .models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
@@ -67,6 +69,7 @@ from .models.get_allowlist_response import GetAllowlistResponse
 from .models.get_application_diagnostics_response import GetApplicationDiagnosticsResponse
 from .models.get_application_health_response import GetApplicationHealthResponse
 from .models.get_application_metrics_response import GetApplicationMetricsResponse
+from .models.get_application_storage_response import GetApplicationStorageResponse
 from .models.get_bedrock_process_info_response import GetBedrockProcessInfoResponse
 from .models.get_diagnostic_activity_phase_type_0 import GetDiagnosticActivityPhaseType0
 from .models.get_diagnostic_activity_response import GetDiagnosticActivityResponse
@@ -97,6 +100,7 @@ from .models.get_server_bans_response import GetServerBansResponse
 from .models.get_server_identity_credential_response import GetServerIdentityCredentialResponse
 from .models.get_server_process_response import GetServerProcessResponse
 from .models.get_server_running_status_response import GetServerRunningStatusResponse
+from .models.get_server_storage_response import GetServerStorageResponse
 from .models.get_system_and_app_info_response import GetSystemAndAppInfoResponse
 from .models.import_server_identity_credential_response import ImportServerIdentityCredentialResponse
 from .models.install_confirmation_response import InstallConfirmationResponse
@@ -151,6 +155,9 @@ from .models.profile_update_payload import ProfileUpdatePayload
 from .models.properties_payload import PropertiesPayload
 from .models.prune_download_cache_response import PruneDownloadCacheResponse
 from .models.prune_downloads_payload import PruneDownloadsPayload
+from .models.prune_logs_payload import PruneLogsPayload
+from .models.prune_logs_response import PruneLogsResponse
+from .models.purge_plugin_data_response import PurgePluginDataResponse
 from .models.recovery_codes import RecoveryCodes
 from .models.recovery_report_response import RecoveryReportResponse
 from .models.registration_response import RegistrationResponse
@@ -701,6 +708,14 @@ class RestClient:
         """Generated get_application_metrics operation."""
         return cast(Response[ErrorEnvelope | GetApplicationMetricsResponse], await self._owner.async_call_generated('get_application_metrics', parameters={}, body=None, authenticated=True, detailed=True))
 
+    async def get_application_storage(self, *, refresh: bool | Unset=False) -> ErrorEnvelope | GetApplicationStorageResponse | None:
+        """Generated get_application_storage operation."""
+        return cast(ErrorEnvelope | GetApplicationStorageResponse | None, await self._owner.async_call_generated('get_application_storage', parameters={'refresh': refresh}, body=None, authenticated=True, typed=True))
+
+    async def get_application_storage_detailed(self, *, refresh: bool | Unset=False) -> Response[ErrorEnvelope | GetApplicationStorageResponse]:
+        """Generated get_application_storage operation."""
+        return cast(Response[ErrorEnvelope | GetApplicationStorageResponse], await self._owner.async_call_generated('get_application_storage', parameters={'refresh': refresh}, body=None, authenticated=True, detailed=True))
+
     async def get_backup_health(self, server_name: str) -> BackupHealthResponse | ErrorEnvelope | None:
         """Generated get_backup_health operation."""
         return cast(BackupHealthResponse | ErrorEnvelope | None, await self._owner.async_call_generated('get_backup_health', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -956,6 +971,14 @@ class RestClient:
     async def get_server_status_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetServerRunningStatusResponse]:
         """Generated get_server_status operation."""
         return cast(Response[ErrorEnvelope | GetServerRunningStatusResponse], await self._owner.async_call_generated('get_server_status', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
+    async def get_server_storage(self, server_name: str, *, refresh: bool | Unset=False) -> ErrorEnvelope | GetServerStorageResponse | None:
+        """Generated get_server_storage operation."""
+        return cast(ErrorEnvelope | GetServerStorageResponse | None, await self._owner.async_call_generated('get_server_storage', parameters={'server_name': server_name, 'refresh': refresh}, body=None, authenticated=True, typed=True))
+
+    async def get_server_storage_detailed(self, server_name: str, *, refresh: bool | Unset=False) -> Response[ErrorEnvelope | GetServerStorageResponse]:
+        """Generated get_server_storage operation."""
+        return cast(Response[ErrorEnvelope | GetServerStorageResponse], await self._owner.async_call_generated('get_server_storage', parameters={'server_name': server_name, 'refresh': refresh}, body=None, authenticated=True, detailed=True))
 
     async def get_server_summary(self, server_name: str) -> ErrorEnvelope | ServerSummary | None:
         """Generated get_server_summary operation."""
@@ -1341,6 +1364,14 @@ class RestClient:
         """Generated logout operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('logout', parameters={}, body=None, authenticated=True, detailed=True))
 
+    async def maintain_database_storage(self, *, body: DatabaseMaintenancePayload) -> DatabaseMaintenanceResponse | ErrorEnvelope | None:
+        """Generated maintain_database_storage operation."""
+        return cast(DatabaseMaintenanceResponse | ErrorEnvelope | None, await self._owner.async_call_generated('maintain_database_storage', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def maintain_database_storage_detailed(self, *, body: DatabaseMaintenancePayload) -> Response[DatabaseMaintenanceResponse | ErrorEnvelope]:
+        """Generated maintain_database_storage operation."""
+        return cast(Response[DatabaseMaintenanceResponse | ErrorEnvelope], await self._owner.async_call_generated('maintain_database_storage', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def manage_server_snapshot(self, server_name: str, backup_id: str, *, body: SnapshotManagePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated manage_server_snapshot operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('manage_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, typed=True))
@@ -1404,6 +1435,22 @@ class RestClient:
     async def prune_downloads_detailed(self, *, body: PruneDownloadsPayload) -> Response[ErrorEnvelope | PruneDownloadCacheResponse]:
         """Generated prune_downloads operation."""
         return cast(Response[ErrorEnvelope | PruneDownloadCacheResponse], await self._owner.async_call_generated('prune_downloads', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def prune_storage_logs(self, *, body: PruneLogsPayload) -> ErrorEnvelope | PruneLogsResponse | None:
+        """Generated prune_storage_logs operation."""
+        return cast(ErrorEnvelope | PruneLogsResponse | None, await self._owner.async_call_generated('prune_storage_logs', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def prune_storage_logs_detailed(self, *, body: PruneLogsPayload) -> Response[ErrorEnvelope | PruneLogsResponse]:
+        """Generated prune_storage_logs operation."""
+        return cast(Response[ErrorEnvelope | PruneLogsResponse], await self._owner.async_call_generated('prune_storage_logs', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def purge_plugin_data(self, plugin_name: str, *, dry_run: bool | Unset=True) -> ErrorEnvelope | PurgePluginDataResponse | None:
+        """Generated purge_plugin_data operation."""
+        return cast(ErrorEnvelope | PurgePluginDataResponse | None, await self._owner.async_call_generated('purge_plugin_data', parameters={'plugin_name': plugin_name, 'dry_run': dry_run}, body=None, authenticated=True, typed=True))
+
+    async def purge_plugin_data_detailed(self, plugin_name: str, *, dry_run: bool | Unset=True) -> Response[ErrorEnvelope | PurgePluginDataResponse]:
+        """Generated purge_plugin_data operation."""
+        return cast(Response[ErrorEnvelope | PurgePluginDataResponse], await self._owner.async_call_generated('purge_plugin_data', parameters={'plugin_name': plugin_name, 'dry_run': dry_run}, body=None, authenticated=True, detailed=True))
 
     async def reauthenticate(self, *, remember_me: bool | None | Unset=UNSET) -> ErrorEnvelope | TokenResponse | None:
         """Generated reauthenticate operation."""
