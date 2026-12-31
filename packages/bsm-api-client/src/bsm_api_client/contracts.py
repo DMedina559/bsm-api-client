@@ -513,6 +513,25 @@ class BodyUploadTheme(ContractModel):
     )
 
 
+class BucketPacketLimitParams(ContractModel):
+    """Parameters for Bedrock's ``BucketPacketLimitAlgorithm``."""
+
+    drainRatePerSec: float = Field(
+        ...,
+        description="Bucket drain rate per second in [0.0, 10000.0].",
+        ge=0.0,
+        le=10000.0,
+        title="Drainratepersec",
+    )
+    maxBucketSize: int = Field(
+        ...,
+        description="Maximum bucket size in [1, 10000].",
+        ge=1,
+        le=10000,
+        title="Maxbucketsize",
+    )
+
+
 class ChangePasswordPayload(ContractModel):
     """Request payload for changing the user's password.
 
@@ -1637,6 +1656,27 @@ class OperationSnapshot(ContractModel):
     )
 
 
+class PacketLimitAlgorithm(ContractModel):
+    """Algorithm entry in ``packetlimitconfig.json``."""
+
+    name: Literal["BucketPacketLimitAlgorithm"] = Field(
+        "BucketPacketLimitAlgorithm", title="Name"
+    )
+    params: BucketPacketLimitParams
+
+
+class PacketLimitGroup(ContractModel):
+    """Rate limit group targeting one or more Minecraft packet IDs."""
+
+    algorithm: PacketLimitAlgorithm
+    minecraftPacketIds: list[int] = Field(
+        ...,
+        description="List of non-negative Minecraft packet IDs.",
+        min_length=1,
+        title="Minecraftpacketids",
+    )
+
+
 class PasskeyInfo(ContractModel):
     """Validate and serialize the PasskeyInfo contract."""
 
@@ -2255,6 +2295,24 @@ class ReloadGlobalSettingsResponse(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     message: str = Field(..., title="Message")
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
+
+
+class ReloadPacketLimitConfigResponse(ContractModel):
+    """Response model returned after triggering ``reloadpacketlimitconfig``."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(..., title="Message")
+    reloaded: bool | None = Field(False, title="Reloaded")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
     status: Literal["success", "skipped", "partial"] | None = Field(
         "success", title="Status"
     )
@@ -4096,6 +4154,20 @@ class OperationActivity(ContractModel):
     recent_truncated: bool | None = Field(False, title="Recent Truncated")
 
 
+class PacketLimitConfig(ContractModel):
+    """Structured representation of Bedrock's ``packetlimitconfig.json``."""
+
+    defaultAlgorithm: PacketLimitAlgorithm | None = None
+    limitGroups: list[PacketLimitGroup] | None = Field(None, title="Limitgroups")
+
+
+class PacketLimitConfigPayload(ContractModel):
+    """HTTP payload for updating ``packetlimitconfig.json``."""
+
+    model_config = ConfigDict(extra="forbid")
+    config: PacketLimitConfig
+
+
 class PermissionsSetPayload(ContractModel):
     """Request model for setting multiple player permissions."""
 
@@ -4266,6 +4338,24 @@ class ScheduleEntry(ContractModel):
     retry_exhausted: bool | None = Field(False, title="Retry Exhausted")
     revision: str | None = Field(None, title="Revision")
     schedule_id: str = Field(..., title="Schedule Id")
+
+
+class SetPacketLimitConfigResponse(ContractModel):
+    """Response model returned after updating ``packetlimitconfig.json``."""
+
+    model_config = ConfigDict(extra="forbid")
+    config: PacketLimitConfig
+    message: str = Field(..., title="Message")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    status: Literal["success", "skipped", "partial"] | None = Field(
+        "success", title="Status"
+    )
 
 
 class SetPermissionsResponse(ContractModel):
@@ -4482,6 +4572,24 @@ class GetDiagnosticTraceResponse(ContractModel):
     tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
     tasks_available: bool = Field(..., title="Tasks Available")
     truncated: bool | None = Field(False, title="Truncated")
+
+
+class GetPacketLimitConfigResponse(ContractModel):
+    """Response model containing parsed and raw ``packetlimitconfig.json``."""
+
+    model_config = ConfigDict(extra="forbid")
+    config: PacketLimitConfig
+    exists: bool = Field(..., title="Exists")
+    message: str | None = Field(None, title="Message")
+    raw_content: str | None = Field("", title="Raw Content")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
+    )
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class ListSchedulesResponse(ContractModel):
