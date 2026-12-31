@@ -82,6 +82,7 @@ from .models.get_log_file_content_scope import GetLogFileContentScope
 from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
+from .models.get_packet_limit_config_response import GetPacketLimitConfigResponse
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_player_custom_value_response import GetPlayerCustomValueResponse
 from .models.get_player_history_response import GetPlayerHistoryResponse
@@ -132,6 +133,7 @@ from .models.marketplace_source_response import MarketplaceSourceResponse
 from .models.marketplace_source_update_payload import MarketplaceSourceUpdatePayload
 from .models.marketplace_sources_list_response import MarketplaceSourcesListResponse
 from .models.marketplace_upgrade_payload import MarketplaceUpgradePayload
+from .models.packet_limit_config_payload import PacketLimitConfigPayload
 from .models.passkey_info import PasskeyInfo
 from .models.passkey_login_options_request import PasskeyLoginOptionsRequest
 from .models.passkey_login_verify_request import PasskeyLoginVerifyRequest
@@ -153,6 +155,7 @@ from .models.recovery_codes import RecoveryCodes
 from .models.recovery_report_response import RecoveryReportResponse
 from .models.registration_response import RegistrationResponse
 from .models.reload_global_settings_response import ReloadGlobalSettingsResponse
+from .models.reload_packet_limit_config_response import ReloadPacketLimitConfigResponse
 from .models.reload_plugins_response import ReloadPluginsResponse
 from .models.reload_single_plugin_response import ReloadSinglePluginResponse
 from .models.remove_from_allowlist_response import RemoveFromAllowlistResponse
@@ -184,6 +187,7 @@ from .models.server_setting_item_payload import ServerSettingItemPayload
 from .models.server_summary import ServerSummary
 from .models.set_account_permissions import SetAccountPermissions
 from .models.set_global_setting_response import SetGlobalSettingResponse
+from .models.set_packet_limit_config_response import SetPacketLimitConfigResponse
 from .models.set_permissions_response import SetPermissionsResponse
 from .models.set_player_custom_value_response import SetPlayerCustomValueResponse
 from .models.set_plugin_setting_response import SetPluginSettingResponse
@@ -801,6 +805,14 @@ class RestClient:
         """Generated get_marketplace_catalog operation."""
         return cast(Response[ErrorEnvelope | MarketplaceCatalogResponse], await self._owner.async_call_generated('get_marketplace_catalog', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, detailed=True))
 
+    async def get_packet_limit_config(self, server_name: str) -> ErrorEnvelope | GetPacketLimitConfigResponse | None:
+        """Generated get_packet_limit_config operation."""
+        return cast(ErrorEnvelope | GetPacketLimitConfigResponse | None, await self._owner.async_call_generated('get_packet_limit_config', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def get_packet_limit_config_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetPacketLimitConfigResponse]:
+        """Generated get_packet_limit_config operation."""
+        return cast(Response[ErrorEnvelope | GetPacketLimitConfigResponse], await self._owner.async_call_generated('get_packet_limit_config', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def get_panorama(self) -> ErrorEnvelope | File | None:
         """Generated get_panorama operation."""
         return cast(ErrorEnvelope | File | None, await self._owner.async_call_generated('get_panorama', parameters={}, body=None, authenticated=False, typed=True))
@@ -1417,6 +1429,14 @@ class RestClient:
         """Generated register_user operation."""
         return cast(Response[BaseApiResponse | ErrorEnvelope], await self._owner.async_call_generated('register_user', parameters={'token': token}, body=body, authenticated=False, detailed=True))
 
+    async def reload_packet_limit_config(self, server_name: str) -> ErrorEnvelope | ReloadPacketLimitConfigResponse | None:
+        """Generated reload_packet_limit_config operation."""
+        return cast(ErrorEnvelope | ReloadPacketLimitConfigResponse | None, await self._owner.async_call_generated('reload_packet_limit_config', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+
+    async def reload_packet_limit_config_detailed(self, server_name: str) -> Response[ErrorEnvelope | ReloadPacketLimitConfigResponse]:
+        """Generated reload_packet_limit_config operation."""
+        return cast(Response[ErrorEnvelope | ReloadPacketLimitConfigResponse], await self._owner.async_call_generated('reload_packet_limit_config', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+
     async def reload_plugin(self, plugin_name: str) -> ErrorEnvelope | ReloadSinglePluginResponse | None:
         """Generated reload_plugin operation."""
         return cast(ErrorEnvelope | ReloadSinglePluginResponse | None, await self._owner.async_call_generated('reload_plugin', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, typed=True))
@@ -1704,6 +1724,14 @@ class RestClient:
     async def set_account_server_access_detailed(self, user_id: int, *, body: SetServerAccess) -> Response[AccountServerAccessInfo | ErrorEnvelope]:
         """Generated set_account_server_access operation."""
         return cast(Response[AccountServerAccessInfo | ErrorEnvelope], await self._owner.async_call_generated('set_account_server_access', parameters={'user_id': user_id}, body=body, authenticated=True, detailed=True))
+
+    async def set_packet_limit_config(self, server_name: str, *, body: PacketLimitConfigPayload) -> ErrorEnvelope | SetPacketLimitConfigResponse | None:
+        """Generated set_packet_limit_config operation."""
+        return cast(ErrorEnvelope | SetPacketLimitConfigResponse | None, await self._owner.async_call_generated('set_packet_limit_config', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def set_packet_limit_config_detailed(self, server_name: str, *, body: PacketLimitConfigPayload) -> Response[ErrorEnvelope | SetPacketLimitConfigResponse]:
+        """Generated set_packet_limit_config operation."""
+        return cast(Response[ErrorEnvelope | SetPacketLimitConfigResponse], await self._owner.async_call_generated('set_packet_limit_config', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def set_permissions(self, server_name: str, *, body: PermissionsSetPayload) -> ErrorEnvelope | SetPermissionsResponse | None:
         """Generated set_permissions operation."""
