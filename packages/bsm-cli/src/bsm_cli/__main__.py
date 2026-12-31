@@ -20,7 +20,7 @@ from bsm_cli.backup import backup
 from bsm_cli.bans import bans
 from bsm_cli.config import Config
 from bsm_cli.content import content
-from bsm_cli.credentials import sessions, tokens
+from bsm_cli.credentials import server_identity, sessions, tokens
 from bsm_cli.decorators import AsyncGroup
 from bsm_cli.diagnostics import diagnostics
 from bsm_cli.manager import manager
@@ -95,6 +95,7 @@ register_plugin_commands(plugin)
 auth.add_command(tokens)
 auth.add_command(sessions)
 cli.add_command(auth)
+server.add_command(server_identity)
 cli.add_command(server)
 cli.add_command(addon)
 cli.add_command(backup)
