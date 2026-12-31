@@ -716,6 +716,45 @@ class CustomZipsResponse(ContractModel):
     status: Literal["success", "skipped", "partial"] = Field(..., title="Status")
 
 
+class DatabaseMaintenancePayload(ContractModel):
+    """Options for previewing or executing database history purging and SQLite compaction."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(True, title="Dry Run")
+    older_than_days: int | None = Field(30, ge=0, le=3650, title="Older Than Days")
+    purge_audit_logs: bool | None = Field(False, title="Purge Audit Logs")
+    purge_auth_events: bool | None = Field(False, title="Purge Auth Events")
+    purge_diagnostic_history: bool | None = Field(
+        False, title="Purge Diagnostic History"
+    )
+    purge_expired_sessions: bool | None = Field(False, title="Purge Expired Sessions")
+    purge_scheduler_history: bool | None = Field(False, title="Purge Scheduler History")
+    vacuum: bool | None = Field(False, title="Vacuum")
+
+
+class DatabaseMaintenanceResponse(ContractModel):
+    """Result of a database maintenance dry-run preview or execution."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    message: str | None = Field(None, title="Message")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    rows_affected: dict[str, int] | None = Field(None, title="Rows Affected")
+    size_after_bytes: int | None = Field(0, ge=0, title="Size After Bytes")
+    size_before_bytes: int | None = Field(0, ge=0, title="Size Before Bytes")
+    status: Literal["success"] = Field("success", title="Status")
+    total_rows_affected: int | None = Field(0, ge=0, title="Total Rows Affected")
+    vacuumed: bool | None = Field(False, title="Vacuumed")
+
+
+class DatabaseTableStats(ContractModel):
+    """Row count for a single database table."""
+
+    model_config = ConfigDict(extra="forbid")
+    row_count: int = Field(..., ge=0, title="Row Count")
+    table_name: str = Field(..., title="Table Name")
+
+
 class DeletePluginResponse(ContractModel):
     """Response model for deleting a user-installed plugin or override."""
 
@@ -2024,6 +2063,21 @@ class PluginStatusSetPayload(ContractModel):
     )
 
 
+class PluginStorageInfo(ContractModel):
+    """Per-plugin code and data storage breakdown (including orphaned data directories)."""
+
+    model_config = ConfigDict(extra="forbid")
+    code_bytes: int | None = Field(0, ge=0, title="Code Bytes")
+    data_bytes: int | None = Field(0, ge=0, title="Data Bytes")
+    installed: bool | None = Field(True, title="Installed")
+    is_orphaned: bool | None = Field(False, title="Is Orphaned")
+    plugin_name: str = Field(..., title="Plugin Name")
+    source: Literal["builtin", "user", "orphaned"] | None = Field(
+        "user", title="Source"
+    )
+    total_bytes: int | None = Field(0, ge=0, title="Total Bytes")
+
+
 class PluginUploadResponse(ContractModel):
     """Response model for uploading a standalone or package plugin."""
 
@@ -2209,6 +2263,42 @@ class PruneDownloadsPayload(ContractModel):
         description="Number of most recent files to keep. Defaults to config if omitted.",
         title="Keep",
     )
+
+
+class PruneLogsPayload(ContractModel):
+    """Options for previewing or pruning old rotated application and server logs."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(True, title="Dry Run")
+    include_app_logs: bool | None = Field(True, title="Include App Logs")
+    include_server_logs: bool | None = Field(True, title="Include Server Logs")
+    older_than_days: int | None = Field(30, ge=0, le=3650, title="Older Than Days")
+
+
+class PruneLogsResponse(ContractModel):
+    """Result of a log pruning dry-run preview or execution."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    files_deleted: int | None = Field(0, ge=0, title="Files Deleted")
+    files_matched: int | None = Field(0, ge=0, title="Files Matched")
+    message: str | None = Field(None, title="Message")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    sample_files: list[str] | None = Field(None, title="Sample Files")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class PurgePluginDataResponse(ContractModel):
+    """Result of previewing or purging a plugin's data directory."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool = Field(..., title="Dry Run")
+    files_count: int | None = Field(0, ge=0, title="Files Count")
+    is_orphaned: bool = Field(..., title="Is Orphaned")
+    message: str | None = Field(None, title="Message")
+    plugin_name: str = Field(..., title="Plugin Name")
+    reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class RecentDiagnosticCounts(ContractModel):
@@ -3613,6 +3703,19 @@ class CreatedIntegrationToken(ContractModel):
     token: str = Field(..., title="Token")
 
 
+class DatabaseStorageInfo(ContractModel):
+    """Database storage footprint and table row counts."""
+
+    model_config = ConfigDict(extra="forbid")
+    db_bytes: int | None = Field(0, ge=0, title="Db Bytes")
+    dialect: str | None = Field("sqlite", title="Dialect")
+    is_sqlite: bool | None = Field(True, title="Is Sqlite")
+    shm_bytes: int | None = Field(0, ge=0, title="Shm Bytes")
+    tables: list[DatabaseTableStats] | None = Field(None, title="Tables")
+    total_bytes: int | None = Field(0, ge=0, title="Total Bytes")
+    wal_bytes: int | None = Field(0, ge=0, title="Wal Bytes")
+
+
 class DeletePlayerCustomValueResponse(ContractModel):
     """Response model for deleting a player custom key."""
 
@@ -3927,25 +4030,30 @@ class GetApplicationHealthResponse(ContractModel):
 
 
 class GetApplicationStorageResponse(ContractModel):
-    """Response containing BSM storage usage totals, per-server summaries, and host disk space."""
+    """Response containing BSM storage totals, per-server/plugin/DB breakdowns, and host disk space."""
 
     model_config = ConfigDict(extra="forbid")
+    app_logs_bytes: int | None = Field(0, ge=0, title="App Logs Bytes")
     backups_total_bytes: int = Field(..., ge=0, title="Backups Total Bytes")
     bsm_total_bytes: int = Field(..., ge=0, title="Bsm Total Bytes")
     cached: bool | None = Field(False, title="Cached")
     computed_at: datetime = Field(..., title="Computed At")
     content_addons_bytes: int = Field(..., ge=0, title="Content Addons Bytes")
     content_worlds_bytes: int = Field(..., ge=0, title="Content Worlds Bytes")
+    database: DatabaseStorageInfo | None = None
     disks: list[DiskUsageInfo] | None = Field(None, title="Disks")
     downloads_bytes: int = Field(..., ge=0, title="Downloads Bytes")
+    downloads_cache_bytes: int | None = Field(0, ge=0, title="Downloads Cache Bytes")
     downloads_custom_bytes: int = Field(..., ge=0, title="Downloads Custom Bytes")
     downloads_files_count: int | None = Field(0, ge=0, title="Downloads Files Count")
     message: str | None = Field(None, title="Message")
     plugin_data_bytes: int | None = Field(0, ge=0, title="Plugin Data Bytes")
+    plugins: list[PluginStorageInfo] | None = Field(None, title="Plugins")
     plugins_bytes: int | None = Field(0, ge=0, title="Plugins Bytes")
     servers: list[ServerStorageSummary] | None = Field(None, title="Servers")
     servers_total_bytes: int = Field(..., ge=0, title="Servers Total Bytes")
     status: Literal["success"] = Field("success", title="Status")
+    themes_bytes: int | None = Field(0, ge=0, title="Themes Bytes")
 
 
 class GetBedrockProcessInfoResponse(ContractModel):

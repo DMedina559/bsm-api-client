@@ -137,7 +137,8 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | GetApplicationStorageResponse]:
     """Get Application Storage
     
-     Return cached async storage breakdown across servers, backups, content, downloads, and host disks.
+     Return cached async storage breakdown across servers, backups, content, downloads, plugins,
+    database, logs, and host disks.
     
     :param refresh: Bypass storage cache and rescan disk. Default: False.
     
@@ -166,7 +167,8 @@ def sync(
 ) -> ErrorEnvelope | GetApplicationStorageResponse | None:
     """Get Application Storage
     
-     Return cached async storage breakdown across servers, backups, content, downloads, and host disks.
+     Return cached async storage breakdown across servers, backups, content, downloads, plugins,
+    database, logs, and host disks.
     
     :param refresh: Bypass storage cache and rescan disk. Default: False.
     
@@ -190,7 +192,8 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | GetApplicationStorageResponse]:
     """Get Application Storage
     
-     Return cached async storage breakdown across servers, backups, content, downloads, and host disks.
+     Return cached async storage breakdown across servers, backups, content, downloads, plugins,
+    database, logs, and host disks.
     
     :param refresh: Bypass storage cache and rescan disk. Default: False.
     
@@ -219,7 +222,8 @@ async def asyncio(
 ) -> ErrorEnvelope | GetApplicationStorageResponse | None:
     """Get Application Storage
     
-     Return cached async storage breakdown across servers, backups, content, downloads, and host disks.
+     Return cached async storage breakdown across servers, backups, content, downloads, plugins,
+    database, logs, and host disks.
     
     :param refresh: Bypass storage cache and rescan disk. Default: False.
     
