@@ -12415,8 +12415,8 @@
             ],
             "title": "Message"
           },
-          "plugin_name": {
-            "title": "Plugin Name",
+          "name": {
+            "title": "Name",
             "type": "string"
           },
           "reclaimed_bytes": {
@@ -12434,7 +12434,7 @@
         },
         "required": [
           "dry_run",
-          "plugin_name",
+          "name",
           "is_orphaned"
         ],
         "title": "PurgePluginDataResponse",

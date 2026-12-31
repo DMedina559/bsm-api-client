@@ -2296,7 +2296,7 @@ class PurgePluginDataResponse(ContractModel):
     files_count: int | None = Field(0, ge=0, title="Files Count")
     is_orphaned: bool = Field(..., title="Is Orphaned")
     message: str | None = Field(None, title="Message")
-    plugin_name: str = Field(..., title="Plugin Name")
+    name: str = Field(..., title="Name")
     reclaimed_bytes: int | None = Field(0, ge=0, title="Reclaimed Bytes")
     status: Literal["success"] = Field("success", title="Status")
 
