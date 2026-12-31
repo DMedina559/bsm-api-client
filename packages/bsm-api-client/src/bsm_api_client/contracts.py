@@ -1945,6 +1945,10 @@ class PluginDiagnostic(ContractModel):
     workers: int | None = Field(0, title="Workers")
 
 
+CodeSizeBytes = Annotated[int, Field(ge=0, title="Code Size Bytes")]
+DataSizeBytes = Annotated[int, Field(ge=0, title="Data Size Bytes")]
+
+
 class PluginInfo(ContractModel):
     """Validate and serialize the PluginInfo contract."""
 
@@ -1956,6 +1960,8 @@ class PluginInfo(ContractModel):
         None, title="Api Compatibility Message"
     )
     author: str | None = Field("", title="Author")
+    code_size_bytes: CodeSizeBytes | None = Field(None, title="Code Size Bytes")
+    data_size_bytes: DataSizeBytes | None = Field(None, title="Data Size Bytes")
     description: str | None = Field("", title="Description")
     enabled: bool = Field(..., title="Enabled")
     error_message: str | None = Field(None, title="Error Message")
@@ -3935,6 +3941,8 @@ class GetApplicationStorageResponse(ContractModel):
     downloads_custom_bytes: int = Field(..., ge=0, title="Downloads Custom Bytes")
     downloads_files_count: int | None = Field(0, ge=0, title="Downloads Files Count")
     message: str | None = Field(None, title="Message")
+    plugin_data_bytes: int | None = Field(0, ge=0, title="Plugin Data Bytes")
+    plugins_bytes: int | None = Field(0, ge=0, title="Plugins Bytes")
     servers: list[ServerStorageSummary] | None = Field(None, title="Servers")
     servers_total_bytes: int = Field(..., ge=0, title="Servers Total Bytes")
     status: Literal["success"] = Field("success", title="Status")
