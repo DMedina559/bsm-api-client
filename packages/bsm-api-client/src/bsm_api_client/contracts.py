@@ -728,6 +728,10 @@ class DatabaseMaintenancePayload(ContractModel):
         False, title="Purge Diagnostic History"
     )
     purge_expired_sessions: bool | None = Field(False, title="Purge Expired Sessions")
+    purge_player_name_history: bool | None = Field(
+        False, title="Purge Player Name History"
+    )
+    purge_player_sessions: bool | None = Field(False, title="Purge Player Sessions")
     purge_scheduler_history: bool | None = Field(False, title="Purge Scheduler History")
     vacuum: bool | None = Field(False, title="Vacuum")
 

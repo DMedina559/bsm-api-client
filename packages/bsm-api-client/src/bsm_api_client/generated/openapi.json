@@ -2984,6 +2984,16 @@
             "title": "Purge Expired Sessions",
             "type": "boolean"
           },
+          "purge_player_name_history": {
+            "default": false,
+            "title": "Purge Player Name History",
+            "type": "boolean"
+          },
+          "purge_player_sessions": {
+            "default": false,
+            "title": "Purge Player Sessions",
+            "type": "boolean"
+          },
           "purge_scheduler_history": {
             "default": false,
             "title": "Purge Scheduler History",
@@ -51402,7 +51412,7 @@
     },
     "/api/v1/storage/plugins/{plugin_name}/data": {
       "delete": {
-        "description": "Preview or delete a plugin's data directory (requires step-up auth for active plugins).",
+        "description": "Preview or delete a plugin's data directory (requires step-up auth for actual purges).",
         "operationId": "purge_plugin_data",
         "parameters": [
           {
