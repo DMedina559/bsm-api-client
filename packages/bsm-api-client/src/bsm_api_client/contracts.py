@@ -284,6 +284,35 @@ class ApiVersionsResponse(ContractModel):
     versions: dict[str, ApiVersionInfo] = Field(..., title="Versions")
 
 
+DurationSeconds = Annotated[int, Field(ge=60, le=315360000, title="Duration Seconds")]
+Reason = Annotated[str, Field(max_length=255, title="Reason")]
+Server = Annotated[
+    str, Field(examples=["example"], min_length=1, pattern="^[a-zA-Z0-9_-]+$")
+]
+
+
+class ApplyPlayerGroupPayload(ContractModel):
+    """Request payload for bulk-applying a player group to one or more servers."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal[
+        "allowlist_add",
+        "allowlist_remove",
+        "permissions_set",
+        "permissions_remove",
+        "ban_add",
+        "ban_remove",
+    ] = Field(..., title="Action")
+    duration_seconds: DurationSeconds | None = Field(None, title="Duration Seconds")
+    expires_at: str | None = Field(None, title="Expires At")
+    ignores_player_limit: bool | None = Field(False, title="Ignores Player Limit")
+    permission: Literal["visitor", "member", "operator"] | None = Field(
+        None, title="Permission"
+    )
+    reason: Reason | None = Field(None, title="Reason")
+    servers: list[Server] = Field(..., min_length=1, title="Servers")
+
+
 class BackupCopy(ContractModel):
     """Validate and serialize the BackupCopy contract."""
 
@@ -448,9 +477,6 @@ class BanInfo(ContractModel):
     xuid: str = Field(..., title="Xuid")
 
 
-DurationSeconds = Annotated[int, Field(ge=60, le=315360000, title="Duration Seconds")]
-
-
 class BanPlayerPayload(ContractModel):
     """Single player entry for server or global ban batch addition."""
 
@@ -469,7 +495,7 @@ class BanPlayerPayload(ContractModel):
     )
 
 
-Reason = Annotated[str, Field(max_length=500, title="Reason")]
+Reason1 = Annotated[str, Field(max_length=500, title="Reason")]
 
 
 class BanRemoveRequest(ContractModel):
@@ -479,7 +505,7 @@ class BanRemoveRequest(ContractModel):
     players: list[Player] = Field(
         ..., description="List of player XUIDs to unban.", min_length=1, title="Players"
     )
-    reason: Reason | None = Field(None, title="Reason")
+    reason: Reason1 | None = Field(None, title="Reason")
 
 
 class BaseApiResponse(ContractModel):
@@ -689,6 +715,21 @@ class CreateIntegrationToken(ContractModel):
     server_ids: ServerIds | None = Field(None, title="Server Ids")
 
 
+Color = Annotated[str, Field(pattern="^#[0-9a-fA-F]{6}$", title="Color")]
+Description = Annotated[str, Field(max_length=500, title="Description")]
+PlayerId = Annotated[int, Field(ge=1)]
+
+
+class CreatePlayerGroupPayload(ContractModel):
+    """Request payload for creating a managed player group."""
+
+    model_config = ConfigDict(extra="forbid")
+    color: Color | None = Field(None, title="Color")
+    description: Description | None = Field(None, title="Description")
+    name: str = Field(..., max_length=80, min_length=1, title="Name")
+    player_ids: list[PlayerId] | None = Field(None, title="Player Ids")
+
+
 class CurrentAccountResponse(ContractModel):
     """Current account with sorted role-derived HTTP capabilities."""
 
@@ -791,6 +832,15 @@ class DatabaseTableStats(ContractModel):
     model_config = ConfigDict(extra="forbid")
     row_count: int = Field(..., ge=0, title="Row Count")
     table_name: str = Field(..., title="Table Name")
+
+
+class DeletePlayerGroupResponse(ContractModel):
+    """Validate and serialize the DeletePlayerGroupResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    group_id: int = Field(..., title="Group Id")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class DeletePluginResponse(ContractModel):
@@ -1250,7 +1300,7 @@ class JwtCredentialStatus(ContractModel):
     updated_at: datetime | None = Field(None, title="Updated At")
 
 
-Reason1 = Annotated[str, Field(max_length=255, title="Reason")]
+Reason2 = Annotated[str, Field(max_length=255, title="Reason")]
 
 
 class KickPlayersPayload(ContractModel):
@@ -1263,26 +1313,7 @@ class KickPlayersPayload(ContractModel):
         min_length=1,
         title="Players",
     )
-    reason: Reason1 | None = Field(None, title="Reason")
-
-
-class KnownPlayerInfo(ContractModel):
-    """Full known or pending player directory record."""
-
-    model_config = ConfigDict(extra="forbid")
-    alias: str | None = Field(None, title="Alias")
-    custom: dict[str, JsonValue] | None = Field(None, title="Custom")
-    first_seen_at: str | None = Field(None, title="First Seen At")
-    id: int = Field(..., title="Id")
-    is_online: bool | None = Field(False, title="Is Online")
-    last_seen_at: str | None = Field(None, title="Last Seen At")
-    last_server: str | None = Field(None, title="Last Server")
-    linked_username: str | None = Field(None, title="Linked Username")
-    name: str = Field(..., title="Name")
-    notes: str | None = Field(None, title="Notes")
-    online_servers: list[str] | None = Field(None, title="Online Servers")
-    user_id: int | None = Field(None, title="User Id")
-    xuid: str | None = Field(None, title="Xuid")
+    reason: Reason2 | None = Field(None, title="Reason")
 
 
 UserId = Annotated[int, Field(ge=1, title="User Id")]
@@ -1293,15 +1324,6 @@ class LinkPlayerUserPayload(ContractModel):
 
     model_config = ConfigDict(extra="forbid")
     user_id: UserId | None = Field(None, title="User Id")
-
-
-class LinkPlayerUserResponse(ContractModel):
-    """Response model for linking or unlinking a BSM user account on a player."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    player: KnownPlayerInfo
-    status: Literal["success"] = Field("success", title="Status")
 
 
 class ListAvailableAddonsResponse(ContractModel):
@@ -1906,6 +1928,41 @@ class PlayerCustomValuePayload(ContractModel):
     value: JsonValue
 
 
+class PlayerGroupApplyServerResult(ContractModel):
+    """Per-server outcome of applying a player group."""
+
+    model_config = ConfigDict(extra="forbid")
+    applied: list[str] | None = Field(None, title="Applied")
+    error: str | None = Field(None, title="Error")
+    server_name: str = Field(..., title="Server Name")
+    skipped: list[str] | None = Field(None, title="Skipped")
+    status: Literal["success", "partial", "skipped", "error"] = Field(
+        ..., title="Status"
+    )
+
+
+class PlayerGroupBadge(ContractModel):
+    """Compact player group badge attached to player records."""
+
+    model_config = ConfigDict(extra="forbid")
+    color: str | None = Field(None, title="Color")
+    id: int = Field(..., title="Id")
+    name: str = Field(..., title="Name")
+
+
+class PlayerGroupInfo(ContractModel):
+    """Managed player group record with member IDs."""
+
+    model_config = ConfigDict(extra="forbid")
+    color: str | None = Field(None, title="Color")
+    created_at: str = Field(..., title="Created At")
+    description: str | None = Field(None, title="Description")
+    id: int = Field(..., title="Id")
+    member_count: int = Field(..., ge=0, title="Member Count")
+    member_ids: list[int] | None = Field(None, title="Member Ids")
+    name: str = Field(..., title="Name")
+
+
 class PlayerInfo(ContractModel):
     """Validate and serialize the PlayerInfo contract."""
 
@@ -1981,6 +2038,50 @@ class PlayerPermissionPayload(ContractModel):
         min_length=1,
         pattern="^\\d{1,20}$",
         title="Xuid",
+    )
+
+
+class PlayerServerAccessInfo(ContractModel):
+    """Allowlist, permission, and ban summary for one player on one server."""
+
+    model_config = ConfigDict(extra="forbid")
+    allowlisted: bool | None = Field(False, title="Allowlisted")
+    ban_expires_at: str | None = Field(None, title="Ban Expires At")
+    ban_reason: str | None = Field(None, title="Ban Reason")
+    ban_unban_schedule_id: str | None = Field(None, title="Ban Unban Schedule Id")
+    banned: bool | None = Field(False, title="Banned")
+    ignores_player_limit: bool | None = Field(False, title="Ignores Player Limit")
+    permission_level: str | None = Field(None, title="Permission Level")
+    server_name: str = Field(..., title="Server Name")
+
+
+BanDurationSeconds = Annotated[
+    int, Field(ge=60, le=315360000, title="Ban Duration Seconds")
+]
+BanReason = Annotated[str, Field(max_length=255, title="Ban Reason")]
+
+
+class PlayerServerAccessUpdate(ContractModel):
+    """Per-server access mutation for a single player."""
+
+    model_config = ConfigDict(extra="forbid")
+    allowlisted: bool | None = Field(None, title="Allowlisted")
+    ban_duration_seconds: BanDurationSeconds | None = Field(
+        None, title="Ban Duration Seconds"
+    )
+    ban_expires_at: str | None = Field(None, title="Ban Expires At")
+    ban_reason: BanReason | None = Field(None, title="Ban Reason")
+    banned: bool | None = Field(None, title="Banned")
+    ignores_player_limit: bool | None = Field(None, title="Ignores Player Limit")
+    permission_level: (
+        Literal["visitor", "member", "operator"] | Literal["none"] | None
+    ) = Field(None, title="Permission Level")
+    server_name: str = Field(
+        ...,
+        examples=["example"],
+        min_length=1,
+        pattern="^[a-zA-Z0-9_-]+$",
+        title="Server Name",
     )
 
 
@@ -2545,9 +2646,6 @@ class ReloadSinglePluginResponse(ContractModel):
     )
 
 
-PlayerId = Annotated[int, Field(ge=1)]
-
-
 class RemovePlayersPayload(ContractModel):
     """Request model for removing players from the global player database by ID."""
 
@@ -2990,6 +3088,30 @@ class SetPlayerCustomValueResponse(ContractModel):
     key: str = Field(..., title="Key")
     message: str | None = Field(None, title="Message")
     player_id: int = Field(..., title="Player Id")
+    status: Literal["success"] = Field("success", title="Status")
+
+
+AddPlayerId = Annotated[int, Field(ge=1)]
+RemovePlayerId = Annotated[int, Field(ge=1)]
+
+
+class SetPlayerGroupMembersPayload(ContractModel):
+    """Request payload for replacing, adding, or removing members on a player group."""
+
+    model_config = ConfigDict(extra="forbid")
+    add_player_ids: list[AddPlayerId] | None = Field(None, title="Add Player Ids")
+    player_ids: list[PlayerId] | None = Field(None, title="Player Ids")
+    remove_player_ids: list[RemovePlayerId] | None = Field(
+        None, title="Remove Player Ids"
+    )
+
+
+class SetPlayerGroupMembersResponse(ContractModel):
+    """Validate and serialize the SetPlayerGroupMembersResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    group: PlayerGroupInfo
+    message: str | None = Field(None, title="Message")
     status: Literal["success"] = Field("success", title="Status")
 
 
@@ -3545,6 +3667,46 @@ class UpdateLoggingConfigRequest(ContractModel):
     ) = Field(None, title="Logging Level")
 
 
+class UpdatePlayerAccessPayload(ContractModel):
+    """Request payload for updating one player's access across multiple servers."""
+
+    model_config = ConfigDict(extra="forbid")
+    servers: list[PlayerServerAccessUpdate] = Field(..., min_length=1, title="Servers")
+
+
+class UpdatePlayerAccessResponse(ContractModel):
+    """Response model for updating one player's cross-server access matrix."""
+
+    model_config = ConfigDict(extra="forbid")
+    errors: dict[str, str] | None = Field(None, title="Errors")
+    message: str | None = Field(None, title="Message")
+    player_id: int = Field(..., title="Player Id")
+    servers: list[PlayerServerAccessInfo] | None = Field(None, title="Servers")
+    status: Literal["success"] = Field("success", title="Status")
+    updated_servers: list[str] | None = Field(None, title="Updated Servers")
+
+
+Name3 = Annotated[str, Field(max_length=80, min_length=1, title="Name")]
+
+
+class UpdatePlayerGroupPayload(ContractModel):
+    """Request payload for updating a managed player group."""
+
+    model_config = ConfigDict(extra="forbid")
+    color: Color | None = Field(None, title="Color")
+    description: Description | None = Field(None, title="Description")
+    name: Name3 | None = Field(None, title="Name")
+
+
+class UpdatePlayerGroupResponse(ContractModel):
+    """Validate and serialize the UpdatePlayerGroupResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    group: PlayerGroupInfo
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class UpdatePlayerPayload(ContractModel):
     """Request model for updating an existing player's gamertag, XUID, alias, or notes."""
 
@@ -3553,15 +3715,6 @@ class UpdatePlayerPayload(ContractModel):
     name: str = Field(..., min_length=1, pattern=".*\\S.*", title="Name")
     notes: Notes | None = Field(None, title="Notes")
     xuid: Xuid | None = Field(None, title="Xuid")
-
-
-class UpdatePlayerResponse(ContractModel):
-    """Response model for updating an existing player."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    player: KnownPlayerInfo
-    status: Literal["success"] = Field("success", title="Status")
 
 
 class UpdatePluginCredentialsResponse(ContractModel):
@@ -3727,6 +3880,24 @@ class AllowlistAddPayload(ContractModel):
     )
 
 
+class ApplyPlayerGroupResponse(ContractModel):
+    """Aggregate response for bulk-applying a player group across servers."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal[
+        "allowlist_add",
+        "allowlist_remove",
+        "permissions_set",
+        "permissions_remove",
+        "ban_add",
+        "ban_remove",
+    ] = Field(..., title="Action")
+    group_id: int = Field(..., title="Group Id")
+    message: str | None = Field(None, title="Message")
+    results: list[PlayerGroupApplyServerResult] | None = Field(None, title="Results")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class AuditLogResponse(ContractModel):
     """Validate and serialize the AuditLogResponse contract."""
 
@@ -3821,6 +3992,15 @@ class CompareDiagnosticSnapshotsResponse(ContractModel):
     elapsed_seconds: float | None = Field(..., title="Elapsed Seconds")
     same_instance: bool = Field(..., title="Same Instance")
     truncated: bool | None = Field(False, title="Truncated")
+
+
+class CreatePlayerGroupResponse(ContractModel):
+    """Validate and serialize the CreatePlayerGroupResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    group: PlayerGroupInfo
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class CreatedIntegrationToken(ContractModel):
@@ -4119,15 +4299,6 @@ class GetAllGlobalSettingsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
-class GetAllKnownPlayersResponse(ContractModel):
-    """Validate and serialize the GetAllKnownPlayersResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    players: list[KnownPlayerInfo] = Field(..., title="Players")
-    status: Literal["success"] = Field("success", title="Status")
-
-
 class GetAllServerSettingsResponse(ContractModel):
     """Validate and serialize the GetAllServerSettingsResponse contract."""
 
@@ -4204,6 +4375,19 @@ class GetPermissionsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class GetPlayerAccessResponse(ContractModel):
+    """Cross-server access matrix for a single player."""
+
+    model_config = ConfigDict(extra="forbid")
+    global_ban: BanInfo | None = None
+    message: str | None = Field(None, title="Message")
+    name: str = Field(..., title="Name")
+    player_id: int = Field(..., title="Player Id")
+    servers: list[PlayerServerAccessInfo] | None = Field(None, title="Servers")
+    status: Literal["success"] = Field("success", title="Status")
+    xuid: str | None = Field(None, title="Xuid")
+
+
 class GetPlayerCustomValueResponse(ContractModel):
     """Response model for reading a player custom key."""
 
@@ -4241,15 +4425,6 @@ class GetPlayerModerationResponse(ContractModel):
     player_id: int = Field(..., title="Player Id")
     status: Literal["success"] = Field("success", title="Status")
     total: int = Field(..., ge=0, title="Total")
-
-
-class GetPlayerResponse(ContractModel):
-    """Validate and serialize the GetPlayerResponse contract."""
-
-    model_config = ConfigDict(extra="forbid")
-    message: str | None = Field(None, title="Message")
-    player: KnownPlayerInfo
-    status: Literal["success"] = Field("success", title="Status")
 
 
 class GetPluginCredentialsResponse(ContractModel):
@@ -4368,6 +4543,35 @@ class KickPlayersResponse(ContractModel):
     )
 
 
+class KnownPlayerInfo(ContractModel):
+    """Full known or pending player directory record."""
+
+    model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
+    custom: dict[str, JsonValue] | None = Field(None, title="Custom")
+    first_seen_at: str | None = Field(None, title="First Seen At")
+    groups: list[PlayerGroupBadge] | None = Field(None, title="Groups")
+    id: int = Field(..., title="Id")
+    is_online: bool | None = Field(False, title="Is Online")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    last_server: str | None = Field(None, title="Last Server")
+    linked_username: str | None = Field(None, title="Linked Username")
+    name: str = Field(..., title="Name")
+    notes: str | None = Field(None, title="Notes")
+    online_servers: list[str] | None = Field(None, title="Online Servers")
+    user_id: int | None = Field(None, title="User Id")
+    xuid: str | None = Field(None, title="Xuid")
+
+
+class LinkPlayerUserResponse(ContractModel):
+    """Response model for linking or unlinking a BSM user account on a player."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class ListExecutionGroupsResponse(ContractModel):
     """Validate and serialize the ListExecutionGroupsResponse contract."""
 
@@ -4401,6 +4605,15 @@ class ListLogFilesResponse(ContractModel):
 
     active_filename: str | None = Field(None, title="Active Filename")
     files: list[LogFileInfo] = Field(..., title="Files")
+
+
+class ListPlayerGroupsResponse(ContractModel):
+    """Validate and serialize the ListPlayerGroupsResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    groups: list[PlayerGroupInfo] | None = Field(None, title="Groups")
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class ListPluginCredentialsResponse(ContractModel):
@@ -4832,6 +5045,15 @@ class TriggerExternalAppEventResponse(ContractModel):
     )
 
 
+class UpdatePlayerResponse(ContractModel):
+    """Response model for updating an existing player."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class AddGlobalBanResponse(ContractModel):
     """Batch response for adding or updating global bans."""
 
@@ -4961,6 +5183,15 @@ class EventsDiagnostics(ContractModel):
     truncated: bool | None = Field(False, title="Truncated")
 
 
+class GetAllKnownPlayersResponse(ContractModel):
+    """Validate and serialize the GetAllKnownPlayersResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    players: list[KnownPlayerInfo] = Field(..., title="Players")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class GetAllServersDataResponse(ContractModel):
     """Validate and serialize the GetAllServersDataResponse contract."""
 
@@ -5030,6 +5261,15 @@ class GetPacketLimitConfigResponse(ContractModel):
         pattern="^[a-zA-Z0-9_-]+$",
         title="Server Name",
     )
+    status: Literal["success"] = Field("success", title="Status")
+
+
+class GetPlayerResponse(ContractModel):
+    """Validate and serialize the GetPlayerResponse contract."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
     status: Literal["success"] = Field("success", title="Status")
 
 

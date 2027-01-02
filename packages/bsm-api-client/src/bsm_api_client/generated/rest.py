@@ -20,6 +20,8 @@ from .models.addon_subpack_payload import AddonSubpackPayload
 from .models.allowlist_add_payload import AllowlistAddPayload
 from .models.allowlist_remove_payload import AllowlistRemovePayload
 from .models.api_versions_response import ApiVersionsResponse
+from .models.apply_player_group_payload import ApplyPlayerGroupPayload
+from .models.apply_player_group_response import ApplyPlayerGroupResponse
 from .models.audit_log_response import AuditLogResponse
 from .models.backup_health_response import BackupHealthResponse
 from .models.ban_add_request import BanAddRequest
@@ -40,6 +42,8 @@ from .models.content_upload_response import ContentUploadResponse
 from .models.control_execution_group_payload import ControlExecutionGroupPayload
 from .models.control_schedule_payload import ControlSchedulePayload
 from .models.create_integration_token import CreateIntegrationToken
+from .models.create_player_group_payload import CreatePlayerGroupPayload
+from .models.create_player_group_response import CreatePlayerGroupResponse
 from .models.created_integration_token import CreatedIntegrationToken
 from .models.current_account_response import CurrentAccountResponse
 from .models.custom_zip_upload_response import CustomZipUploadResponse
@@ -48,6 +52,7 @@ from .models.database_maintenance_payload import DatabaseMaintenancePayload
 from .models.database_maintenance_response import DatabaseMaintenanceResponse
 from .models.delete_content_file_category import DeleteContentFileCategory
 from .models.delete_player_custom_value_response import DeletePlayerCustomValueResponse
+from .models.delete_player_group_response import DeletePlayerGroupResponse
 from .models.delete_plugin_credentials_response import DeletePluginCredentialsResponse
 from .models.delete_plugin_response import DeletePluginResponse
 from .models.delete_server_identity_credential_response import DeleteServerIdentityCredentialResponse
@@ -91,6 +96,7 @@ from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
 from .models.get_packet_limit_config_response import GetPacketLimitConfigResponse
 from .models.get_permissions_response import GetPermissionsResponse
+from .models.get_player_access_response import GetPlayerAccessResponse
 from .models.get_player_custom_value_response import GetPlayerCustomValueResponse
 from .models.get_player_history_response import GetPlayerHistoryResponse
 from .models.get_player_moderation_action_type_0 import GetPlayerModerationActionType0
@@ -126,6 +132,7 @@ from .models.list_installed_addons_response import ListInstalledAddonsResponse
 from .models.list_integration_tokens_status import ListIntegrationTokensStatus
 from .models.list_log_files_response import ListLogFilesResponse
 from .models.list_log_files_scope import ListLogFilesScope
+from .models.list_player_groups_response import ListPlayerGroupsResponse
 from .models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from .models.list_schedules_response import ListSchedulesResponse
 from .models.list_server_identity_credentials_response import ListServerIdentityCredentialsResponse
@@ -208,6 +215,8 @@ from .models.set_global_setting_response import SetGlobalSettingResponse
 from .models.set_packet_limit_config_response import SetPacketLimitConfigResponse
 from .models.set_permissions_response import SetPermissionsResponse
 from .models.set_player_custom_value_response import SetPlayerCustomValueResponse
+from .models.set_player_group_members_payload import SetPlayerGroupMembersPayload
+from .models.set_player_group_members_response import SetPlayerGroupMembersResponse
 from .models.set_plugin_setting_response import SetPluginSettingResponse
 from .models.set_plugin_status_response import SetPluginStatusResponse
 from .models.set_properties_response import SetPropertiesResponse
@@ -238,6 +247,10 @@ from .models.trigger_event_payload import TriggerEventPayload
 from .models.trigger_external_app_event_response import TriggerExternalAppEventResponse
 from .models.trusted_device_info import TrustedDeviceInfo
 from .models.update_logging_config_request import UpdateLoggingConfigRequest
+from .models.update_player_access_payload import UpdatePlayerAccessPayload
+from .models.update_player_access_response import UpdatePlayerAccessResponse
+from .models.update_player_group_payload import UpdatePlayerGroupPayload
+from .models.update_player_group_response import UpdatePlayerGroupResponse
 from .models.update_player_payload import UpdatePlayerPayload
 from .models.update_player_response import UpdatePlayerResponse
 from .models.update_plugin_credentials_response import UpdatePluginCredentialsResponse
@@ -296,6 +309,14 @@ class RestClient:
     async def add_server_ban_detailed(self, server_name: str, *, body: BanAddRequest) -> Response[AddServerBanResponse | ErrorEnvelope]:
         """Generated add_server_ban operation."""
         return cast(Response[AddServerBanResponse | ErrorEnvelope], await self._owner.async_call_generated('add_server_ban', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def apply_player_group(self, group_id: int, *, body: ApplyPlayerGroupPayload) -> ApplyPlayerGroupResponse | ErrorEnvelope | None:
+        """Generated apply_player_group operation."""
+        return cast(ApplyPlayerGroupResponse | ErrorEnvelope | None, await self._owner.async_call_generated('apply_player_group', parameters={'group_id': group_id}, body=body, authenticated=True, typed=True))
+
+    async def apply_player_group_detailed(self, group_id: int, *, body: ApplyPlayerGroupPayload) -> Response[ApplyPlayerGroupResponse | ErrorEnvelope]:
+        """Generated apply_player_group operation."""
+        return cast(Response[ApplyPlayerGroupResponse | ErrorEnvelope], await self._owner.async_call_generated('apply_player_group', parameters={'group_id': group_id}, body=body, authenticated=True, detailed=True))
 
     async def begin_passkey_login(self, *, body: None | PasskeyLoginOptionsRequest | Unset=UNSET) -> ErrorEnvelope | PasskeyOptionsResponse | None:
         """Generated begin_passkey_login operation."""
@@ -409,6 +430,14 @@ class RestClient:
         """Generated create_marketplace_source operation."""
         return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('create_marketplace_source', parameters={}, body=body, authenticated=True, detailed=True))
 
+    async def create_player_group(self, *, body: CreatePlayerGroupPayload) -> CreatePlayerGroupResponse | ErrorEnvelope | None:
+        """Generated create_player_group operation."""
+        return cast(CreatePlayerGroupResponse | ErrorEnvelope | None, await self._owner.async_call_generated('create_player_group', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def create_player_group_detailed(self, *, body: CreatePlayerGroupPayload) -> Response[CreatePlayerGroupResponse | ErrorEnvelope]:
+        """Generated create_player_group operation."""
+        return cast(Response[CreatePlayerGroupResponse | ErrorEnvelope], await self._owner.async_call_generated('create_player_group', parameters={}, body=body, authenticated=True, detailed=True))
+
     async def create_server_snapshot(self, server_name: str, *, body: SnapshotCreatePayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated create_server_snapshot operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('create_server_snapshot', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
@@ -448,6 +477,14 @@ class RestClient:
     async def delete_player_custom_value_detailed(self, player_id: int, key: str) -> Response[DeletePlayerCustomValueResponse | ErrorEnvelope]:
         """Generated delete_player_custom_value operation."""
         return cast(Response[DeletePlayerCustomValueResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, detailed=True))
+
+    async def delete_player_group(self, group_id: int) -> DeletePlayerGroupResponse | ErrorEnvelope | None:
+        """Generated delete_player_group operation."""
+        return cast(DeletePlayerGroupResponse | ErrorEnvelope | None, await self._owner.async_call_generated('delete_player_group', parameters={'group_id': group_id}, body=None, authenticated=True, typed=True))
+
+    async def delete_player_group_detailed(self, group_id: int) -> Response[DeletePlayerGroupResponse | ErrorEnvelope]:
+        """Generated delete_player_group operation."""
+        return cast(Response[DeletePlayerGroupResponse | ErrorEnvelope], await self._owner.async_call_generated('delete_player_group', parameters={'group_id': group_id}, body=None, authenticated=True, detailed=True))
 
     async def delete_plugin(self, plugin_name: str, *, purge_credentials: bool | Unset=False) -> DeletePluginResponse | ErrorEnvelope | None:
         """Generated delete_plugin operation."""
@@ -889,6 +926,14 @@ class RestClient:
         """Generated get_player operation."""
         return cast(Response[ErrorEnvelope | GetPlayerResponse], await self._owner.async_call_generated('get_player', parameters={'player_id': player_id}, body=None, authenticated=True, detailed=True))
 
+    async def get_player_access(self, player_id: int) -> ErrorEnvelope | GetPlayerAccessResponse | None:
+        """Generated get_player_access operation."""
+        return cast(ErrorEnvelope | GetPlayerAccessResponse | None, await self._owner.async_call_generated('get_player_access', parameters={'player_id': player_id}, body=None, authenticated=True, typed=True))
+
+    async def get_player_access_detailed(self, player_id: int) -> Response[ErrorEnvelope | GetPlayerAccessResponse]:
+        """Generated get_player_access operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerAccessResponse], await self._owner.async_call_generated('get_player_access', parameters={'player_id': player_id}, body=None, authenticated=True, detailed=True))
+
     async def get_player_custom_value(self, player_id: int, key: str) -> ErrorEnvelope | GetPlayerCustomValueResponse | None:
         """Generated get_player_custom_value operation."""
         return cast(ErrorEnvelope | GetPlayerCustomValueResponse | None, await self._owner.async_call_generated('get_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, typed=True))
@@ -1280,6 +1325,14 @@ class RestClient:
     async def list_passkeys_detailed(self) -> Response[ErrorEnvelope | list[PasskeyInfo]]:
         """Generated list_passkeys operation."""
         return cast(Response[ErrorEnvelope | list[PasskeyInfo]], await self._owner.async_call_generated('list_passkeys', parameters={}, body=None, authenticated=True, detailed=True))
+
+    async def list_player_groups(self) -> ErrorEnvelope | ListPlayerGroupsResponse | None:
+        """Generated list_player_groups operation."""
+        return cast(ErrorEnvelope | ListPlayerGroupsResponse | None, await self._owner.async_call_generated('list_player_groups', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def list_player_groups_detailed(self) -> Response[ErrorEnvelope | ListPlayerGroupsResponse]:
+        """Generated list_player_groups operation."""
+        return cast(Response[ErrorEnvelope | ListPlayerGroupsResponse], await self._owner.async_call_generated('list_player_groups', parameters={}, body=None, authenticated=True, detailed=True))
 
     async def list_players(self) -> ErrorEnvelope | GetAllKnownPlayersResponse | None:
         """Generated list_players operation."""
@@ -1865,6 +1918,14 @@ class RestClient:
         """Generated set_player_custom_value operation."""
         return cast(Response[ErrorEnvelope | SetPlayerCustomValueResponse], await self._owner.async_call_generated('set_player_custom_value', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
 
+    async def set_player_group_members(self, group_id: int, *, body: SetPlayerGroupMembersPayload) -> ErrorEnvelope | SetPlayerGroupMembersResponse | None:
+        """Generated set_player_group_members operation."""
+        return cast(ErrorEnvelope | SetPlayerGroupMembersResponse | None, await self._owner.async_call_generated('set_player_group_members', parameters={'group_id': group_id}, body=body, authenticated=True, typed=True))
+
+    async def set_player_group_members_detailed(self, group_id: int, *, body: SetPlayerGroupMembersPayload) -> Response[ErrorEnvelope | SetPlayerGroupMembersResponse]:
+        """Generated set_player_group_members operation."""
+        return cast(Response[ErrorEnvelope | SetPlayerGroupMembersResponse], await self._owner.async_call_generated('set_player_group_members', parameters={'group_id': group_id}, body=body, authenticated=True, detailed=True))
+
     async def set_plugin_status(self, plugin_name: str, *, body: PluginStatusSetPayload) -> ErrorEnvelope | SetPluginStatusResponse | None:
         """Generated set_plugin_status operation."""
         return cast(ErrorEnvelope | SetPluginStatusResponse | None, await self._owner.async_call_generated('set_plugin_status', parameters={'plugin_name': plugin_name}, body=body, authenticated=True, typed=True))
@@ -2008,6 +2069,22 @@ class RestClient:
     async def update_player_detailed(self, player_id: int, *, body: UpdatePlayerPayload) -> Response[ErrorEnvelope | UpdatePlayerResponse]:
         """Generated update_player operation."""
         return cast(Response[ErrorEnvelope | UpdatePlayerResponse], await self._owner.async_call_generated('update_player', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
+
+    async def update_player_access(self, player_id: int, *, body: UpdatePlayerAccessPayload) -> ErrorEnvelope | UpdatePlayerAccessResponse | None:
+        """Generated update_player_access operation."""
+        return cast(ErrorEnvelope | UpdatePlayerAccessResponse | None, await self._owner.async_call_generated('update_player_access', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
+
+    async def update_player_access_detailed(self, player_id: int, *, body: UpdatePlayerAccessPayload) -> Response[ErrorEnvelope | UpdatePlayerAccessResponse]:
+        """Generated update_player_access operation."""
+        return cast(Response[ErrorEnvelope | UpdatePlayerAccessResponse], await self._owner.async_call_generated('update_player_access', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
+
+    async def update_player_group(self, group_id: int, *, body: UpdatePlayerGroupPayload) -> ErrorEnvelope | UpdatePlayerGroupResponse | None:
+        """Generated update_player_group operation."""
+        return cast(ErrorEnvelope | UpdatePlayerGroupResponse | None, await self._owner.async_call_generated('update_player_group', parameters={'group_id': group_id}, body=body, authenticated=True, typed=True))
+
+    async def update_player_group_detailed(self, group_id: int, *, body: UpdatePlayerGroupPayload) -> Response[ErrorEnvelope | UpdatePlayerGroupResponse]:
+        """Generated update_player_group operation."""
+        return cast(Response[ErrorEnvelope | UpdatePlayerGroupResponse], await self._owner.async_call_generated('update_player_group', parameters={'group_id': group_id}, body=body, authenticated=True, detailed=True))
 
     async def update_plugin_credentials(self, plugin_name: str, *, body: PluginCredentialsUpdatePayload) -> ErrorEnvelope | UpdatePluginCredentialsResponse | None:
         """Generated update_plugin_credentials operation."""
