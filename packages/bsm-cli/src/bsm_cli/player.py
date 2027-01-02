@@ -5,15 +5,20 @@ import click
 from bsm_api_client.models import (
     AddPlayersPayload,
     AddPlayerWarningPayload,
+    ApplyPlayerGroupPayload,
     BanAddRequest,
     BanPlayerPayload,
     BanRemoveRequest,
+    CreatePlayerGroupPayload,
     KickPlayersPayload,
     LinkPlayerUserPayload,
     MessagePlayersPayload,
     PlayerPayload,
+    PlayerServerAccessUpdate,
     RemovePlayersPayload,
+    SetPlayerGroupMembersPayload,
     TransferPlayersPayload,
+    UpdatePlayerAccessPayload,
     UpdatePlayerPayload,
 )
 from bsm_cli.allowlist import _print_batch_summary
@@ -521,5 +526,257 @@ async def transfer_server_players(
         if ctx.obj.get("json_output"):
             return emit(ctx, response)
         click.secho(response.message or "Transfer initiated.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@player.group("group")
+def player_group():
+    """Manages player groups and bulk-apply operations."""
+    pass
+
+
+@player_group.command("list")
+@click.pass_context
+async def list_player_groups(ctx):
+    """Lists all managed player groups."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_list_player_groups()
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if not response.groups:
+            click.secho("No player groups found.", fg="yellow")
+            return
+        for g in response.groups:
+            click.echo(
+                f"#{g.id} {g.name} ({g.member_count} member(s))"
+                + (f" - {g.description}" if g.description else "")
+            )
+    except Exception as e:
+        fail(e)
+
+
+@player_group.command("create")
+@click.argument("name")
+@click.option("--color", default=None, help="Hex color (e.g. #3b82f6).")
+@click.option("--description", default=None, help="Optional group description.")
+@click.option(
+    "--member",
+    "player_ids",
+    type=int,
+    multiple=True,
+    help="Initial member player ID (repeatable).",
+)
+@click.pass_context
+async def create_player_group(
+    ctx,
+    name: str,
+    color: str | None,
+    description: str | None,
+    player_ids: tuple[int, ...],
+):
+    """Creates a managed player group."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_create_player_group(
+            CreatePlayerGroupPayload(
+                name=name,
+                color=color,
+                description=description,
+                player_ids=list(player_ids),
+            )
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(
+            response.message or f"Created group #{response.group.id} '{name}'.",
+            fg="green",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@player_group.command("delete")
+@click.argument("group_id", type=int)
+@click.pass_context
+async def delete_player_group(ctx, group_id: int):
+    """Deletes a managed player group by ID."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_delete_player_group(group_id)
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or f"Deleted group #{group_id}.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@player_group.command("members")
+@click.argument("group_id", type=int)
+@click.option("--add", "add_ids", type=int, multiple=True, help="Player IDs to add.")
+@click.option(
+    "--remove", "remove_ids", type=int, multiple=True, help="Player IDs to remove."
+)
+@click.pass_context
+async def update_group_members(
+    ctx, group_id: int, add_ids: tuple[int, ...], remove_ids: tuple[int, ...]
+):
+    """Adds or removes player IDs on a player group."""
+    if not add_ids and not remove_ids:
+        raise click.UsageError("Provide at least one --add or --remove player ID.")
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_set_player_group_members(
+            group_id,
+            SetPlayerGroupMembersPayload(
+                add_player_ids=list(add_ids) or None,
+                remove_player_ids=list(remove_ids) or None,
+            ),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or "Updated group members.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@player_group.command("apply")
+@click.argument("group_id", type=int)
+@click.option(
+    "--action",
+    type=click.Choice(
+        [
+            "allowlist_add",
+            "allowlist_remove",
+            "permissions_set",
+            "permissions_remove",
+            "ban_add",
+            "ban_remove",
+        ]
+    ),
+    required=True,
+)
+@click.option("--server", "servers", multiple=True, required=True)
+@click.option(
+    "--permission",
+    type=click.Choice(["visitor", "member", "operator"]),
+    default=None,
+)
+@click.option("--ignores-player-limit", is_flag=True, default=False)
+@click.option("--reason", default=None)
+@click.option("--duration-seconds", type=int, default=None)
+@click.pass_context
+async def apply_player_group(
+    ctx,
+    group_id: int,
+    action: str,
+    servers: tuple[str, ...],
+    permission: str | None,
+    ignores_player_limit: bool,
+    reason: str | None,
+    duration_seconds: int | None,
+):
+    """Bulk-applies a player group to one or more servers."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_apply_player_group(
+            group_id,
+            ApplyPlayerGroupPayload(
+                servers=list(servers),
+                action=action,
+                ignores_player_limit=ignores_player_limit,
+                permission=permission,
+                reason=reason,
+                duration_seconds=duration_seconds,
+            ),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        for item in response.results:
+            click.echo(
+                f"{item.server_name}: {item.status} "
+                f"(applied={len(item.applied)}, skipped={len(item.skipped)})"
+                + (f" - {item.error}" if item.error else "")
+            )
+    except Exception as e:
+        fail(e)
+
+
+@player.group("access")
+def player_access():
+    """Inspects and updates a player's cross-server access matrix."""
+    pass
+
+
+@player_access.command("show")
+@click.argument("player_id", type=int)
+@click.pass_context
+async def show_player_access(ctx, player_id: int):
+    """Displays a player's allowlist, permission, and ban status across all servers."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_player_access(player_id)
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if response.global_ban:
+            click.secho(
+                f"GLOBALLY BANNED: {response.global_ban.reason or 'No reason'}",
+                fg="red",
+            )
+        for srv in response.servers:
+            click.echo(
+                f"{srv.server_name}: allowlist={'yes' if srv.allowlisted else 'no'} | "
+                f"perm={srv.permission_level or '-'} | "
+                f"banned={'yes' if srv.banned else 'no'}"
+            )
+    except Exception as e:
+        fail(e)
+
+
+@player_access.command("set")
+@click.argument("player_id", type=int)
+@click.option("--server", "server_name", required=True)
+@click.option("--allowlist/--no-allowlist", default=None)
+@click.option("--ignores-player-limit", is_flag=True, default=None)
+@click.option(
+    "--permission",
+    type=click.Choice(["visitor", "member", "operator", "none"]),
+    default=None,
+)
+@click.option("--ban/--unban", "banned", default=None)
+@click.option("--reason", default=None)
+@click.pass_context
+async def set_player_access(
+    ctx,
+    player_id: int,
+    server_name: str,
+    allowlist: bool | None,
+    ignores_player_limit: bool | None,
+    permission: str | None,
+    banned: bool | None,
+    reason: str | None,
+):
+    """Updates a player's access settings on a target server."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_update_player_access(
+            player_id,
+            UpdatePlayerAccessPayload(
+                servers=[
+                    PlayerServerAccessUpdate(
+                        server_name=server_name,
+                        allowlisted=allowlist,
+                        ignores_player_limit=ignores_player_limit,
+                        permission_level=permission,
+                        banned=banned,
+                        ban_reason=reason,
+                    )
+                ]
+            ),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or "Updated player access.", fg="green")
     except Exception as e:
         fail(e)
