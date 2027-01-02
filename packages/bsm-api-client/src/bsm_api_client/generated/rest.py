@@ -136,6 +136,8 @@ from .models.list_integration_tokens_status import ListIntegrationTokensStatus
 from .models.list_log_files_response import ListLogFilesResponse
 from .models.list_log_files_scope import ListLogFilesScope
 from .models.list_player_groups_response import ListPlayerGroupsResponse
+from .models.list_players_sort_type_0 import ListPlayersSortType0
+from .models.list_players_status_type_0 import ListPlayersStatusType0
 from .models.list_plugin_credentials_response import ListPluginCredentialsResponse
 from .models.list_schedules_response import ListSchedulesResponse
 from .models.list_server_identity_credentials_response import ListServerIdentityCredentialsResponse
@@ -155,6 +157,8 @@ from .models.marketplace_source_response import MarketplaceSourceResponse
 from .models.marketplace_source_update_payload import MarketplaceSourceUpdatePayload
 from .models.marketplace_sources_list_response import MarketplaceSourcesListResponse
 from .models.marketplace_upgrade_payload import MarketplaceUpgradePayload
+from .models.merge_player_payload import MergePlayerPayload
+from .models.merge_player_response import MergePlayerResponse
 from .models.message_players_payload import MessagePlayersPayload
 from .models.message_players_response import MessagePlayersResponse
 from .models.packet_limit_config_payload import PacketLimitConfigPayload
@@ -1355,13 +1359,13 @@ class RestClient:
         """Generated list_player_groups operation."""
         return cast(Response[ErrorEnvelope | ListPlayerGroupsResponse], await self._owner.async_call_generated('list_player_groups', parameters={}, body=None, authenticated=True, detailed=True))
 
-    async def list_players(self) -> ErrorEnvelope | GetAllKnownPlayersResponse | None:
+    async def list_players(self, *, q: None | str | Unset=UNSET, status: ListPlayersStatusType0 | None | Unset=UNSET, group_id: int | None | Unset=UNSET, server_name: None | str | Unset=UNSET, linked_only: bool | Unset=False, sort: ListPlayersSortType0 | None | Unset=UNSET, limit: int | None | Unset=UNSET, offset: int | Unset=0) -> ErrorEnvelope | GetAllKnownPlayersResponse | None:
         """Generated list_players operation."""
-        return cast(ErrorEnvelope | GetAllKnownPlayersResponse | None, await self._owner.async_call_generated('list_players', parameters={}, body=None, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | GetAllKnownPlayersResponse | None, await self._owner.async_call_generated('list_players', parameters={'q': q, 'status': status, 'group_id': group_id, 'server_name': server_name, 'linked_only': linked_only, 'sort': sort, 'limit': limit, 'offset': offset}, body=None, authenticated=True, typed=True))
 
-    async def list_players_detailed(self) -> Response[ErrorEnvelope | GetAllKnownPlayersResponse]:
+    async def list_players_detailed(self, *, q: None | str | Unset=UNSET, status: ListPlayersStatusType0 | None | Unset=UNSET, group_id: int | None | Unset=UNSET, server_name: None | str | Unset=UNSET, linked_only: bool | Unset=False, sort: ListPlayersSortType0 | None | Unset=UNSET, limit: int | None | Unset=UNSET, offset: int | Unset=0) -> Response[ErrorEnvelope | GetAllKnownPlayersResponse]:
         """Generated list_players operation."""
-        return cast(Response[ErrorEnvelope | GetAllKnownPlayersResponse], await self._owner.async_call_generated('list_players', parameters={}, body=None, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | GetAllKnownPlayersResponse], await self._owner.async_call_generated('list_players', parameters={'q': q, 'status': status, 'group_id': group_id, 'server_name': server_name, 'linked_only': linked_only, 'sort': sort, 'limit': limit, 'offset': offset}, body=None, authenticated=True, detailed=True))
 
     async def list_plugin_credentials(self) -> ErrorEnvelope | ListPluginCredentialsResponse | None:
         """Generated list_plugin_credentials operation."""
@@ -1506,6 +1510,14 @@ class RestClient:
     async def manage_server_snapshot_detailed(self, server_name: str, backup_id: str, *, body: SnapshotManagePayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated manage_server_snapshot operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('manage_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
+
+    async def merge_players(self, player_id: int, *, body: MergePlayerPayload) -> ErrorEnvelope | MergePlayerResponse | None:
+        """Generated merge_players operation."""
+        return cast(ErrorEnvelope | MergePlayerResponse | None, await self._owner.async_call_generated('merge_players', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
+
+    async def merge_players_detailed(self, player_id: int, *, body: MergePlayerPayload) -> Response[ErrorEnvelope | MergePlayerResponse]:
+        """Generated merge_players operation."""
+        return cast(Response[ErrorEnvelope | MergePlayerResponse], await self._owner.async_call_generated('merge_players', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
 
     async def message_server_players(self, server_name: str, *, body: MessagePlayersPayload) -> ErrorEnvelope | MessagePlayersResponse | None:
         """Generated message_server_players operation."""
@@ -1875,13 +1887,13 @@ class RestClient:
         """Generated save_server_identity_credential operation."""
         return cast(Response[ErrorEnvelope | SaveServerIdentityCredentialResponse], await self._owner.async_call_generated('save_server_identity_credential', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
 
-    async def scan_players(self) -> ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None:
+    async def scan_players(self, *, include_allowlist: bool | Unset=True) -> ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None:
         """Generated scan_players operation."""
-        return cast(ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None, await self._owner.async_call_generated('scan_players', parameters={}, body=None, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None, await self._owner.async_call_generated('scan_players', parameters={'include_allowlist': include_allowlist}, body=None, authenticated=True, typed=True))
 
-    async def scan_players_detailed(self) -> Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse]:
+    async def scan_players_detailed(self, *, include_allowlist: bool | Unset=True) -> Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse]:
         """Generated scan_players operation."""
-        return cast(Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse], await self._owner.async_call_generated('scan_players', parameters={}, body=None, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse], await self._owner.async_call_generated('scan_players', parameters={'include_allowlist': include_allowlist}, body=None, authenticated=True, detailed=True))
 
     async def search_log_file(self, filename: str, *, search: str, scope: SearchLogFileScope | Unset=SearchLogFileScope.SERVER, server_name: None | str | Unset=UNSET, max_matches: int | Unset=500) -> ErrorEnvelope | LogRawSearchResponse | None:
         """Generated search_log_file operation."""

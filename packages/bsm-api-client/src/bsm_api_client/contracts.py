@@ -1742,6 +1742,13 @@ class MarketplaceUpgradePayload(ContractModel):
     )
 
 
+class MergePlayerPayload(ContractModel):
+    """Request payload for merging a source player record into a target player record."""
+
+    model_config = ConfigDict(extra="forbid")
+    target_player_id: int = Field(..., ge=1, title="Target Player Id")
+
+
 class MessagePlayersPayload(ContractModel):
     """Request payload for sending a private message/title to online players."""
 
@@ -4770,6 +4777,16 @@ class MarketplaceCatalogResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class MergePlayerResponse(ContractModel):
+    """Response model for merging two duplicate player records."""
+
+    model_config = ConfigDict(extra="forbid")
+    merged_from_id: int = Field(..., title="Merged From Id")
+    message: str | None = Field(None, title="Message")
+    player: KnownPlayerInfo
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class MessagePlayersResponse(ContractModel):
     """Batch response for messaging online players."""
 
@@ -5279,6 +5296,7 @@ class GetAllKnownPlayersResponse(ContractModel):
     message: str | None = Field(None, title="Message")
     players: list[KnownPlayerInfo] = Field(..., title="Players")
     status: Literal["success"] = Field("success", title="Status")
+    total: int | None = Field(0, ge=0, title="Total")
 
 
 class GetAllServersDataResponse(ContractModel):

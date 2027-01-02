@@ -10,22 +10,32 @@ from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
 from ...models.scan_and_update_player_db_response import ScanAndUpdatePlayerDbResponse
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
-    
+    *,
+    include_allowlist: bool | Unset = True,
+
 ) -> dict[str, Any]:
     
 
     
 
-    
+    params: dict[str, Any] = {}
+
+    params["include_allowlist"] = include_allowlist
+
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
 
     _kwargs: dict[str, Any] = {
         "method": "put",
         "url": "/api/v1/players/scan",
+        "params": params,
     }
 
 
@@ -122,11 +132,15 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 def sync_detailed(
     *,
     client: AuthenticatedClient,
+    include_allowlist: bool | Unset = True,
 
 ) -> Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse]:
     """Put Scan Players
     
-     Scans all server logs to discover and update the central player database.
+     Scans all server logs (and optionally allowlists) to discover and update the central player
+    database.
+    
+    :param include_allowlist: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -135,7 +149,8 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        include_allowlist=include_allowlist,
+
     )
 
     response = client.get_httpx_client().request(
@@ -147,11 +162,15 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
+    include_allowlist: bool | Unset = True,
 
 ) -> ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None:
     """Put Scan Players
     
-     Scans all server logs to discover and update the central player database.
+     Scans all server logs (and optionally allowlists) to discover and update the central player
+    database.
+    
+    :param include_allowlist: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -161,17 +180,22 @@ def sync(
 
     return sync_detailed(
         client=client,
+include_allowlist=include_allowlist,
 
     ).parsed
 
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
+    include_allowlist: bool | Unset = True,
 
 ) -> Response[ErrorEnvelope | ScanAndUpdatePlayerDbResponse]:
     """Put Scan Players
     
-     Scans all server logs to discover and update the central player database.
+     Scans all server logs (and optionally allowlists) to discover and update the central player
+    database.
+    
+    :param include_allowlist: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -180,7 +204,8 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        include_allowlist=include_allowlist,
+
     )
 
     response = await client.get_async_httpx_client().request(
@@ -192,11 +217,15 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
+    include_allowlist: bool | Unset = True,
 
 ) -> ErrorEnvelope | ScanAndUpdatePlayerDbResponse | None:
     """Put Scan Players
     
-     Scans all server logs to discover and update the central player database.
+     Scans all server logs (and optionally allowlists) to discover and update the central player
+    database.
+    
+    :param include_allowlist: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -206,5 +235,6 @@ async def asyncio(
 
     return (await asyncio_detailed(
         client=client,
+include_allowlist=include_allowlist,
 
     )).parsed
