@@ -946,3 +946,96 @@ async def merge_players_cmd(ctx, source_player_id: int, target_player_id: int):
         )
     except Exception as e:
         fail(e)
+
+
+def _format_server_access_flags(srv) -> str:
+    flags = [
+        label
+        for cond, label in (
+            (srv.allowlisted, "allowlisted"),
+            (bool(srv.permission_level), str(srv.permission_level or "")),
+            (srv.banned, "BANNED"),
+        )
+        if cond
+    ]
+    return ", ".join(flags) or "default"
+
+
+@player.command("me")
+@click.pass_context
+async def my_player_profile_cmd(ctx):
+    """Displays the authenticated user's linked Bedrock player profile(s) and stats."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_my_player_profile()
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if not response.players:
+            click.secho("No Bedrock players are linked to your account.", fg="yellow")
+            return
+        for prof in response.players:
+            hours = prof.total_playtime_seconds / 3600.0
+            status_str = (
+                f"ONLINE ({', '.join(prof.player.online_servers)})"
+                if prof.player.is_online
+                else "offline"
+            )
+            click.secho(
+                f"{prof.player.name} [{status_str}]",
+                fg="green" if prof.player.is_online else "cyan",
+                bold=True,
+            )
+            click.echo(
+                f"  Playtime: {hours:.1f}h ({prof.total_sessions} sessions)  "
+                f"Active warnings: {prof.player.active_warnings}"
+            )
+            for srv in prof.server_access:
+                click.echo(
+                    f"    - {srv.server_name}: {_format_server_access_flags(srv)}"
+                )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("moderation-prune")
+@click.option(
+    "--days",
+    "older_than_days",
+    type=int,
+    default=0,
+    show_default=True,
+    help="Prune moderation events older than N days (0 = ignore age).",
+)
+@click.option(
+    "--voided-only",
+    is_flag=True,
+    default=False,
+    help="Only prune permanently voided moderation events.",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    default=False,
+    help="Preview how many events would be pruned without deleting.",
+)
+@click.pass_context
+async def prune_moderation_cmd(
+    ctx, older_than_days: int, voided_only: bool, dry_run: bool
+):
+    """Previews or prunes old/voided player moderation log entries."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_prune_player_moderation_events(
+            older_than_days=older_than_days,
+            voided_only=voided_only,
+            dry_run=dry_run,
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(
+            response.message
+            or f"{'Would prune' if dry_run else 'Pruned'} {response.pruned_count} event(s).",
+            fg="yellow" if dry_run else "green",
+        )
+    except Exception as e:
+        fail(e)
