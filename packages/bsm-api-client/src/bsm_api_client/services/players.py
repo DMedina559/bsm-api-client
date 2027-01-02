@@ -7,11 +7,17 @@ from ..models import (
     AddPlayersPayload,
     AddPlayerWarningPayload,
     AddPlayerWarningResponse,
+    ApplyPlayerGroupPayload,
+    ApplyPlayerGroupResponse,
     BanAddRequest,
     BanRemoveRequest,
+    CreatePlayerGroupPayload,
+    CreatePlayerGroupResponse,
     DeletePlayerCustomValueResponse,
+    DeletePlayerGroupResponse,
     GetAllKnownPlayersResponse,
     GetGlobalBansResponse,
+    GetPlayerAccessResponse,
     GetPlayerCustomValueResponse,
     GetPlayerHistoryResponse,
     GetPlayerModerationResponse,
@@ -20,6 +26,7 @@ from ..models import (
     KickPlayersResponse,
     LinkPlayerUserPayload,
     LinkPlayerUserResponse,
+    ListPlayerGroupsResponse,
     MessagePlayersPayload,
     MessagePlayersResponse,
     PlayerCustomValuePayload,
@@ -28,8 +35,16 @@ from ..models import (
     RemovePlayersResponse,
     ScanAndUpdatePlayerDbResponse,
     SetPlayerCustomValueResponse,
+    SetPlayerGroupMembersPayload,
+    SetPlayerGroupMembersResponse,
     TransferPlayersPayload,
     TransferPlayersResponse,
+    UpdatePlayerAccessPayload,
+    UpdatePlayerAccessResponse,
+    UpdatePlayerGroupPayload,
+    UpdatePlayerGroupResponse,
+    UpdatePlayerModerationPayload,
+    UpdatePlayerModerationResponse,
     UpdatePlayerPayload,
     UpdatePlayerResponse,
 )
@@ -327,6 +342,29 @@ class PlayersService(Service):
             parse_response(AddPlayerWarningResponse, response),
         )
 
+    async def async_update_player_moderation_event(
+        self,
+        player_id: int,
+        event_id: int,
+        payload: UpdatePlayerModerationPayload,
+    ) -> UpdatePlayerModerationResponse:
+        """Updates the resolution status (active, disputed, voided) of a moderation event."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        if event_id < 1:
+            raise ValueError("Event ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "update_player_moderation_event",
+            parameters={"player_id": player_id, "event_id": event_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            UpdatePlayerModerationResponse,
+            parse_response(UpdatePlayerModerationResponse, response),
+        )
+
     async def async_get_global_bans(
         self, *, include_expired: bool = True
     ) -> GetGlobalBansResponse:
@@ -418,4 +456,133 @@ class PlayersService(Service):
         return cast(
             TransferPlayersResponse,
             parse_response(TransferPlayersResponse, response),
+        )
+
+    async def async_list_player_groups(self) -> ListPlayerGroupsResponse:
+        """Returns all managed player groups with member IDs."""
+        response = await self.async_call_generated(
+            "list_player_groups", authenticated=True, typed=True
+        )
+        return cast(
+            ListPlayerGroupsResponse,
+            parse_response(ListPlayerGroupsResponse, response),
+        )
+
+    async def async_create_player_group(
+        self, payload: CreatePlayerGroupPayload
+    ) -> CreatePlayerGroupResponse:
+        """Creates a managed player group."""
+        response = await self.async_call_generated(
+            "create_player_group",
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            CreatePlayerGroupResponse,
+            parse_response(CreatePlayerGroupResponse, response),
+        )
+
+    async def async_update_player_group(
+        self, group_id: int, payload: UpdatePlayerGroupPayload
+    ) -> UpdatePlayerGroupResponse:
+        """Updates a managed player group's metadata."""
+        if group_id < 1:
+            raise ValueError("Group ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "update_player_group",
+            parameters={"group_id": group_id},
+            body=payload.model_dump(mode="json", exclude_unset=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            UpdatePlayerGroupResponse,
+            parse_response(UpdatePlayerGroupResponse, response),
+        )
+
+    async def async_delete_player_group(
+        self, group_id: int
+    ) -> DeletePlayerGroupResponse:
+        """Deletes a managed player group by ID."""
+        if group_id < 1:
+            raise ValueError("Group ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "delete_player_group",
+            parameters={"group_id": group_id},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            DeletePlayerGroupResponse,
+            parse_response(DeletePlayerGroupResponse, response),
+        )
+
+    async def async_set_player_group_members(
+        self, group_id: int, payload: SetPlayerGroupMembersPayload
+    ) -> SetPlayerGroupMembersResponse:
+        """Replaces, adds, or removes members on a managed player group."""
+        if group_id < 1:
+            raise ValueError("Group ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "set_player_group_members",
+            parameters={"group_id": group_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            SetPlayerGroupMembersResponse,
+            parse_response(SetPlayerGroupMembersResponse, response),
+        )
+
+    async def async_apply_player_group(
+        self, group_id: int, payload: ApplyPlayerGroupPayload
+    ) -> ApplyPlayerGroupResponse:
+        """Bulk-applies a player group to selected servers."""
+        if group_id < 1:
+            raise ValueError("Group ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "apply_player_group",
+            parameters={"group_id": group_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            ApplyPlayerGroupResponse,
+            parse_response(ApplyPlayerGroupResponse, response),
+        )
+
+    async def async_get_player_access(self, player_id: int) -> GetPlayerAccessResponse:
+        """Returns a player's cross-server allowlist, permission, and ban matrix."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "get_player_access",
+            parameters={"player_id": player_id},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerAccessResponse,
+            parse_response(GetPlayerAccessResponse, response),
+        )
+
+    async def async_update_player_access(
+        self, player_id: int, payload: UpdatePlayerAccessPayload
+    ) -> UpdatePlayerAccessResponse:
+        """Updates a player's allowlist, permission level, or ban status across servers."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "update_player_access",
+            parameters={"player_id": player_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            UpdatePlayerAccessResponse,
+            parse_response(UpdatePlayerAccessResponse, response),
         )
