@@ -26444,7 +26444,6 @@
         ],
         "summary": "Post Add Global Ban",
         "tags": [
-          "Server Access",
           "Player Management"
         ],
         "x-bsm-access": {
@@ -26596,7 +26595,6 @@
         ],
         "summary": "Get Global Bans",
         "tags": [
-          "Server Access",
           "Player Management"
         ],
         "x-bsm-access": {
@@ -26746,7 +26744,6 @@
         ],
         "summary": "Delete Remove Global Ban",
         "tags": [
-          "Server Access",
           "Player Management"
         ],
         "x-bsm-access": {
