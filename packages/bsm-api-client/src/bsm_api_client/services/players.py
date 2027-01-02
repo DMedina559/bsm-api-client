@@ -18,8 +18,10 @@ from ..models import (
     GetAllKnownPlayersResponse,
     GetGlobalBansResponse,
     GetPlayerAccessResponse,
+    GetPlayerActivityResponse,
     GetPlayerCustomValueResponse,
     GetPlayerHistoryResponse,
+    GetPlayerLeaderboardResponse,
     GetPlayerModerationResponse,
     GetPlayerResponse,
     KickPlayersPayload,
@@ -195,20 +197,39 @@ class PlayersService(Service):
         )
 
     async def async_get_player_history(
-        self, player_id: int, *, limit: int | None = None
+        self,
+        player_id: int,
+        *,
+        limit: int | None = None,
+        offset: int | None = None,
+        server_name: str | None = None,
+        since: str | None = None,
+        until: str | None = None,
     ) -> GetPlayerHistoryResponse:
-        """Gets presence, session, and name history for a player.
+        """Gets lifetime playtime rollups and paginated/filtered session history for a player.
 
         :param player_id: The player's numeric database ID.
-        :param limit: Optional maximum number of recent sessions to return.
+        :param limit: Optional maximum number of sessions to return.
+        :param offset: Optional pagination offset.
+        :param server_name: Optional server filter.
+        :param since: Optional ISO-8601 lower bound for session start time.
+        :param until: Optional ISO-8601 upper bound for session start time.
         :returns: ``GetPlayerHistoryResponse``.
         :raises ValueError: If ``player_id`` is less than ``1``.
         """
         if player_id < 1:
             raise ValueError("Player ID must be a positive integer.")
-        parameters: dict[str, int] = {"player_id": player_id}
+        parameters: dict[str, int | str] = {"player_id": player_id}
         if limit is not None:
             parameters["limit"] = limit
+        if offset is not None:
+            parameters["offset"] = offset
+        if server_name is not None:
+            parameters["server_name"] = server_name
+        if since is not None:
+            parameters["since"] = since
+        if until is not None:
+            parameters["until"] = until
         _LOGGER.debug("Fetching history for player ID %s", player_id)
         response = await self.async_call_generated(
             "get_player_history",
@@ -219,6 +240,56 @@ class PlayersService(Service):
         return cast(
             GetPlayerHistoryResponse,
             parse_response(GetPlayerHistoryResponse, response),
+        )
+
+    async def async_get_player_leaderboard(
+        self,
+        *,
+        metric: str = "playtime",
+        server_name: str | None = None,
+        window_days: int | None = None,
+        limit: int = 25,
+    ) -> GetPlayerLeaderboardResponse:
+        """Returns top players ranked by playtime or session count."""
+        parameters: dict[str, int | str] = {"metric": metric, "limit": limit}
+        if server_name is not None:
+            parameters["server_name"] = server_name
+        if window_days is not None:
+            parameters["window_days"] = window_days
+        response = await self.async_call_generated(
+            "get_player_leaderboard",
+            parameters=parameters,
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerLeaderboardResponse,
+            parse_response(GetPlayerLeaderboardResponse, response),
+        )
+
+    async def async_get_player_activity(
+        self,
+        *,
+        server_name: str | None = None,
+        inactive_days: int = 30,
+        inactive_limit: int = 50,
+    ) -> GetPlayerActivityResponse:
+        """Returns active unique player counts, peak concurrency, and inactive players."""
+        parameters: dict[str, int | str] = {
+            "inactive_days": inactive_days,
+            "inactive_limit": inactive_limit,
+        }
+        if server_name is not None:
+            parameters["server_name"] = server_name
+        response = await self.async_call_generated(
+            "get_player_activity",
+            parameters=parameters,
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerActivityResponse,
+            parse_response(GetPlayerActivityResponse, response),
         )
 
     async def async_get_player_custom_value(

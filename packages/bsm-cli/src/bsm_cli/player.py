@@ -827,3 +827,100 @@ async def set_player_access(
         click.secho(response.message or "Updated player access.", fg="green")
     except Exception as e:
         fail(e)
+
+
+@player.command("leaderboard")
+@click.option(
+    "--metric",
+    type=click.Choice(["playtime", "sessions"]),
+    default="playtime",
+    show_default=True,
+    help="Ranking metric.",
+)
+@click.option("--server", "server_name", default=None, help="Filter by server name.")
+@click.option(
+    "--days",
+    "window_days",
+    type=int,
+    default=None,
+    help="Time window in days (omit for all-time).",
+)
+@click.option("--limit", type=int, default=25, show_default=True)
+@click.pass_context
+async def player_leaderboard(
+    ctx, metric: str, server_name: str | None, window_days: int | None, limit: int
+):
+    """Displays top players ranked by playtime or session count."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_player_leaderboard(
+            metric=metric,
+            server_name=server_name,
+            window_days=window_days,
+            limit=limit,
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if not response.entries:
+            click.secho("No leaderboard data found.", fg="yellow")
+            return
+        for entry in response.entries:
+            hours = entry.total_playtime_seconds / 3600.0
+            click.echo(
+                f"#{entry.rank:>2}  {entry.name:<20}  {hours:>6.1f}h  "
+                f"({entry.total_sessions} sessions)"
+            )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("activity")
+@click.option("--server", "server_name", default=None, help="Filter by server name.")
+@click.option("--inactive-days", type=int, default=30, show_default=True)
+@click.option("--inactive-limit", type=int, default=50, show_default=True)
+@click.pass_context
+async def player_activity(
+    ctx, server_name: str | None, inactive_days: int, inactive_limit: int
+):
+    """Displays active player counts, peak concurrency, and inactive players."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_player_activity(
+            server_name=server_name,
+            inactive_days=inactive_days,
+            inactive_limit=inactive_limit,
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        hours = response.total_playtime_seconds / 3600.0
+        click.secho(
+            f"Activity Summary ({response.server_name or 'All Servers'}):",
+            fg="cyan",
+            bold=True,
+        )
+        click.echo(f"  Known Players:       {response.total_known_players}")
+        click.echo(
+            f"  Active (7d / 30d):   {response.active_7d} / {response.active_30d}"
+        )
+        click.echo(
+            f"  Lifetime Playtime:   {hours:.1f}h ({response.total_sessions} sessions)"
+        )
+        click.echo(
+            f"  Peak Concurrent 30d: {response.peak_concurrent_30d}"
+            + (
+                f" ({response.peak_concurrent_at})"
+                if response.peak_concurrent_at
+                else ""
+            )
+        )
+        if response.inactive_players:
+            click.secho(
+                f"\nInactive > {response.inactive_days}d ({len(response.inactive_players)}):",
+                fg="yellow",
+            )
+            for p in response.inactive_players:
+                click.echo(
+                    f"  - {p.name} ({p.days_inactive}d inactive, last on {p.last_server or 'unknown'})"
+                )
+    except Exception as e:
+        fail(e)

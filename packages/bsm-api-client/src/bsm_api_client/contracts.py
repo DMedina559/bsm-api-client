@@ -1224,6 +1224,19 @@ class HealthCheck(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class InactivePlayerInfo(ContractModel):
+    """Summary of an inactive player candidate."""
+
+    model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
+    days_inactive: int = Field(..., ge=0, title="Days Inactive")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    last_server: str | None = Field(None, title="Last Server")
+    name: str = Field(..., title="Name")
+    player_id: int = Field(..., title="Player Id")
+    xuid: str | None = Field(None, title="Xuid")
+
+
 class InstallConfirmationResponse(ContractModel):
     """Validate and serialize the InstallConfirmationResponse contract."""
 
@@ -1969,6 +1982,20 @@ class PlayerInfo(ContractModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(..., title="Name")
     xuid: str = Field(..., title="Xuid")
+
+
+class PlayerLeaderboardEntry(ContractModel):
+    """Ranked player entry for playtime or session count leaderboards."""
+
+    model_config = ConfigDict(extra="forbid")
+    alias: str | None = Field(None, title="Alias")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    name: str = Field(..., title="Name")
+    player_id: int = Field(..., title="Player Id")
+    rank: int = Field(..., ge=1, title="Rank")
+    total_playtime_seconds: int = Field(..., ge=0, title="Total Playtime Seconds")
+    total_sessions: int = Field(..., ge=0, title="Total Sessions")
+    xuid: str | None = Field(None, title="Xuid")
 
 
 class PlayerModerationEventInfo(ContractModel):
@@ -4416,6 +4443,26 @@ class GetPlayerAccessResponse(ContractModel):
     xuid: str | None = Field(None, title="Xuid")
 
 
+class GetPlayerActivityResponse(ContractModel):
+    """Response model for player activity analytics, peak concurrency, and inactive players."""
+
+    model_config = ConfigDict(extra="forbid")
+    active_30d: int = Field(..., ge=0, title="Active 30D")
+    active_7d: int = Field(..., ge=0, title="Active 7D")
+    inactive_days: int = Field(..., ge=1, title="Inactive Days")
+    inactive_players: list[InactivePlayerInfo] | None = Field(
+        None, title="Inactive Players"
+    )
+    message: str | None = Field(None, title="Message")
+    peak_concurrent_30d: int = Field(..., ge=0, title="Peak Concurrent 30D")
+    peak_concurrent_at: str | None = Field(None, title="Peak Concurrent At")
+    server_name: str | None = Field(None, title="Server Name")
+    status: Literal["success"] = Field("success", title="Status")
+    total_known_players: int = Field(..., ge=0, title="Total Known Players")
+    total_playtime_seconds: int = Field(..., ge=0, title="Total Playtime Seconds")
+    total_sessions: int = Field(..., ge=0, title="Total Sessions")
+
+
 class GetPlayerCustomValueResponse(ContractModel):
     """Response model for reading a player custom key."""
 
@@ -4432,6 +4479,7 @@ class GetPlayerHistoryResponse(ContractModel):
     """Response model for a player's session history, playtime totals, and past gamertags."""
 
     model_config = ConfigDict(extra="forbid")
+    filtered_total: int | None = Field(0, ge=0, title="Filtered Total")
     message: str | None = Field(None, title="Message")
     name_history: list[PlayerNameHistoryEntry] | None = Field(
         None, title="Name History"
@@ -4442,6 +4490,18 @@ class GetPlayerHistoryResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
     total_playtime_seconds: int = Field(..., ge=0, title="Total Playtime Seconds")
     total_sessions: int = Field(..., ge=0, title="Total Sessions")
+
+
+class GetPlayerLeaderboardResponse(ContractModel):
+    """Response model for player playtime/sessions leaderboard."""
+
+    model_config = ConfigDict(extra="forbid")
+    entries: list[PlayerLeaderboardEntry] | None = Field(None, title="Entries")
+    message: str | None = Field(None, title="Message")
+    metric: Literal["playtime", "sessions"] = Field(..., title="Metric")
+    server_name: str | None = Field(None, title="Server Name")
+    status: Literal["success"] = Field("success", title="Status")
+    window_days: int | None = Field(None, title="Window Days")
 
 
 class GetPlayerModerationResponse(ContractModel):

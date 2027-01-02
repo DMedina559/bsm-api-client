@@ -97,8 +97,11 @@ from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKin
 from .models.get_packet_limit_config_response import GetPacketLimitConfigResponse
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_player_access_response import GetPlayerAccessResponse
+from .models.get_player_activity_response import GetPlayerActivityResponse
 from .models.get_player_custom_value_response import GetPlayerCustomValueResponse
 from .models.get_player_history_response import GetPlayerHistoryResponse
+from .models.get_player_leaderboard_metric import GetPlayerLeaderboardMetric
+from .models.get_player_leaderboard_response import GetPlayerLeaderboardResponse
 from .models.get_player_moderation_action_type_0 import GetPlayerModerationActionType0
 from .models.get_player_moderation_response import GetPlayerModerationResponse
 from .models.get_player_response import GetPlayerResponse
@@ -936,6 +939,14 @@ class RestClient:
         """Generated get_player_access operation."""
         return cast(Response[ErrorEnvelope | GetPlayerAccessResponse], await self._owner.async_call_generated('get_player_access', parameters={'player_id': player_id}, body=None, authenticated=True, detailed=True))
 
+    async def get_player_activity(self, *, server_name: None | str | Unset=UNSET, inactive_days: int | Unset=30, inactive_limit: int | Unset=50) -> ErrorEnvelope | GetPlayerActivityResponse | None:
+        """Generated get_player_activity operation."""
+        return cast(ErrorEnvelope | GetPlayerActivityResponse | None, await self._owner.async_call_generated('get_player_activity', parameters={'server_name': server_name, 'inactive_days': inactive_days, 'inactive_limit': inactive_limit}, body=None, authenticated=True, typed=True))
+
+    async def get_player_activity_detailed(self, *, server_name: None | str | Unset=UNSET, inactive_days: int | Unset=30, inactive_limit: int | Unset=50) -> Response[ErrorEnvelope | GetPlayerActivityResponse]:
+        """Generated get_player_activity operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerActivityResponse], await self._owner.async_call_generated('get_player_activity', parameters={'server_name': server_name, 'inactive_days': inactive_days, 'inactive_limit': inactive_limit}, body=None, authenticated=True, detailed=True))
+
     async def get_player_custom_value(self, player_id: int, key: str) -> ErrorEnvelope | GetPlayerCustomValueResponse | None:
         """Generated get_player_custom_value operation."""
         return cast(ErrorEnvelope | GetPlayerCustomValueResponse | None, await self._owner.async_call_generated('get_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, typed=True))
@@ -944,13 +955,21 @@ class RestClient:
         """Generated get_player_custom_value operation."""
         return cast(Response[ErrorEnvelope | GetPlayerCustomValueResponse], await self._owner.async_call_generated('get_player_custom_value', parameters={'player_id': player_id, 'key': key}, body=None, authenticated=True, detailed=True))
 
-    async def get_player_history(self, player_id: int, *, limit: int | Unset=50) -> ErrorEnvelope | GetPlayerHistoryResponse | None:
+    async def get_player_history(self, player_id: int, *, limit: int | Unset=50, offset: int | Unset=0, server_name: None | str | Unset=UNSET, since: None | str | Unset=UNSET, until: None | str | Unset=UNSET) -> ErrorEnvelope | GetPlayerHistoryResponse | None:
         """Generated get_player_history operation."""
-        return cast(ErrorEnvelope | GetPlayerHistoryResponse | None, await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit}, body=None, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | GetPlayerHistoryResponse | None, await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit, 'offset': offset, 'server_name': server_name, 'since': since, 'until': until}, body=None, authenticated=True, typed=True))
 
-    async def get_player_history_detailed(self, player_id: int, *, limit: int | Unset=50) -> Response[ErrorEnvelope | GetPlayerHistoryResponse]:
+    async def get_player_history_detailed(self, player_id: int, *, limit: int | Unset=50, offset: int | Unset=0, server_name: None | str | Unset=UNSET, since: None | str | Unset=UNSET, until: None | str | Unset=UNSET) -> Response[ErrorEnvelope | GetPlayerHistoryResponse]:
         """Generated get_player_history operation."""
-        return cast(Response[ErrorEnvelope | GetPlayerHistoryResponse], await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit}, body=None, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | GetPlayerHistoryResponse], await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit, 'offset': offset, 'server_name': server_name, 'since': since, 'until': until}, body=None, authenticated=True, detailed=True))
+
+    async def get_player_leaderboard(self, *, metric: GetPlayerLeaderboardMetric | Unset=GetPlayerLeaderboardMetric.PLAYTIME, server_name: None | str | Unset=UNSET, window_days: int | None | Unset=UNSET, limit: int | Unset=25) -> ErrorEnvelope | GetPlayerLeaderboardResponse | None:
+        """Generated get_player_leaderboard operation."""
+        return cast(ErrorEnvelope | GetPlayerLeaderboardResponse | None, await self._owner.async_call_generated('get_player_leaderboard', parameters={'metric': metric, 'server_name': server_name, 'window_days': window_days, 'limit': limit}, body=None, authenticated=True, typed=True))
+
+    async def get_player_leaderboard_detailed(self, *, metric: GetPlayerLeaderboardMetric | Unset=GetPlayerLeaderboardMetric.PLAYTIME, server_name: None | str | Unset=UNSET, window_days: int | None | Unset=UNSET, limit: int | Unset=25) -> Response[ErrorEnvelope | GetPlayerLeaderboardResponse]:
+        """Generated get_player_leaderboard operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerLeaderboardResponse], await self._owner.async_call_generated('get_player_leaderboard', parameters={'metric': metric, 'server_name': server_name, 'window_days': window_days, 'limit': limit}, body=None, authenticated=True, detailed=True))
 
     async def get_player_moderation(self, player_id: int, *, action: GetPlayerModerationActionType0 | None | Unset=UNSET, limit: int | Unset=50, offset: int | Unset=0) -> ErrorEnvelope | GetPlayerModerationResponse | None:
         """Generated get_player_moderation operation."""
