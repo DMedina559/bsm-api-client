@@ -4,9 +4,16 @@ import click
 
 from bsm_api_client.models import (
     AddPlayersPayload,
+    AddPlayerWarningPayload,
+    BanAddRequest,
+    BanPlayerPayload,
+    BanRemoveRequest,
+    KickPlayersPayload,
     LinkPlayerUserPayload,
+    MessagePlayersPayload,
     PlayerPayload,
     RemovePlayersPayload,
+    TransferPlayersPayload,
     UpdatePlayerPayload,
 )
 from bsm_cli.allowlist import _print_batch_summary
@@ -280,5 +287,239 @@ async def remove_players(ctx, player_ids):
             applied_label="Removed player IDs",
             skipped_label="Skipped (not found)",
         )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("warn")
+@click.argument("player_id", type=int)
+@click.argument("reason")
+@click.option("--server", "server_name", default=None, help="Optional server scope.")
+@click.pass_context
+async def warn_player(ctx, player_id: int, reason: str, server_name: str | None):
+    """Issues an administrative warning/strike against a known player."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_add_player_warning(
+            player_id, AddPlayerWarningPayload(reason=reason, server_name=server_name)
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(
+            response.message or f"Recorded warning for player ID {player_id}.",
+            fg="green",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("moderation")
+@click.argument("player_id", type=int)
+@click.option(
+    "--action",
+    type=click.Choice(["ban", "unban", "kick", "warn"]),
+    default=None,
+    help="Filter events by moderation action type.",
+)
+@click.option("--limit", type=int, default=50, show_default=True)
+@click.pass_context
+async def show_player_moderation(ctx, player_id: int, action: str | None, limit: int):
+    """Displays recorded moderation history for a known player."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_player_moderation(
+            player_id, action=action, limit=limit
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if not response.events:
+            click.secho("No moderation events found.", fg="yellow")
+            return
+        for ev in response.events:
+            scope = ev.server_name or "Global"
+            actor = ev.actor_username or "-"
+            click.echo(
+                f"[{ev.created_at}] {ev.action.upper()} ({scope}) by {actor}: "
+                f"{ev.reason or '-'}"
+            )
+    except Exception as e:
+        fail(e)
+
+
+@player.group("global-ban")
+def global_ban():
+    """Manages global (all-server) player bans."""
+    pass
+
+
+@global_ban.command("list")
+@click.option(
+    "--active-only",
+    is_flag=True,
+    help="Only show non-expired global bans.",
+)
+@click.pass_context
+async def list_global_bans(ctx, active_only: bool):
+    """Lists all global player bans."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_get_global_bans(
+            include_expired=not active_only
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        if not response.bans:
+            click.secho("No global bans found.", fg="yellow")
+            return
+        for b in response.bans:
+            exp = b.expires_at or "Permanent"
+            click.echo(
+                f"{b.player_name} ({b.xuid}) | Reason: {b.reason or '-'} | Expires: {exp}"
+            )
+    except Exception as e:
+        fail(e)
+
+
+@global_ban.command("add")
+@click.argument("entries", nargs=-1, required=True)
+@click.option("--reason", default=None, help="Optional ban reason.")
+@click.option(
+    "--duration-seconds",
+    type=int,
+    default=None,
+    help="Optional temporary ban duration in seconds (auto-schedules unban).",
+)
+@click.pass_context
+async def add_global_ban(
+    ctx, entries: tuple[str, ...], reason: str | None, duration_seconds: int | None
+):
+    """Adds one or more players (Gamertag:XUID) to the global ban list."""
+    client = get_client(ctx)
+    try:
+        parsed = [_parse_player_entry(raw) for raw in entries]
+        payload = BanAddRequest(
+            players=[
+                BanPlayerPayload(
+                    name=p.name,
+                    xuid=p.xuid or "",
+                    reason=reason,
+                    duration_seconds=duration_seconds,
+                )
+                for p in parsed
+            ]
+        )
+        response = await client.players.async_add_global_ban(payload)
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        _print_batch_summary(
+            response,
+            applied_label="Globally banned XUIDs",
+            skipped_label="Skipped (unchanged)",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@global_ban.command("remove")
+@click.argument("xuids", nargs=-1, required=True)
+@click.option("--reason", default=None, help="Optional unban reason.")
+@click.pass_context
+async def remove_global_ban(ctx, xuids: tuple[str, ...], reason: str | None):
+    """Removes one or more XUIDs from the global ban list."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_remove_global_ban(
+            BanRemoveRequest(players=list(xuids), reason=reason)
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        _print_batch_summary(
+            response,
+            applied_label="Unbanned XUIDs",
+            skipped_label="Skipped (not found)",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("kick")
+@click.argument("server_name")
+@click.argument("players", nargs=-1, required=True)
+@click.option("--reason", default=None, help="Optional kick reason.")
+@click.pass_context
+async def kick_server_players(
+    ctx, server_name: str, players: tuple[str, ...], reason: str | None
+):
+    """Kicks one or more online players from a running server."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_kick_server_players(
+            server_name, KickPlayersPayload(players=list(players), reason=reason)
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or "Kick command executed.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@player.command("message")
+@click.argument("server_name")
+@click.argument("players", nargs=-1, required=True)
+@click.option("--message", "text", required=True, help="Message text to send.")
+@click.option(
+    "--mode",
+    type=click.Choice(["tell", "title", "actionbar"]),
+    default="tell",
+    show_default=True,
+)
+@click.pass_context
+async def message_server_players(
+    ctx, server_name: str, players: tuple[str, ...], text: str, mode: str
+):
+    """Sends a whisper, title, or actionbar message to online players."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_message_server_players(
+            server_name,
+            MessagePlayersPayload(players=list(players), message=text, mode=mode),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or "Message sent.", fg="green")
+    except Exception as e:
+        fail(e)
+
+
+@player.command("transfer")
+@click.argument("server_name")
+@click.argument("players", nargs=-1, required=True)
+@click.option("--target-server", default=None, help="Target BSM server name.")
+@click.option("--host", default=None, help="Target hostname or IP.")
+@click.option("--port", type=int, default=None, help="Target port (1-65535).")
+@click.pass_context
+async def transfer_server_players(
+    ctx,
+    server_name: str,
+    players: tuple[str, ...],
+    target_server: str | None,
+    host: str | None,
+    port: int | None,
+):
+    """Transfers one or more online players to another server or host:port."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_transfer_server_players(
+            server_name,
+            TransferPlayersPayload(
+                players=list(players),
+                target_server=target_server,
+                host=host,
+                port=port,
+            ),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(response.message or "Transfer initiated.", fg="green")
     except Exception as e:
         fail(e)
