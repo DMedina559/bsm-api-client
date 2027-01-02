@@ -19,6 +19,10 @@ def _get_kwargs(
     player_id: int,
     *,
     limit: int | Unset = 50,
+    offset: int | Unset = 0,
+    server_name: None | str | Unset = UNSET,
+    since: None | str | Unset = UNSET,
+    until: None | str | Unset = UNSET,
 
 ) -> dict[str, Any]:
     
@@ -28,6 +32,29 @@ def _get_kwargs(
     params: dict[str, Any] = {}
 
     params["limit"] = limit
+
+    params["offset"] = offset
+
+    json_server_name: None | str | Unset
+    if isinstance(server_name, Unset):
+        json_server_name = UNSET
+    else:
+        json_server_name = server_name
+    params["server_name"] = json_server_name
+
+    json_since: None | str | Unset
+    if isinstance(since, Unset):
+        json_since = UNSET
+    else:
+        json_since = since
+    params["since"] = json_since
+
+    json_until: None | str | Unset
+    if isinstance(until, Unset):
+        json_until = UNSET
+    else:
+        json_until = until
+    params["until"] = json_until
 
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
@@ -135,14 +162,22 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     limit: int | Unset = 50,
+    offset: int | Unset = 0,
+    server_name: None | str | Unset = UNSET,
+    since: None | str | Unset = UNSET,
+    until: None | str | Unset = UNSET,
 
 ) -> Response[ErrorEnvelope | GetPlayerHistoryResponse]:
     """Get Single Player History
     
-     Return session history and per-server playtime totals for a player.
+     Return lifetime playtime totals and paginated/filtered session history for a player.
     
     :param player_id: Value supplied to the operation.
     :param limit: Default: 50.
+    :param offset: Default: 0.
+    :param server_name: Value supplied to the operation.
+    :param since: Value supplied to the operation.
+    :param until: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -153,6 +188,10 @@ def sync_detailed(
     kwargs = _get_kwargs(
         player_id=player_id,
 limit=limit,
+offset=offset,
+server_name=server_name,
+since=since,
+until=until,
 
     )
 
@@ -167,14 +206,22 @@ def sync(
     *,
     client: AuthenticatedClient,
     limit: int | Unset = 50,
+    offset: int | Unset = 0,
+    server_name: None | str | Unset = UNSET,
+    since: None | str | Unset = UNSET,
+    until: None | str | Unset = UNSET,
 
 ) -> ErrorEnvelope | GetPlayerHistoryResponse | None:
     """Get Single Player History
     
-     Return session history and per-server playtime totals for a player.
+     Return lifetime playtime totals and paginated/filtered session history for a player.
     
     :param player_id: Value supplied to the operation.
     :param limit: Default: 50.
+    :param offset: Default: 0.
+    :param server_name: Value supplied to the operation.
+    :param since: Value supplied to the operation.
+    :param until: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -186,6 +233,10 @@ def sync(
         player_id=player_id,
 client=client,
 limit=limit,
+offset=offset,
+server_name=server_name,
+since=since,
+until=until,
 
     ).parsed
 
@@ -194,14 +245,22 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     limit: int | Unset = 50,
+    offset: int | Unset = 0,
+    server_name: None | str | Unset = UNSET,
+    since: None | str | Unset = UNSET,
+    until: None | str | Unset = UNSET,
 
 ) -> Response[ErrorEnvelope | GetPlayerHistoryResponse]:
     """Get Single Player History
     
-     Return session history and per-server playtime totals for a player.
+     Return lifetime playtime totals and paginated/filtered session history for a player.
     
     :param player_id: Value supplied to the operation.
     :param limit: Default: 50.
+    :param offset: Default: 0.
+    :param server_name: Value supplied to the operation.
+    :param since: Value supplied to the operation.
+    :param until: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -212,6 +271,10 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         player_id=player_id,
 limit=limit,
+offset=offset,
+server_name=server_name,
+since=since,
+until=until,
 
     )
 
@@ -226,14 +289,22 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     limit: int | Unset = 50,
+    offset: int | Unset = 0,
+    server_name: None | str | Unset = UNSET,
+    since: None | str | Unset = UNSET,
+    until: None | str | Unset = UNSET,
 
 ) -> ErrorEnvelope | GetPlayerHistoryResponse | None:
     """Get Single Player History
     
-     Return session history and per-server playtime totals for a player.
+     Return lifetime playtime totals and paginated/filtered session history for a player.
     
     :param player_id: Value supplied to the operation.
     :param limit: Default: 50.
+    :param offset: Default: 0.
+    :param server_name: Value supplied to the operation.
+    :param since: Value supplied to the operation.
+    :param until: Value supplied to the operation.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -245,5 +316,9 @@ async def asyncio(
         player_id=player_id,
 client=client,
 limit=limit,
+offset=offset,
+server_name=server_name,
+since=since,
+until=until,
 
     )).parsed
