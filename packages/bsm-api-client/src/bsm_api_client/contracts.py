@@ -803,6 +803,12 @@ class DatabaseMaintenancePayload(ContractModel):
         False, title="Purge Diagnostic History"
     )
     purge_expired_sessions: bool | None = Field(False, title="Purge Expired Sessions")
+    purge_player_moderation_events: bool | None = Field(
+        False, title="Purge Player Moderation Events"
+    )
+    purge_player_moderation_voided_only: bool | None = Field(
+        False, title="Purge Player Moderation Voided Only"
+    )
     purge_player_name_history: bool | None = Field(
         False, title="Purge Player Name History"
     )
