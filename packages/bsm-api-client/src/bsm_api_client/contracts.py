@@ -1824,6 +1824,48 @@ class MfaCredentialStatus(ContractModel):
     updated_at: datetime | None = Field(None, title="Updated At")
 
 
+class MyPlayerBanInfo(ContractModel):
+    """Player-facing ban summary excluding staff identifiers and internal schedule IDs."""
+
+    model_config = ConfigDict(extra="forbid")
+    banned_at: str | None = Field(None, title="Banned At")
+    expires_at: str | None = Field(None, title="Expires At")
+    is_global: bool | None = Field(False, title="Is Global")
+    reason: str | None = Field(None, title="Reason")
+    server_name: str | None = Field(None, title="Server Name")
+
+
+class MyPlayerModerationEventInfo(ContractModel):
+    """Player-facing moderation event excluding staff usernames and internal resolution notes."""
+
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["ban", "unban", "kick", "warn", "dispute", "void", "restore"] = (
+        Field(..., title="Action")
+    )
+    created_at: str = Field(..., title="Created At")
+    expires_at: str | None = Field(None, title="Expires At")
+    id: int = Field(..., title="Id")
+    reason: str | None = Field(None, title="Reason")
+    resolved_at: str | None = Field(None, title="Resolved At")
+    server_name: str | None = Field(None, title="Server Name")
+    status: Literal["active", "disputed", "voided"] | None = Field(
+        "active", title="Status"
+    )
+
+
+class MyPlayerServerAccessInfo(ContractModel):
+    """Player-facing per-server access summary excluding internal schedule IDs."""
+
+    model_config = ConfigDict(extra="forbid")
+    allowlisted: bool | None = Field(False, title="Allowlisted")
+    ban_expires_at: str | None = Field(None, title="Ban Expires At")
+    ban_reason: str | None = Field(None, title="Ban Reason")
+    banned: bool | None = Field(False, title="Banned")
+    ignores_player_limit: bool | None = Field(False, title="Ignores Player Limit")
+    permission_level: str | None = Field(None, title="Permission Level")
+    server_name: str = Field(..., title="Server Name")
+
+
 class OperationSnapshot(ContractModel):
     """Immutable coordination metadata; response bodies and secrets are excluded."""
 
@@ -4860,23 +4902,42 @@ class MetricsSample(ContractModel):
     uptime_seconds: UptimeSeconds | None = Field(None, title="Uptime Seconds")
 
 
+class MyPlayerInfo(ContractModel):
+    """Player-facing profile summary excluding administrative alias, notes, and private plugin data."""
+
+    model_config = ConfigDict(extra="forbid")
+    active_warnings: int | None = Field(0, ge=0, title="Active Warnings")
+    first_seen_at: str | None = Field(None, title="First Seen At")
+    groups: list[PlayerGroupBadge] | None = Field(None, title="Groups")
+    id: int = Field(..., title="Id")
+    is_online: bool | None = Field(False, title="Is Online")
+    last_seen_at: str | None = Field(None, title="Last Seen At")
+    last_server: str | None = Field(None, title="Last Server")
+    linked_username: str | None = Field(None, title="Linked Username")
+    name: str = Field(..., title="Name")
+    online_servers: list[str] | None = Field(None, title="Online Servers")
+    public_custom: dict[str, JsonValue] | None = Field(None, title="Public Custom")
+    user_id: int | None = Field(None, title="User Id")
+    xuid: str | None = Field(None, title="Xuid")
+
+
 class MyPlayerProfile(ContractModel):
     """Self-service player profile view for an authenticated user's linked player."""
 
     model_config = ConfigDict(extra="forbid")
-    global_ban: BanInfo | None = None
-    moderation_events: list[PlayerModerationEventInfo] | None = Field(
+    global_ban: MyPlayerBanInfo | None = None
+    moderation_events: list[MyPlayerModerationEventInfo] | None = Field(
         None, title="Moderation Events"
     )
     name_history: list[PlayerNameHistoryEntry] | None = Field(
         None, title="Name History"
     )
     per_server: list[PlayerServerPlaytime] | None = Field(None, title="Per Server")
-    player: KnownPlayerInfo
+    player: MyPlayerInfo
     recent_sessions: list[PlayerSessionInfo] | None = Field(
         None, title="Recent Sessions"
     )
-    server_access: list[PlayerServerAccessInfo] | None = Field(
+    server_access: list[MyPlayerServerAccessInfo] | None = Field(
         None, title="Server Access"
     )
     total_playtime_seconds: int | None = Field(0, ge=0, title="Total Playtime Seconds")
