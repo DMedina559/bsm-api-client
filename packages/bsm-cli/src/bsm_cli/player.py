@@ -369,7 +369,7 @@ async def update_player_moderation_status(
 @click.argument("player_id", type=int)
 @click.option(
     "--action",
-    type=click.Choice(["ban", "unban", "kick", "warn"]),
+    type=click.Choice(["ban", "unban", "kick", "warn", "dispute", "void", "restore"]),
     default=None,
     help="Filter events by moderation action type.",
 )

@@ -1975,7 +1975,9 @@ class PlayerModerationEventInfo(ContractModel):
     """Recorded moderation event for a player."""
 
     model_config = ConfigDict(extra="forbid")
-    action: Literal["ban", "unban", "kick", "warn"] = Field(..., title="Action")
+    action: Literal["ban", "unban", "kick", "warn", "dispute", "void", "restore"] = (
+        Field(..., title="Action")
+    )
     actor_user_id: int | None = Field(None, title="Actor User Id")
     actor_username: str | None = Field(None, title="Actor Username")
     created_at: str = Field(..., title="Created At")
