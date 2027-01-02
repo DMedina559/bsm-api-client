@@ -2514,6 +2514,25 @@ class PruneLogsResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+class PrunePlayerModerationPayload(ContractModel):
+    """Request payload for pruning old or voided player moderation events."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(False, title="Dry Run")
+    older_than_days: int | None = Field(0, ge=0, le=3650, title="Older Than Days")
+    voided_only: bool | None = Field(False, title="Voided Only")
+
+
+class PrunePlayerModerationResponse(ContractModel):
+    """Response model for pruning player moderation events."""
+
+    model_config = ConfigDict(extra="forbid")
+    dry_run: bool | None = Field(False, title="Dry Run")
+    message: str | None = Field(None, title="Message")
+    pruned_count: int | None = Field(0, ge=0, title="Pruned Count")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class PurgePluginDataResponse(ContractModel):
     """Result of previewing or purging a plugin's data directory."""
 
@@ -4835,6 +4854,29 @@ class MetricsSample(ContractModel):
     uptime_seconds: UptimeSeconds | None = Field(None, title="Uptime Seconds")
 
 
+class MyPlayerProfile(ContractModel):
+    """Self-service player profile view for an authenticated user's linked player."""
+
+    model_config = ConfigDict(extra="forbid")
+    global_ban: BanInfo | None = None
+    moderation_events: list[PlayerModerationEventInfo] | None = Field(
+        None, title="Moderation Events"
+    )
+    name_history: list[PlayerNameHistoryEntry] | None = Field(
+        None, title="Name History"
+    )
+    per_server: list[PlayerServerPlaytime] | None = Field(None, title="Per Server")
+    player: KnownPlayerInfo
+    recent_sessions: list[PlayerSessionInfo] | None = Field(
+        None, title="Recent Sessions"
+    )
+    server_access: list[PlayerServerAccessInfo] | None = Field(
+        None, title="Server Access"
+    )
+    total_playtime_seconds: int | None = Field(0, ge=0, title="Total Playtime Seconds")
+    total_sessions: int | None = Field(0, ge=0, title="Total Sessions")
+
+
 class OperationActivity(ContractModel):
     """Bounded, metadata-only global activity; recent results are not durable."""
 
@@ -5351,6 +5393,15 @@ class GetDiagnosticTraceResponse(ContractModel):
     tasks: list[TaskDiagnostic] = Field(..., title="Tasks")
     tasks_available: bool = Field(..., title="Tasks Available")
     truncated: bool | None = Field(False, title="Truncated")
+
+
+class GetMyPlayerProfileResponse(ContractModel):
+    """Response model for the authenticated user's linked player profile(s)."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str | None = Field(None, title="Message")
+    players: list[MyPlayerProfile] | None = Field(None, title="Players")
+    status: Literal["success"] = Field("success", title="Status")
 
 
 class GetPacketLimitConfigResponse(ContractModel):

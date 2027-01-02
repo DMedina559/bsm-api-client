@@ -17,6 +17,7 @@ from ..models import (
     DeletePlayerGroupResponse,
     GetAllKnownPlayersResponse,
     GetGlobalBansResponse,
+    GetMyPlayerProfileResponse,
     GetPlayerAccessResponse,
     GetPlayerActivityResponse,
     GetPlayerCustomValueResponse,
@@ -34,6 +35,8 @@ from ..models import (
     MessagePlayersPayload,
     MessagePlayersResponse,
     PlayerCustomValuePayload,
+    PrunePlayerModerationPayload,
+    PrunePlayerModerationResponse,
     RemoveGlobalBanResponse,
     RemovePlayersPayload,
     RemovePlayersResponse,
@@ -139,6 +142,41 @@ class PlayersService(Service):
         return cast(
             MergePlayerResponse,
             parse_response(MergePlayerResponse, response),
+        )
+
+    async def async_get_my_player_profile(self) -> GetMyPlayerProfileResponse:
+        """Returns the authenticated user's linked player profile(s), stats, and access summary."""
+        response = await self.async_call_generated(
+            "get_my_player_profile",
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetMyPlayerProfileResponse,
+            parse_response(GetMyPlayerProfileResponse, response),
+        )
+
+    async def async_prune_player_moderation_events(
+        self,
+        *,
+        older_than_days: int = 0,
+        voided_only: bool = False,
+        dry_run: bool = False,
+    ) -> PrunePlayerModerationResponse:
+        """Previews or prunes old/voided player moderation log entries."""
+        response = await self.async_call_generated(
+            "prune_player_moderation_events",
+            body=PrunePlayerModerationPayload(
+                older_than_days=older_than_days,
+                voided_only=voided_only,
+                dry_run=dry_run,
+            ).model_dump(mode="json"),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            PrunePlayerModerationResponse,
+            parse_response(PrunePlayerModerationResponse, response),
         )
 
     async def async_add_players(

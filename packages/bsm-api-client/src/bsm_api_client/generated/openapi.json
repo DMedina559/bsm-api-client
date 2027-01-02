@@ -6993,6 +6993,38 @@
         "title": "GetGlobalBansResponse",
         "type": "object"
       },
+      "GetMyPlayerProfileResponse": {
+        "additionalProperties": false,
+        "description": "Response model for the authenticated user's linked player profile(s).",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/MyPlayerProfile"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "status": {
+            "const": "success",
+            "default": "success",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "GetMyPlayerProfileResponse",
+        "type": "object"
+      },
       "GetPacketLimitConfigResponse": {
         "additionalProperties": false,
         "description": "Response model containing parsed and raw ``packetlimitconfig.json``.",
@@ -11178,6 +11210,77 @@
         "title": "MfaCredentialStatus",
         "type": "object"
       },
+      "MyPlayerProfile": {
+        "additionalProperties": false,
+        "description": "Self-service player profile view for an authenticated user's linked player.",
+        "properties": {
+          "global_ban": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BanInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moderation_events": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerModerationEventInfo"
+            },
+            "title": "Moderation Events",
+            "type": "array"
+          },
+          "name_history": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerNameHistoryEntry"
+            },
+            "title": "Name History",
+            "type": "array"
+          },
+          "per_server": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerServerPlaytime"
+            },
+            "title": "Per Server",
+            "type": "array"
+          },
+          "player": {
+            "$ref": "#/components/schemas/KnownPlayerInfo"
+          },
+          "recent_sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerSessionInfo"
+            },
+            "title": "Recent Sessions",
+            "type": "array"
+          },
+          "server_access": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerServerAccessInfo"
+            },
+            "title": "Server Access",
+            "type": "array"
+          },
+          "total_playtime_seconds": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Playtime Seconds",
+            "type": "integer"
+          },
+          "total_sessions": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "player"
+        ],
+        "title": "MyPlayerProfile",
+        "type": "object"
+      },
       "OperationActivity": {
         "additionalProperties": false,
         "description": "Bounded, metadata-only global activity; recent results are not durable.",
@@ -14084,6 +14187,67 @@
           "dry_run"
         ],
         "title": "PruneLogsResponse",
+        "type": "object"
+      },
+      "PrunePlayerModerationPayload": {
+        "additionalProperties": false,
+        "description": "Request payload for pruning old or voided player moderation events.",
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "older_than_days": {
+            "default": 0,
+            "maximum": 3650.0,
+            "minimum": 0.0,
+            "title": "Older Than Days",
+            "type": "integer"
+          },
+          "voided_only": {
+            "default": false,
+            "title": "Voided Only",
+            "type": "boolean"
+          }
+        },
+        "title": "PrunePlayerModerationPayload",
+        "type": "object"
+      },
+      "PrunePlayerModerationResponse": {
+        "additionalProperties": false,
+        "description": "Response model for pruning player moderation events.",
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "pruned_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Pruned Count",
+            "type": "integer"
+          },
+          "status": {
+            "const": "success",
+            "default": "success",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "PrunePlayerModerationResponse",
         "type": "object"
       },
       "PurgePluginDataResponse": {
@@ -39299,6 +39463,296 @@
           "integration_tokens": "supported",
           "required_permissions": [
             "players:read"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/v1/players/me": {
+      "get": {
+        "description": "Return the authenticated user's linked player profile(s), stats, server access, and moderation log.",
+        "operationId": "get_my_player_profile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyPlayerProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "account:read"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Get My Player Profile Endpoint",
+        "tags": [
+          "Player Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "user",
+            "moderator",
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "account:read"
+          ],
+          "resource_scope": "global",
+          "version": 1
+        }
+      }
+    },
+    "/api/v1/players/moderation/prune": {
+      "post": {
+        "description": "Preview or prune old/voided player moderation log entries.",
+        "operationId": "prune_player_moderation_events",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrunePlayerModerationPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrunePlayerModerationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "bans:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "summary": "Post Prune Player Moderation Events",
+        "tags": [
+          "Player Management"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "supported",
+          "required_permissions": [
+            "bans:manage"
           ],
           "resource_scope": "global",
           "version": 1

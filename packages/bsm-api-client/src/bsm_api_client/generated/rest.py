@@ -94,6 +94,7 @@ from .models.get_log_file_content_scope import GetLogFileContentScope
 from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
 from .models.get_marketplace_catalog_kind_type_0 import GetMarketplaceCatalogKindType0
+from .models.get_my_player_profile_response import GetMyPlayerProfileResponse
 from .models.get_packet_limit_config_response import GetPacketLimitConfigResponse
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_player_access_response import GetPlayerAccessResponse
@@ -181,6 +182,8 @@ from .models.prune_download_cache_response import PruneDownloadCacheResponse
 from .models.prune_downloads_payload import PruneDownloadsPayload
 from .models.prune_logs_payload import PruneLogsPayload
 from .models.prune_logs_response import PruneLogsResponse
+from .models.prune_player_moderation_payload import PrunePlayerModerationPayload
+from .models.prune_player_moderation_response import PrunePlayerModerationResponse
 from .models.purge_plugin_data_response import PurgePluginDataResponse
 from .models.recovery_codes import RecoveryCodes
 from .models.recovery_report_response import RecoveryReportResponse
@@ -903,6 +906,14 @@ class RestClient:
         """Generated get_marketplace_catalog operation."""
         return cast(Response[ErrorEnvelope | MarketplaceCatalogResponse], await self._owner.async_call_generated('get_marketplace_catalog', parameters={'source_id': source_id, 'search': search, 'kind': kind}, body=None, authenticated=True, detailed=True))
 
+    async def get_my_player_profile(self) -> ErrorEnvelope | GetMyPlayerProfileResponse | None:
+        """Generated get_my_player_profile operation."""
+        return cast(ErrorEnvelope | GetMyPlayerProfileResponse | None, await self._owner.async_call_generated('get_my_player_profile', parameters={}, body=None, authenticated=True, typed=True))
+
+    async def get_my_player_profile_detailed(self) -> Response[ErrorEnvelope | GetMyPlayerProfileResponse]:
+        """Generated get_my_player_profile operation."""
+        return cast(Response[ErrorEnvelope | GetMyPlayerProfileResponse], await self._owner.async_call_generated('get_my_player_profile', parameters={}, body=None, authenticated=True, detailed=True))
+
     async def get_packet_limit_config(self, server_name: str) -> ErrorEnvelope | GetPacketLimitConfigResponse | None:
         """Generated get_packet_limit_config operation."""
         return cast(ErrorEnvelope | GetPacketLimitConfigResponse | None, await self._owner.async_call_generated('get_packet_limit_config', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
@@ -1582,6 +1593,14 @@ class RestClient:
     async def prune_downloads_detailed(self, *, body: PruneDownloadsPayload) -> Response[ErrorEnvelope | PruneDownloadCacheResponse]:
         """Generated prune_downloads operation."""
         return cast(Response[ErrorEnvelope | PruneDownloadCacheResponse], await self._owner.async_call_generated('prune_downloads', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def prune_player_moderation_events(self, *, body: PrunePlayerModerationPayload) -> ErrorEnvelope | PrunePlayerModerationResponse | None:
+        """Generated prune_player_moderation_events operation."""
+        return cast(ErrorEnvelope | PrunePlayerModerationResponse | None, await self._owner.async_call_generated('prune_player_moderation_events', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def prune_player_moderation_events_detailed(self, *, body: PrunePlayerModerationPayload) -> Response[ErrorEnvelope | PrunePlayerModerationResponse]:
+        """Generated prune_player_moderation_events operation."""
+        return cast(Response[ErrorEnvelope | PrunePlayerModerationResponse], await self._owner.async_call_generated('prune_player_moderation_events', parameters={}, body=body, authenticated=True, detailed=True))
 
     async def prune_storage_logs(self, *, body: PruneLogsPayload) -> ErrorEnvelope | PruneLogsResponse | None:
         """Generated prune_storage_logs operation."""
