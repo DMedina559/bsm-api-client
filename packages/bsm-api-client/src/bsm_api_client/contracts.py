@@ -726,6 +726,7 @@ class CreatePlayerGroupPayload(ContractModel):
     model_config = ConfigDict(extra="forbid")
     color: Color | None = Field(None, title="Color")
     description: Description | None = Field(None, title="Description")
+    is_public: bool | None = Field(False, title="Is Public")
     name: str = Field(..., max_length=80, min_length=1, title="Name")
     player_ids: list[PlayerId] | None = Field(None, title="Player Ids")
 
@@ -2015,6 +2016,7 @@ class PlayerGroupBadge(ContractModel):
     model_config = ConfigDict(extra="forbid")
     color: str | None = Field(None, title="Color")
     id: int = Field(..., title="Id")
+    is_public: bool | None = Field(False, title="Is Public")
     name: str = Field(..., title="Name")
 
 
@@ -2026,6 +2028,7 @@ class PlayerGroupInfo(ContractModel):
     created_at: str = Field(..., title="Created At")
     description: str | None = Field(None, title="Description")
     id: int = Field(..., title="Id")
+    is_public: bool | None = Field(False, title="Is Public")
     member_count: int = Field(..., ge=0, title="Member Count")
     member_ids: list[int] | None = Field(None, title="Member Ids")
     name: str = Field(..., title="Name")
@@ -3804,6 +3807,7 @@ class UpdatePlayerGroupPayload(ContractModel):
     model_config = ConfigDict(extra="forbid")
     color: Color | None = Field(None, title="Color")
     description: Description | None = Field(None, title="Description")
+    is_public: bool | None = Field(None, title="Is Public")
     name: Name3 | None = Field(None, title="Name")
 
 

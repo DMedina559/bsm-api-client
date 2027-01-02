@@ -3040,6 +3040,11 @@
             ],
             "title": "Description"
           },
+          "is_public": {
+            "default": false,
+            "title": "Is Public",
+            "type": "boolean"
+          },
           "name": {
             "maxLength": 80,
             "minLength": 1,
@@ -12274,6 +12279,11 @@
             "title": "Id",
             "type": "integer"
           },
+          "is_public": {
+            "default": false,
+            "title": "Is Public",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -12319,6 +12329,11 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "is_public": {
+            "default": false,
+            "title": "Is Public",
+            "type": "boolean"
           },
           "member_count": {
             "minimum": 0.0,
@@ -19780,6 +19795,17 @@
               }
             ],
             "title": "Description"
+          },
+          "is_public": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Public"
           },
           "name": {
             "anyOf": [

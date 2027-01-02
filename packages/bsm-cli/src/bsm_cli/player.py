@@ -596,8 +596,9 @@ async def list_player_groups(ctx):
             click.secho("No player groups found.", fg="yellow")
             return
         for g in response.groups:
+            vis = " [public]" if getattr(g, "is_public", False) else ""
             click.echo(
-                f"#{g.id} {g.name} ({g.member_count} member(s))"
+                f"#{g.id} {g.name}{vis} ({g.member_count} member(s))"
                 + (f" - {g.description}" if g.description else "")
             )
     except Exception as e:
@@ -608,6 +609,13 @@ async def list_player_groups(ctx):
 @click.argument("name")
 @click.option("--color", default=None, help="Hex color (e.g. #3b82f6).")
 @click.option("--description", default=None, help="Optional group description.")
+@click.option(
+    "--public/--private",
+    "is_public",
+    default=False,
+    show_default=True,
+    help="Whether this group badge is visible on player self-service profiles.",
+)
 @click.option(
     "--member",
     "player_ids",
@@ -621,6 +629,7 @@ async def create_player_group(
     name: str,
     color: str | None,
     description: str | None,
+    is_public: bool,
     player_ids: tuple[int, ...],
 ):
     """Creates a managed player group."""
@@ -631,6 +640,7 @@ async def create_player_group(
                 name=name,
                 color=color,
                 description=description,
+                is_public=is_public,
                 player_ids=list(player_ids),
             )
         )
