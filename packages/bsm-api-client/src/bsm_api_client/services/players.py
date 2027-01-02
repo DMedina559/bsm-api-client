@@ -2,20 +2,34 @@ import logging
 from typing import cast
 
 from ..models import (
+    AddGlobalBanResponse,
     AddPlayersManuallyResponse,
     AddPlayersPayload,
+    AddPlayerWarningPayload,
+    AddPlayerWarningResponse,
+    BanAddRequest,
+    BanRemoveRequest,
     DeletePlayerCustomValueResponse,
     GetAllKnownPlayersResponse,
+    GetGlobalBansResponse,
     GetPlayerCustomValueResponse,
     GetPlayerHistoryResponse,
+    GetPlayerModerationResponse,
     GetPlayerResponse,
+    KickPlayersPayload,
+    KickPlayersResponse,
     LinkPlayerUserPayload,
     LinkPlayerUserResponse,
+    MessagePlayersPayload,
+    MessagePlayersResponse,
     PlayerCustomValuePayload,
+    RemoveGlobalBanResponse,
     RemovePlayersPayload,
     RemovePlayersResponse,
     ScanAndUpdatePlayerDbResponse,
     SetPlayerCustomValueResponse,
+    TransferPlayersPayload,
+    TransferPlayersResponse,
     UpdatePlayerPayload,
     UpdatePlayerResponse,
 )
@@ -264,4 +278,144 @@ class PlayersService(Service):
         return cast(
             DeletePlayerCustomValueResponse,
             parse_response(DeletePlayerCustomValueResponse, response),
+        )
+
+    async def async_get_player_moderation(
+        self,
+        player_id: int,
+        *,
+        action: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> GetPlayerModerationResponse:
+        """Returns moderation history (bans, unbans, kicks, warnings) for a player."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        params: dict[str, object] = {
+            "player_id": player_id,
+            "limit": limit,
+            "offset": offset,
+        }
+        if action is not None:
+            params["action"] = action
+        response = await self.async_call_generated(
+            "get_player_moderation",
+            parameters=params,
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetPlayerModerationResponse,
+            parse_response(GetPlayerModerationResponse, response),
+        )
+
+    async def async_add_player_warning(
+        self, player_id: int, payload: AddPlayerWarningPayload
+    ) -> AddPlayerWarningResponse:
+        """Records an administrative warning/strike against a known player."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "add_player_warning",
+            parameters={"player_id": player_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            AddPlayerWarningResponse,
+            parse_response(AddPlayerWarningResponse, response),
+        )
+
+    async def async_get_global_bans(
+        self, *, include_expired: bool = True
+    ) -> GetGlobalBansResponse:
+        """Returns all global (all-server) player bans."""
+        response = await self.async_call_generated(
+            "get_global_bans",
+            parameters={"include_expired": include_expired},
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            GetGlobalBansResponse,
+            parse_response(GetGlobalBansResponse, response),
+        )
+
+    async def async_add_global_ban(
+        self, payload: BanAddRequest
+    ) -> AddGlobalBanResponse:
+        """Adds or updates one or more global (all-server) player bans."""
+        response = await self.async_call_generated(
+            "add_global_ban",
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            AddGlobalBanResponse,
+            parse_response(AddGlobalBanResponse, response),
+        )
+
+    async def async_remove_global_ban(
+        self, payload: BanRemoveRequest
+    ) -> RemoveGlobalBanResponse:
+        """Removes one or more global player bans by XUID."""
+        response = await self.async_call_generated(
+            "remove_global_ban",
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            RemoveGlobalBanResponse,
+            parse_response(RemoveGlobalBanResponse, response),
+        )
+
+    async def async_kick_server_players(
+        self, server_name: str, payload: KickPlayersPayload
+    ) -> KickPlayersResponse:
+        """Kicks one or more online players from a running server."""
+        response = await self.async_call_generated(
+            "kick_server_players",
+            parameters={"server_name": server_name},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            KickPlayersResponse,
+            parse_response(KickPlayersResponse, response),
+        )
+
+    async def async_message_server_players(
+        self, server_name: str, payload: MessagePlayersPayload
+    ) -> MessagePlayersResponse:
+        """Sends a private whisper, title, or actionbar message to online players."""
+        response = await self.async_call_generated(
+            "message_server_players",
+            parameters={"server_name": server_name},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            MessagePlayersResponse,
+            parse_response(MessagePlayersResponse, response),
+        )
+
+    async def async_transfer_server_players(
+        self, server_name: str, payload: TransferPlayersPayload
+    ) -> TransferPlayersResponse:
+        """Transfers one or more online players to another server or host:port."""
+        response = await self.async_call_generated(
+            "transfer_server_players",
+            parameters={"server_name": server_name},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            TransferPlayersResponse,
+            parse_response(TransferPlayersResponse, response),
         )

@@ -10,23 +10,36 @@ from ... import errors
 
 from ...models.error_envelope import ErrorEnvelope
 from ...models.get_server_bans_response import GetServerBansResponse
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
     server_name: str,
+    *,
+    include_global: bool | Unset = False,
+    include_expired: bool | Unset = True,
 
 ) -> dict[str, Any]:
     
 
     
 
-    
+    params: dict[str, Any] = {}
+
+    params["include_global"] = include_global
+
+    params["include_expired"] = include_expired
+
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/server/{server_name}/bans/get".format(server_name=quote(str(server_name), safe=""),),
+        "params": params,
     }
 
 
@@ -124,6 +137,8 @@ def sync_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
+    include_global: bool | Unset = False,
+    include_expired: bool | Unset = True,
 
 ) -> Response[ErrorEnvelope | GetServerBansResponse]:
     """Get Server Bans
@@ -131,6 +146,8 @@ def sync_detailed(
      Get all bans for a specific server.
     
     :param server_name: Value supplied to the operation.
+    :param include_global: Default: False.
+    :param include_expired: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -140,6 +157,8 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         server_name=server_name,
+include_global=include_global,
+include_expired=include_expired,
 
     )
 
@@ -153,6 +172,8 @@ def sync(
     server_name: str,
     *,
     client: AuthenticatedClient,
+    include_global: bool | Unset = False,
+    include_expired: bool | Unset = True,
 
 ) -> ErrorEnvelope | GetServerBansResponse | None:
     """Get Server Bans
@@ -160,6 +181,8 @@ def sync(
      Get all bans for a specific server.
     
     :param server_name: Value supplied to the operation.
+    :param include_global: Default: False.
+    :param include_expired: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -170,6 +193,8 @@ def sync(
     return sync_detailed(
         server_name=server_name,
 client=client,
+include_global=include_global,
+include_expired=include_expired,
 
     ).parsed
 
@@ -177,6 +202,8 @@ async def asyncio_detailed(
     server_name: str,
     *,
     client: AuthenticatedClient,
+    include_global: bool | Unset = False,
+    include_expired: bool | Unset = True,
 
 ) -> Response[ErrorEnvelope | GetServerBansResponse]:
     """Get Server Bans
@@ -184,6 +211,8 @@ async def asyncio_detailed(
      Get all bans for a specific server.
     
     :param server_name: Value supplied to the operation.
+    :param include_global: Default: False.
+    :param include_expired: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -193,6 +222,8 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         server_name=server_name,
+include_global=include_global,
+include_expired=include_expired,
 
     )
 
@@ -206,6 +237,8 @@ async def asyncio(
     server_name: str,
     *,
     client: AuthenticatedClient,
+    include_global: bool | Unset = False,
+    include_expired: bool | Unset = True,
 
 ) -> ErrorEnvelope | GetServerBansResponse | None:
     """Get Server Bans
@@ -213,6 +246,8 @@ async def asyncio(
      Get all bans for a specific server.
     
     :param server_name: Value supplied to the operation.
+    :param include_global: Default: False.
+    :param include_expired: Default: True.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -223,5 +258,7 @@ async def asyncio(
     return (await asyncio_detailed(
         server_name=server_name,
 client=client,
+include_global=include_global,
+include_expired=include_expired,
 
     )).parsed
