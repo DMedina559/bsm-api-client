@@ -2134,6 +2134,17 @@ class PlayerPermissionPayload(ContractModel):
     )
 
 
+class PlayerProfilePluginSection(ContractModel):
+    """Player-facing profile section contributed by an enabled plugin via ``@player_profile_provider``."""
+
+    model_config = ConfigDict(extra="forbid")
+    data: dict[str, JsonValue] | None = Field(None, title="Data")
+    description: str | None = Field(None, title="Description")
+    plugin_name: str = Field(..., title="Plugin Name")
+    provider_name: str = Field(..., title="Provider Name")
+    title: str = Field(..., title="Title")
+
+
 class PlayerServerAccessInfo(ContractModel):
     """Allowlist, permission, and ban summary for one player on one server."""
 
@@ -4907,7 +4918,7 @@ class MetricsSample(ContractModel):
 
 
 class MyPlayerInfo(ContractModel):
-    """Player-facing profile summary excluding administrative alias, notes, and private plugin data."""
+    """Player-facing profile summary excluding administrative alias, notes, and plugin custom metadata."""
 
     model_config = ConfigDict(extra="forbid")
     active_warnings: int | None = Field(0, ge=0, title="Active Warnings")
@@ -4920,7 +4931,6 @@ class MyPlayerInfo(ContractModel):
     linked_username: str | None = Field(None, title="Linked Username")
     name: str = Field(..., title="Name")
     online_servers: list[str] | None = Field(None, title="Online Servers")
-    public_custom: dict[str, JsonValue] | None = Field(None, title="Public Custom")
     user_id: int | None = Field(None, title="User Id")
     xuid: str | None = Field(None, title="Xuid")
 
@@ -4938,6 +4948,9 @@ class MyPlayerProfile(ContractModel):
     )
     per_server: list[PlayerServerPlaytime] | None = Field(None, title="Per Server")
     player: MyPlayerInfo
+    plugin_sections: list[PlayerProfilePluginSection] | None = Field(
+        None, title="Plugin Sections"
+    )
     recent_sessions: list[PlayerSessionInfo] | None = Field(
         None, title="Recent Sessions"
     )
