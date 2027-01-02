@@ -140,7 +140,7 @@ def sync_detailed(
      Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for removing server bans by XUID.
+    :param body: Request model for removing server or global bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -172,7 +172,7 @@ def sync(
      Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for removing server bans by XUID.
+    :param body: Request model for removing server or global bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -199,7 +199,7 @@ async def asyncio_detailed(
      Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for removing server bans by XUID.
+    :param body: Request model for removing server or global bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -231,7 +231,7 @@ async def asyncio(
      Remove players from the server ban list.
     
     :param server_name: Value supplied to the operation.
-    :param body: Request model for removing server bans by XUID.
+    :param body: Request model for removing server or global bans by XUID.
     
     :raises errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
     :raises httpx.TimeoutException: If the request takes longer than Client.timeout.

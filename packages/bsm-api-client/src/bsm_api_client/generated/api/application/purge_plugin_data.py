@@ -139,7 +139,7 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | PurgePluginDataResponse]:
     """Purge Plugin Data
     
-     Preview or delete a plugin's data directory (requires step-up auth for active plugins).
+     Preview or delete a plugin's data directory (requires step-up auth for actual purges).
     
     :param plugin_name: Value supplied to the operation.
     :param dry_run: Preview files and bytes to be deleted without removing data.
@@ -172,7 +172,7 @@ def sync(
 ) -> ErrorEnvelope | PurgePluginDataResponse | None:
     """Purge Plugin Data
     
-     Preview or delete a plugin's data directory (requires step-up auth for active plugins).
+     Preview or delete a plugin's data directory (requires step-up auth for actual purges).
     
     :param plugin_name: Value supplied to the operation.
     :param dry_run: Preview files and bytes to be deleted without removing data.
@@ -200,7 +200,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | PurgePluginDataResponse]:
     """Purge Plugin Data
     
-     Preview or delete a plugin's data directory (requires step-up auth for active plugins).
+     Preview or delete a plugin's data directory (requires step-up auth for actual purges).
     
     :param plugin_name: Value supplied to the operation.
     :param dry_run: Preview files and bytes to be deleted without removing data.
@@ -233,7 +233,7 @@ async def asyncio(
 ) -> ErrorEnvelope | PurgePluginDataResponse | None:
     """Purge Plugin Data
     
-     Preview or delete a plugin's data directory (requires step-up auth for active plugins).
+     Preview or delete a plugin's data directory (requires step-up auth for actual purges).
     
     :param plugin_name: Value supplied to the operation.
     :param dry_run: Preview files and bytes to be deleted without removing data.

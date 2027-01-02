@@ -6,6 +6,9 @@ from .models.access_server_info import AccessServerInfo
 from .models.account_permissions_info import AccountPermissionsInfo
 from .models.account_server_access_info import AccountServerAccessInfo
 from .models.action_response import ActionResponse
+from .models.add_global_ban_response import AddGlobalBanResponse
+from .models.add_player_warning_payload import AddPlayerWarningPayload
+from .models.add_player_warning_response import AddPlayerWarningResponse
 from .models.add_players_manually_response import AddPlayersManuallyResponse
 from .models.add_players_payload import AddPlayersPayload
 from .models.add_server_ban_response import AddServerBanResponse
@@ -81,6 +84,7 @@ from .models.get_diagnostic_runs_response import GetDiagnosticRunsResponse
 from .models.get_diagnostic_trace_response import GetDiagnosticTraceResponse
 from .models.get_event_activity_phase_type_0 import GetEventActivityPhaseType0
 from .models.get_event_activity_status_type_0 import GetEventActivityStatusType0
+from .models.get_global_bans_response import GetGlobalBansResponse
 from .models.get_log_file_content_scope import GetLogFileContentScope
 from .models.get_log_file_entries_order import GetLogFileEntriesOrder
 from .models.get_log_file_entries_scope import GetLogFileEntriesScope
@@ -89,6 +93,8 @@ from .models.get_packet_limit_config_response import GetPacketLimitConfigRespons
 from .models.get_permissions_response import GetPermissionsResponse
 from .models.get_player_custom_value_response import GetPlayerCustomValueResponse
 from .models.get_player_history_response import GetPlayerHistoryResponse
+from .models.get_player_moderation_action_type_0 import GetPlayerModerationActionType0
+from .models.get_player_moderation_response import GetPlayerModerationResponse
 from .models.get_player_response import GetPlayerResponse
 from .models.get_plugin_credentials_response import GetPluginCredentialsResponse
 from .models.get_plugin_settings_response import GetPluginSettingsResponse
@@ -107,6 +113,8 @@ from .models.install_confirmation_response import InstallConfirmationResponse
 from .models.install_server_payload import InstallServerPayload
 from .models.installation_accepted_response import InstallationAcceptedResponse
 from .models.integration_token_info import IntegrationTokenInfo
+from .models.kick_players_payload import KickPlayersPayload
+from .models.kick_players_response import KickPlayersResponse
 from .models.link_player_user_payload import LinkPlayerUserPayload
 from .models.link_player_user_response import LinkPlayerUserResponse
 from .models.list_account_integration_tokens_status import ListAccountIntegrationTokensStatus
@@ -137,6 +145,8 @@ from .models.marketplace_source_response import MarketplaceSourceResponse
 from .models.marketplace_source_update_payload import MarketplaceSourceUpdatePayload
 from .models.marketplace_sources_list_response import MarketplaceSourcesListResponse
 from .models.marketplace_upgrade_payload import MarketplaceUpgradePayload
+from .models.message_players_payload import MessagePlayersPayload
+from .models.message_players_response import MessagePlayersResponse
 from .models.packet_limit_config_payload import PacketLimitConfigPayload
 from .models.passkey_info import PasskeyInfo
 from .models.passkey_login_options_request import PasskeyLoginOptionsRequest
@@ -166,6 +176,7 @@ from .models.reload_packet_limit_config_response import ReloadPacketLimitConfigR
 from .models.reload_plugins_response import ReloadPluginsResponse
 from .models.reload_single_plugin_response import ReloadSinglePluginResponse
 from .models.remove_from_allowlist_response import RemoveFromAllowlistResponse
+from .models.remove_global_ban_response import RemoveGlobalBanResponse
 from .models.remove_permissions_response import RemovePermissionsResponse
 from .models.remove_players_payload import RemovePlayersPayload
 from .models.remove_players_response import RemovePlayersResponse
@@ -221,6 +232,8 @@ from .models.theme_list_response import ThemeListResponse
 from .models.theme_update_payload import ThemeUpdatePayload
 from .models.theme_upload_response import ThemeUploadResponse
 from .models.token_response import TokenResponse
+from .models.transfer_players_payload import TransferPlayersPayload
+from .models.transfer_players_response import TransferPlayersResponse
 from .models.trigger_event_payload import TriggerEventPayload
 from .models.trigger_external_app_event_response import TriggerExternalAppEventResponse
 from .models.trusted_device_info import TrustedDeviceInfo
@@ -251,6 +264,22 @@ class RestClient:
     async def add_allowlist_players_detailed(self, server_name: str, *, body: AllowlistAddPayload) -> Response[AddToAllowlistResponse | ErrorEnvelope]:
         """Generated add_allowlist_players operation."""
         return cast(Response[AddToAllowlistResponse | ErrorEnvelope], await self._owner.async_call_generated('add_allowlist_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def add_global_ban(self, *, body: BanAddRequest) -> AddGlobalBanResponse | ErrorEnvelope | None:
+        """Generated add_global_ban operation."""
+        return cast(AddGlobalBanResponse | ErrorEnvelope | None, await self._owner.async_call_generated('add_global_ban', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def add_global_ban_detailed(self, *, body: BanAddRequest) -> Response[AddGlobalBanResponse | ErrorEnvelope]:
+        """Generated add_global_ban operation."""
+        return cast(Response[AddGlobalBanResponse | ErrorEnvelope], await self._owner.async_call_generated('add_global_ban', parameters={}, body=body, authenticated=True, detailed=True))
+
+    async def add_player_warning(self, player_id: int, *, body: AddPlayerWarningPayload) -> AddPlayerWarningResponse | ErrorEnvelope | None:
+        """Generated add_player_warning operation."""
+        return cast(AddPlayerWarningResponse | ErrorEnvelope | None, await self._owner.async_call_generated('add_player_warning', parameters={'player_id': player_id}, body=body, authenticated=True, typed=True))
+
+    async def add_player_warning_detailed(self, player_id: int, *, body: AddPlayerWarningPayload) -> Response[AddPlayerWarningResponse | ErrorEnvelope]:
+        """Generated add_player_warning operation."""
+        return cast(Response[AddPlayerWarningResponse | ErrorEnvelope], await self._owner.async_call_generated('add_player_warning', parameters={'player_id': player_id}, body=body, authenticated=True, detailed=True))
 
     async def add_players(self, *, body: AddPlayersPayload) -> AddPlayersManuallyResponse | ErrorEnvelope | None:
         """Generated add_players operation."""
@@ -780,6 +809,14 @@ class RestClient:
         """Generated get_execution_group operation."""
         return cast(Response[ErrorEnvelope | ExecutionGroupDetail], await self._owner.async_call_generated('get_execution_group', parameters={'group_id': group_id}, body=None, authenticated=True, detailed=True))
 
+    async def get_global_bans(self, *, include_expired: bool | Unset=True) -> ErrorEnvelope | GetGlobalBansResponse | None:
+        """Generated get_global_bans operation."""
+        return cast(ErrorEnvelope | GetGlobalBansResponse | None, await self._owner.async_call_generated('get_global_bans', parameters={'include_expired': include_expired}, body=None, authenticated=True, typed=True))
+
+    async def get_global_bans_detailed(self, *, include_expired: bool | Unset=True) -> Response[ErrorEnvelope | GetGlobalBansResponse]:
+        """Generated get_global_bans operation."""
+        return cast(Response[ErrorEnvelope | GetGlobalBansResponse], await self._owner.async_call_generated('get_global_bans', parameters={'include_expired': include_expired}, body=None, authenticated=True, detailed=True))
+
     async def get_log_file_content(self, filename: str, *, scope: GetLogFileContentScope | Unset=GetLogFileContentScope.APP, server_name: None | str | Unset=UNSET, before: int | None | Unset=UNSET, file_id: None | str | Unset=UNSET) -> ErrorEnvelope | LogHistoryPage | None:
         """Generated get_log_file_content operation."""
         return cast(ErrorEnvelope | LogHistoryPage | None, await self._owner.async_call_generated('get_log_file_content', parameters={'filename': filename, 'scope': scope, 'server_name': server_name, 'before': before, 'file_id': file_id}, body=None, authenticated=True, typed=True))
@@ -868,6 +905,14 @@ class RestClient:
         """Generated get_player_history operation."""
         return cast(Response[ErrorEnvelope | GetPlayerHistoryResponse], await self._owner.async_call_generated('get_player_history', parameters={'player_id': player_id, 'limit': limit}, body=None, authenticated=True, detailed=True))
 
+    async def get_player_moderation(self, player_id: int, *, action: GetPlayerModerationActionType0 | None | Unset=UNSET, limit: int | Unset=50, offset: int | Unset=0) -> ErrorEnvelope | GetPlayerModerationResponse | None:
+        """Generated get_player_moderation operation."""
+        return cast(ErrorEnvelope | GetPlayerModerationResponse | None, await self._owner.async_call_generated('get_player_moderation', parameters={'player_id': player_id, 'action': action, 'limit': limit, 'offset': offset}, body=None, authenticated=True, typed=True))
+
+    async def get_player_moderation_detailed(self, player_id: int, *, action: GetPlayerModerationActionType0 | None | Unset=UNSET, limit: int | Unset=50, offset: int | Unset=0) -> Response[ErrorEnvelope | GetPlayerModerationResponse]:
+        """Generated get_player_moderation operation."""
+        return cast(Response[ErrorEnvelope | GetPlayerModerationResponse], await self._owner.async_call_generated('get_player_moderation', parameters={'player_id': player_id, 'action': action, 'limit': limit, 'offset': offset}, body=None, authenticated=True, detailed=True))
+
     async def get_plugin_credentials(self, plugin_name: str) -> ErrorEnvelope | GetPluginCredentialsResponse | None:
         """Generated get_plugin_credentials operation."""
         return cast(ErrorEnvelope | GetPluginCredentialsResponse | None, await self._owner.async_call_generated('get_plugin_credentials', parameters={'plugin_name': plugin_name}, body=None, authenticated=True, typed=True))
@@ -924,13 +969,13 @@ class RestClient:
         """Generated get_server_addon_icon operation."""
         return cast(Response[ErrorEnvelope | File], await self._owner.async_call_generated('get_server_addon_icon', parameters={'server_name': server_name, 'pack_type': pack_type, 'uuid': uuid}, body=None, authenticated=True, detailed=True))
 
-    async def get_server_bans(self, server_name: str) -> ErrorEnvelope | GetServerBansResponse | None:
+    async def get_server_bans(self, server_name: str, *, include_global: bool | Unset=False, include_expired: bool | Unset=True) -> ErrorEnvelope | GetServerBansResponse | None:
         """Generated get_server_bans operation."""
-        return cast(ErrorEnvelope | GetServerBansResponse | None, await self._owner.async_call_generated('get_server_bans', parameters={'server_name': server_name}, body=None, authenticated=True, typed=True))
+        return cast(ErrorEnvelope | GetServerBansResponse | None, await self._owner.async_call_generated('get_server_bans', parameters={'server_name': server_name, 'include_global': include_global, 'include_expired': include_expired}, body=None, authenticated=True, typed=True))
 
-    async def get_server_bans_detailed(self, server_name: str) -> Response[ErrorEnvelope | GetServerBansResponse]:
+    async def get_server_bans_detailed(self, server_name: str, *, include_global: bool | Unset=False, include_expired: bool | Unset=True) -> Response[ErrorEnvelope | GetServerBansResponse]:
         """Generated get_server_bans operation."""
-        return cast(Response[ErrorEnvelope | GetServerBansResponse], await self._owner.async_call_generated('get_server_bans', parameters={'server_name': server_name}, body=None, authenticated=True, detailed=True))
+        return cast(Response[ErrorEnvelope | GetServerBansResponse], await self._owner.async_call_generated('get_server_bans', parameters={'server_name': server_name, 'include_global': include_global, 'include_expired': include_expired}, body=None, authenticated=True, detailed=True))
 
     async def get_server_identity_credential(self, server_name: str) -> ErrorEnvelope | GetServerIdentityCredentialResponse | None:
         """Generated get_server_identity_credential operation."""
@@ -1099,6 +1144,14 @@ class RestClient:
     async def install_world_detailed(self, server_name: str, *, body: FileNamePayload) -> Response[ErrorEnvelope | TaskAcceptedResponse]:
         """Generated install_world operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('install_world', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def kick_server_players(self, server_name: str, *, body: KickPlayersPayload) -> ErrorEnvelope | KickPlayersResponse | None:
+        """Generated kick_server_players operation."""
+        return cast(ErrorEnvelope | KickPlayersResponse | None, await self._owner.async_call_generated('kick_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def kick_server_players_detailed(self, server_name: str, *, body: KickPlayersPayload) -> Response[ErrorEnvelope | KickPlayersResponse]:
+        """Generated kick_server_players operation."""
+        return cast(Response[ErrorEnvelope | KickPlayersResponse], await self._owner.async_call_generated('kick_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def link_player_user(self, player_id: int, *, body: LinkPlayerUserPayload) -> ErrorEnvelope | LinkPlayerUserResponse | None:
         """Generated link_player_user operation."""
@@ -1380,6 +1433,14 @@ class RestClient:
         """Generated manage_server_snapshot operation."""
         return cast(Response[ErrorEnvelope | TaskAcceptedResponse], await self._owner.async_call_generated('manage_server_snapshot', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, detailed=True))
 
+    async def message_server_players(self, server_name: str, *, body: MessagePlayersPayload) -> ErrorEnvelope | MessagePlayersResponse | None:
+        """Generated message_server_players operation."""
+        return cast(ErrorEnvelope | MessagePlayersResponse | None, await self._owner.async_call_generated('message_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def message_server_players_detailed(self, server_name: str, *, body: MessagePlayersPayload) -> Response[ErrorEnvelope | MessagePlayersResponse]:
+        """Generated message_server_players operation."""
+        return cast(Response[ErrorEnvelope | MessagePlayersResponse], await self._owner.async_call_generated('message_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
     async def plan_snapshot_restore(self, server_name: str, backup_id: str, *, body: SnapshotPlanPayload) -> ErrorEnvelope | TaskAcceptedResponse | None:
         """Generated plan_snapshot_restore operation."""
         return cast(ErrorEnvelope | TaskAcceptedResponse | None, await self._owner.async_call_generated('plan_snapshot_restore', parameters={'server_name': server_name, 'backup_id': backup_id}, body=body, authenticated=True, typed=True))
@@ -1515,6 +1576,14 @@ class RestClient:
     async def remove_allowlist_players_detailed(self, server_name: str, *, body: AllowlistRemovePayload) -> Response[ErrorEnvelope | RemoveFromAllowlistResponse]:
         """Generated remove_allowlist_players operation."""
         return cast(Response[ErrorEnvelope | RemoveFromAllowlistResponse], await self._owner.async_call_generated('remove_allowlist_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
+
+    async def remove_global_ban(self, *, body: BanRemoveRequest) -> ErrorEnvelope | RemoveGlobalBanResponse | None:
+        """Generated remove_global_ban operation."""
+        return cast(ErrorEnvelope | RemoveGlobalBanResponse | None, await self._owner.async_call_generated('remove_global_ban', parameters={}, body=body, authenticated=True, typed=True))
+
+    async def remove_global_ban_detailed(self, *, body: BanRemoveRequest) -> Response[ErrorEnvelope | RemoveGlobalBanResponse]:
+        """Generated remove_global_ban operation."""
+        return cast(Response[ErrorEnvelope | RemoveGlobalBanResponse], await self._owner.async_call_generated('remove_global_ban', parameters={}, body=body, authenticated=True, detailed=True))
 
     async def remove_permissions(self, server_name: str, *, body: PermissionsRemovePayload) -> ErrorEnvelope | RemovePermissionsResponse | None:
         """Generated remove_permissions operation."""
@@ -1867,6 +1936,14 @@ class RestClient:
     async def sync_marketplace_source_detailed(self, source_id: str) -> Response[ErrorEnvelope | MarketplaceSourceResponse]:
         """Generated sync_marketplace_source operation."""
         return cast(Response[ErrorEnvelope | MarketplaceSourceResponse], await self._owner.async_call_generated('sync_marketplace_source', parameters={'source_id': source_id}, body=None, authenticated=True, detailed=True))
+
+    async def transfer_server_players(self, server_name: str, *, body: TransferPlayersPayload) -> ErrorEnvelope | TransferPlayersResponse | None:
+        """Generated transfer_server_players operation."""
+        return cast(ErrorEnvelope | TransferPlayersResponse | None, await self._owner.async_call_generated('transfer_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, typed=True))
+
+    async def transfer_server_players_detailed(self, server_name: str, *, body: TransferPlayersPayload) -> Response[ErrorEnvelope | TransferPlayersResponse]:
+        """Generated transfer_server_players operation."""
+        return cast(Response[ErrorEnvelope | TransferPlayersResponse], await self._owner.async_call_generated('transfer_server_players', parameters={'server_name': server_name}, body=body, authenticated=True, detailed=True))
 
     async def trigger_plugin_event(self, *, body: TriggerEventPayload) -> ErrorEnvelope | TriggerExternalAppEventResponse | None:
         """Generated trigger_plugin_event operation."""
