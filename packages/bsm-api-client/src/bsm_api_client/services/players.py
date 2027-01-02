@@ -29,6 +29,8 @@ from ..models import (
     LinkPlayerUserPayload,
     LinkPlayerUserResponse,
     ListPlayerGroupsResponse,
+    MergePlayerPayload,
+    MergePlayerResponse,
     MessagePlayersPayload,
     MessagePlayersResponse,
     PlayerCustomValuePayload,
@@ -72,18 +74,71 @@ class PlayersService(Service):
             parse_response(ScanAndUpdatePlayerDbResponse, response),
         )
 
-    async def async_get_players(self) -> GetAllKnownPlayersResponse:
-        """Gets the global list of known players.
-
-        :returns: `GetAllKnownPlayersResponse`.
-        """
+    async def async_get_players(
+        self,
+        *,
+        q: str | None = None,
+        status: str | None = None,
+        group_id: int | None = None,
+        server_name: str | None = None,
+        linked_only: bool | None = None,
+        sort: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+    ) -> GetAllKnownPlayersResponse:
+        """Gets the global list of known players with optional search, filtering, and pagination."""
+        params: dict[str, str | int | bool] = {}
+        if q is not None:
+            params["q"] = q
+        if status is not None:
+            params["status"] = status
+        if group_id is not None:
+            params["group_id"] = group_id
+        if server_name is not None:
+            params["server_name"] = server_name
+        if linked_only is not None:
+            params["linked_only"] = linked_only
+        if sort is not None:
+            params["sort"] = sort
+        if limit is not None:
+            params["limit"] = limit
+        if offset is not None:
+            params["offset"] = offset
         _LOGGER.debug("Fetching global player list from /players/get")
-        response = await self.async_call_generated(
-            "list_players", authenticated=True, typed=True
-        )
+        if params:
+            response = await self.async_call_generated(
+                "list_players",
+                parameters=params,
+                authenticated=True,
+                typed=True,
+            )
+        else:
+            response = await self.async_call_generated(
+                "list_players", authenticated=True, typed=True
+            )
         return cast(
             GetAllKnownPlayersResponse,
             parse_response(GetAllKnownPlayersResponse, response),
+        )
+
+    async def async_merge_players(
+        self, source_player_id: int, target_player_id: int
+    ) -> MergePlayerResponse:
+        """Atomically merges a duplicate source player record into a target player record."""
+        if source_player_id < 1 or target_player_id < 1:
+            raise ValueError("Player IDs must be positive integers.")
+        response = await self.async_call_generated(
+            "merge_players",
+            parameters={"player_id": source_player_id},
+            body=MergePlayerPayload(target_player_id=target_player_id).model_dump(
+                mode="json"
+            ),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            MergePlayerResponse,
+            parse_response(MergePlayerResponse, response),
         )
 
     async def async_add_players(

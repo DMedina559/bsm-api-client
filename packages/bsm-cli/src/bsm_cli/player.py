@@ -924,3 +924,25 @@ async def player_activity(
                 )
     except Exception as e:
         fail(e)
+
+
+@player.command("merge")
+@click.argument("source_player_id", type=int)
+@click.argument("target_player_id", type=int)
+@click.pass_context
+async def merge_players_cmd(ctx, source_player_id: int, target_player_id: int):
+    """Merges a duplicate source player record into a target player record."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_merge_players(
+            source_player_id, target_player_id
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(
+            response.message
+            or f"Merged player #{source_player_id} into #{target_player_id}.",
+            fg="green",
+        )
+    except Exception as e:
+        fail(e)

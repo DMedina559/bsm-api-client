@@ -153,6 +153,7 @@
   "logout": "api.authentication.logout",
   "maintain_database_storage": "api.application.maintain_database_storage",
   "manage_server_snapshot": "api.backup_restore.manage_server_snapshot",
+  "merge_players": "api.player_management.merge_players",
   "message_server_players": "api.server_access.message_server_players",
   "plan_snapshot_restore": "api.backup_restore.plan_snapshot_restore",
   "prepare_backup_copy": "api.backup_restore.prepare_backup_copy",
