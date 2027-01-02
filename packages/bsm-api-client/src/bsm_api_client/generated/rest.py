@@ -251,6 +251,8 @@ from .models.update_player_access_payload import UpdatePlayerAccessPayload
 from .models.update_player_access_response import UpdatePlayerAccessResponse
 from .models.update_player_group_payload import UpdatePlayerGroupPayload
 from .models.update_player_group_response import UpdatePlayerGroupResponse
+from .models.update_player_moderation_payload import UpdatePlayerModerationPayload
+from .models.update_player_moderation_response import UpdatePlayerModerationResponse
 from .models.update_player_payload import UpdatePlayerPayload
 from .models.update_player_response import UpdatePlayerResponse
 from .models.update_plugin_credentials_response import UpdatePluginCredentialsResponse
@@ -2085,6 +2087,14 @@ class RestClient:
     async def update_player_group_detailed(self, group_id: int, *, body: UpdatePlayerGroupPayload) -> Response[ErrorEnvelope | UpdatePlayerGroupResponse]:
         """Generated update_player_group operation."""
         return cast(Response[ErrorEnvelope | UpdatePlayerGroupResponse], await self._owner.async_call_generated('update_player_group', parameters={'group_id': group_id}, body=body, authenticated=True, detailed=True))
+
+    async def update_player_moderation_event(self, player_id: int, event_id: int, *, body: UpdatePlayerModerationPayload) -> ErrorEnvelope | UpdatePlayerModerationResponse | None:
+        """Generated update_player_moderation_event operation."""
+        return cast(ErrorEnvelope | UpdatePlayerModerationResponse | None, await self._owner.async_call_generated('update_player_moderation_event', parameters={'player_id': player_id, 'event_id': event_id}, body=body, authenticated=True, typed=True))
+
+    async def update_player_moderation_event_detailed(self, player_id: int, event_id: int, *, body: UpdatePlayerModerationPayload) -> Response[ErrorEnvelope | UpdatePlayerModerationResponse]:
+        """Generated update_player_moderation_event operation."""
+        return cast(Response[ErrorEnvelope | UpdatePlayerModerationResponse], await self._owner.async_call_generated('update_player_moderation_event', parameters={'player_id': player_id, 'event_id': event_id}, body=body, authenticated=True, detailed=True))
 
     async def update_plugin_credentials(self, plugin_name: str, *, body: PluginCredentialsUpdatePayload) -> ErrorEnvelope | UpdatePluginCredentialsResponse | None:
         """Generated update_plugin_credentials operation."""

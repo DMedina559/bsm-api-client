@@ -43,6 +43,8 @@ from ..models import (
     UpdatePlayerAccessResponse,
     UpdatePlayerGroupPayload,
     UpdatePlayerGroupResponse,
+    UpdatePlayerModerationPayload,
+    UpdatePlayerModerationResponse,
     UpdatePlayerPayload,
     UpdatePlayerResponse,
 )
@@ -338,6 +340,29 @@ class PlayersService(Service):
         return cast(
             AddPlayerWarningResponse,
             parse_response(AddPlayerWarningResponse, response),
+        )
+
+    async def async_update_player_moderation_event(
+        self,
+        player_id: int,
+        event_id: int,
+        payload: UpdatePlayerModerationPayload,
+    ) -> UpdatePlayerModerationResponse:
+        """Updates the resolution status (active, disputed, voided) of a moderation event."""
+        if player_id < 1:
+            raise ValueError("Player ID must be a positive integer.")
+        if event_id < 1:
+            raise ValueError("Event ID must be a positive integer.")
+        response = await self.async_call_generated(
+            "update_player_moderation_event",
+            parameters={"player_id": player_id, "event_id": event_id},
+            body=payload.model_dump(mode="json", exclude_none=True),
+            authenticated=True,
+            typed=True,
+        )
+        return cast(
+            UpdatePlayerModerationResponse,
+            parse_response(UpdatePlayerModerationResponse, response),
         )
 
     async def async_get_global_bans(

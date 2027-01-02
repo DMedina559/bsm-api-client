@@ -226,6 +226,7 @@
   "update_player": "api.player_management.update_player",
   "update_player_access": "api.player_management.update_player_access",
   "update_player_group": "api.player_management.update_player_group",
+  "update_player_moderation_event": "api.player_management.update_player_moderation_event",
   "update_plugin_credentials": "api.credentials.update_plugin_credentials",
   "update_plugin_settings": "api.plugin_management.update_plugin_settings",
   "update_server": "api.server_management.update_server",

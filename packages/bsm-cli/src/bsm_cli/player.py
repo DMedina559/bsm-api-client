@@ -19,6 +19,7 @@ from bsm_api_client.models import (
     SetPlayerGroupMembersPayload,
     TransferPlayersPayload,
     UpdatePlayerAccessPayload,
+    UpdatePlayerModerationPayload,
     UpdatePlayerPayload,
 )
 from bsm_cli.allowlist import _print_batch_summary
@@ -312,6 +313,52 @@ async def warn_player(ctx, player_id: int, reason: str, server_name: str | None)
             return emit(ctx, response)
         click.secho(
             response.message or f"Recorded warning for player ID {player_id}.",
+            fg="green",
+        )
+    except Exception as e:
+        fail(e)
+
+
+@player.command("moderation-status")
+@click.argument("player_id", type=int)
+@click.argument("event_id", type=int)
+@click.option(
+    "--status",
+    "new_status",
+    required=True,
+    type=click.Choice(["active", "disputed", "voided"]),
+    help="New moderation status (active, disputed, or voided).",
+)
+@click.option(
+    "--note",
+    "resolution_note",
+    default=None,
+    help="Optional resolution note explaining why the status changed.",
+)
+@click.pass_context
+async def update_player_moderation_status(
+    ctx,
+    player_id: int,
+    event_id: int,
+    new_status: str,
+    resolution_note: str | None,
+):
+    """Updates the status (active, disputed, voided) of a player moderation event."""
+    client = get_client(ctx)
+    try:
+        response = await client.players.async_update_player_moderation_event(
+            player_id,
+            event_id,
+            UpdatePlayerModerationPayload(
+                status=new_status,
+                resolution_note=resolution_note,
+            ),
+        )
+        if ctx.obj.get("json_output"):
+            return emit(ctx, response)
+        click.secho(
+            response.message
+            or f"Updated moderation event #{event_id} to '{new_status}'.",
             fg="green",
         )
     except Exception as e:

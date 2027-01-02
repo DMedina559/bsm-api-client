@@ -1984,7 +1984,13 @@ class PlayerModerationEventInfo(ContractModel):
     player_id: int | None = Field(None, title="Player Id")
     player_name: str = Field(..., title="Player Name")
     reason: str | None = Field(None, title="Reason")
+    resolution_note: str | None = Field(None, title="Resolution Note")
+    resolved_at: str | None = Field(None, title="Resolved At")
+    resolved_by: str | None = Field(None, title="Resolved By")
     server_name: str | None = Field(None, title="Server Name")
+    status: Literal["active", "disputed", "voided"] | None = Field(
+        "active", title="Status"
+    )
     xuid: str | None = Field(None, title="Xuid")
 
 
@@ -3707,6 +3713,26 @@ class UpdatePlayerGroupResponse(ContractModel):
     status: Literal["success"] = Field("success", title="Status")
 
 
+ResolutionNote = Annotated[str, Field(max_length=500, title="Resolution Note")]
+
+
+class UpdatePlayerModerationPayload(ContractModel):
+    """Request payload for updating a moderation event's resolution status."""
+
+    model_config = ConfigDict(extra="forbid")
+    resolution_note: ResolutionNote | None = Field(None, title="Resolution Note")
+    status: Literal["active", "disputed", "voided"] = Field(..., title="Status")
+
+
+class UpdatePlayerModerationResponse(ContractModel):
+    """Response model for updating a moderation event's resolution status."""
+
+    model_config = ConfigDict(extra="forbid")
+    event: PlayerModerationEventInfo
+    message: str | None = Field(None, title="Message")
+    status: Literal["success"] = Field("success", title="Status")
+
+
 class UpdatePlayerPayload(ContractModel):
     """Request model for updating an existing player's gamertag, XUID, alias, or notes."""
 
@@ -4547,6 +4573,7 @@ class KnownPlayerInfo(ContractModel):
     """Full known or pending player directory record."""
 
     model_config = ConfigDict(extra="forbid")
+    active_warnings: int | None = Field(0, ge=0, title="Active Warnings")
     alias: str | None = Field(None, title="Alias")
     custom: dict[str, JsonValue] | None = Field(None, title="Custom")
     first_seen_at: str | None = Field(None, title="First Seen At")
